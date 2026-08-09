@@ -15,9 +15,10 @@ interface FiltrosModalProps {
     onApply: (filters: FiltrosState) => void;
     sortOptions: { value: string; label: string }[];
     defaultValues?: FiltrosState;
+    incluirLabel?: string;
 }
 
-export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultValues }: FiltrosModalProps) {
+export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultValues, incluirLabel = 'Incluir inactivas' }: FiltrosModalProps) {
     const [sortBy, setSortBy] = useState(defaultValues?.sortBy ?? 'nombre');
     const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC'>(defaultValues?.sortOrder ?? 'ASC');
     const [incluirInactivos, setIncluirInactivos] = useState(defaultValues?.incluirInactivos ?? false);
@@ -72,7 +73,7 @@ export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultVal
                         className="rounded bg-bg-surface-secondary border-hairline text-accent-primary"
                     />
                     <label htmlFor="incluirInactivos" className="text-sm text-text-subtle">
-                        Incluir inactivas
+                        {incluirLabel}
                     </label>
                 </div>
                 <div className="flex justify-end gap-3 pt-2">

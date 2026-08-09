@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -55,6 +56,10 @@ export class AuthService {
     const valida = await bcrypt.compare(dto.password, usuario.passwordHash);
     if (!valida) {
       throw new UnauthorizedException('Credenciales inválidas');
+    }
+
+    if (!usuario.activo) {
+      throw new ForbiddenException('Tu cuenta fue desactivada');
     }
 
     const token = this.generarToken(usuario);

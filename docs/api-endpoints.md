@@ -34,8 +34,11 @@ interface LoginDto {
 
 | Método | Ruta | Auth | Body | Respuestas |
 |--------|------|------|------|------------|
-| `GET` | `/usuarios/:id` | ✅ Bearer | — | `200`: Usuario · `404`: No encontrado |
+| `GET` | `/usuarios` | ✅ Bearer | `?search=&sortBy=&sortOrder=&incluirInactivos=&page=&limit=` | `200`: `{ data: UsuarioAdminRow[], total, page, limit, totalPages }` (sin `passwordHash`, cada item incluye `totalCarreras`) |
+| `GET` | `/usuarios/:id` | ✅ Bearer | — | `200`: Usuario sanitizado (sin `passwordHash`) · `404`: No encontrado |
 | `PATCH` | `/usuarios/:id` | ✅ Bearer | `ActualizarUsuarioDto` | `200`: Actualizado · `404`: No encontrado |
+| `PATCH` | `/usuarios/:id/restore` | ✅ Bearer | — | `200`: Restaurado (`activo = true`) · `400`: Ya activo · `404`: No encontrado |
+| `DELETE` | `/usuarios/:id` | ✅ Bearer | — | `200`: Desactivado (baja lógica, `activo = false`) · `400`: No podés desactivar tu propia cuenta / ya inactivo · `404`: No encontrado |
 | `GET` | `/usuarios/:id/carreras` | ✅ Bearer | `?page=N&limit=N` | `200`: `{ data: Carreras[], total, page, limit, totalPages }` |
 | `GET` | `/usuarios/:id/carreras-activas` | ✅ Bearer | `?page=N&limit=N` | `200`: `{ data: Carreras activas[], total, page, limit, totalPages }` |
 | `GET` | `/usuarios/:id/carreras-inactivas` | ✅ Bearer | `?page=N&limit=N` | `200`: `{ data: Carreras inactivas[], total, page, limit, totalPages }` |
@@ -43,6 +46,11 @@ interface LoginDto {
 | `DELETE` | `/usuarios/:id/carreras/:usuarioCarreraId` | ✅ Bearer | — | `200`: Inscripción desactivada · `404`: No encontrada |
 | `PATCH` | `/usuarios/:id/carreras/:usuarioCarreraId/reactivar` | ✅ Bearer | — | `200`: Inscripción reactivada · `400`: Ya activa · `404`: No encontrada |
 | `DELETE` | `/usuarios/:id/carreras/:usuarioCarreraId/definitivo` | ✅ Bearer | — | `200`: Inscripción eliminada · `404`: No encontrada |
+
+> **Nota de baja de usuario:** `DELETE /usuarios/:id` es **borrado lógico** (`activo = false`): se
+> conservan inscripciones, progreso, planificaciones y trayectorias. No se puede desactivar la propia
+> cuenta (`400`). La baja es **efectiva de inmediato**: el login rechaza usuarios inactivos (`403`) y
+> `JwtStrategy` valida `activo` en cada request (`401` para tokens ya emitidos).
 
 > **Nota de eliminación definitiva:** La eliminación (`DELETE /.../:usuarioCarreraId/definitivo`)
 > borra la inscripción y, por cascada de FK, sus planificaciones y trayectorias. El **progreso se
@@ -53,6 +61,25 @@ interface LoginDto {
 ### DTOs
 
 ```typescript
+// GET /usuarios (admin)
+interface UsuarioAdminRow {
+  usuarioId: number;
+  nombre: string;
+  email: string;
+  fechaRegistro: string; // ISO date
+  activo: boolean;
+  totalCarreras: number;
+}
+
+interface FiltrarUsuariosDto {
+  search?: string;         // nombre o email (LIKE)
+  sortBy?: 'nombre' | 'email' | 'fechaRegistro';
+  sortOrder?: 'ASC' | 'DESC';
+  incluirInactivos?: boolean;
+  page?: number;           // default 1
+  limit?: number;          // default 20
+}
+
 interface ActualizarUsuarioDto {
   nombre?: string; // 2-150
 }
@@ -345,7 +372,7 @@ interface MateriaAdminRow {
 | Módulo | Endpoints |
 |--------|-----------|
 | `auth/` | 3 |
-| `usuarios/` | 8 |
+| `usuarios/` | 12 |
 | `carreras/` | 11 |
 | `materias/` | 9 |
 | `progreso/` | 4 |
@@ -353,6 +380,6 @@ interface MateriaAdminRow {
 | `trayectorias/` | 6 |
 | `creditos/` | 16 |
 | `estadisticas/` | 7 |
-| **Total únicos** | **75** |
+| **Total únicos** | **79** |
 
 Todas las rutas protegidas usan `Authorization: Bearer <token>`. El token se obtiene de `POST /auth/login`. Los errores siguen el formato `{ message: string, statusCode: number }`.

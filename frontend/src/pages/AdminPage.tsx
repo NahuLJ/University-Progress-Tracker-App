@@ -3,6 +3,7 @@ import { AdminTabs, type TabKey } from '../components/admin/AdminTabs';
 import { TablaCarreras } from '../components/admin/TablaCarreras';
 import { TablaMaterias } from '../components/admin/TablaMaterias';
 import { CreditosCatalogoTabs } from '../components/admin/CreditosCatalogoTabs';
+import { TablaUsuarios } from '../components/admin/TablaUsuarios';
 import { CrearCarreraModal } from '../components/admin/CrearCarreraModal';
 import { CrearMateriaModal } from '../components/admin/CrearMateriaModal';
 import { Button } from '../components/ui/Button';
@@ -20,7 +21,7 @@ export function AdminPage() {
                 <div>
                     <h1 className="text-2xl font-bold text-text-default">Administración académica</h1>
                     <p className="text-sm text-text-muted">
-                        Gestioná el catálogo de carreras, materias, créditos y correlativas.
+                        Gestioná el catálogo de carreras, materias, créditos, correlativas y usuarios.
                     </p>
                 </div>
             </div>
@@ -50,6 +51,15 @@ export function AdminPage() {
             {tab === 'creditos' && (
                 <Card className="p-6">
                     <CreditosCatalogoTabs />
+                </Card>
+            )}
+
+            {tab === 'usuarios' && (
+                <Card className="p-6">
+                    <div className="flex items-center justify-between mb-6">
+                        <h2 className="text-sm font-semibold text-text-default">Usuarios</h2>
+                    </div>
+                    <TablaUsuarios />
                 </Card>
             )}
 

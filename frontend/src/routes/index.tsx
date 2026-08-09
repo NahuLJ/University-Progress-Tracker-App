@@ -19,6 +19,7 @@ import {
     CarreraEditPage,
     MateriaDetailPage,
     MateriaEditPage,
+    UsuarioDetailPage,
     SuspenseWrapper,
 } from './lazy-pages';
 
@@ -47,6 +48,7 @@ export const router = createBrowserRouter([
             { path: '/admin/carreras/:id/editar', element: <SuspenseWrapper><CarreraEditPage /></SuspenseWrapper> },
             { path: '/admin/materias/:id', element: <SuspenseWrapper><MateriaDetailPage /></SuspenseWrapper> },
             { path: '/admin/materias/:id/editar', element: <SuspenseWrapper><MateriaEditPage /></SuspenseWrapper> },
+            { path: '/admin/usuarios/:id', element: <SuspenseWrapper><UsuarioDetailPage /></SuspenseWrapper> },
         ],
     },
     { path: '*', element: <SuspenseWrapper><NotFoundPage /></SuspenseWrapper> },

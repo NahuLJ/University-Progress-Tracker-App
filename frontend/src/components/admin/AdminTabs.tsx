@@ -1,11 +1,12 @@
 import { cn } from '../../utils/cn';
 
-export type TabKey = 'carreras' | 'materias' | 'creditos';
+export type TabKey = 'carreras' | 'materias' | 'creditos' | 'usuarios';
 
 const TABS: { key: TabKey; label: string }[] = [
     { key: 'carreras', label: 'Carreras' },
     { key: 'materias', label: 'Materias' },
     { key: 'creditos', label: 'Créditos' },
+    { key: 'usuarios', label: 'Usuarios' },
 ];
 
 export function AdminTabs({

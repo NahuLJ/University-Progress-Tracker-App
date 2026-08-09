@@ -7,7 +7,8 @@
 
 ### GET /api/usuarios/:id
 
-Obtiene los datos de un usuario por su ID (requiere autenticación).
+Obtiene los datos de un usuario por su ID (requiere autenticación). Respuesta **sanitizada**
+(nunca incluye `passwordHash`): `UsuariosService.obtenerDetalle` = `obtenerPerfil` + `sanitizar`.
 
 | Código | Descripción |
 |---|---|
@@ -30,6 +31,44 @@ Actualiza parcialmente los datos del perfil del usuario autenticado. Solo el pro
 | 200 | Perfil actualizado exitosamente |
 | 400 | Error de validación |
 | 403 | No autorizado para modificar este perfil |
+| 404 | Usuario no encontrado |
+
+### GET /api/usuarios
+
+Listado **admin** de usuarios con búsqueda, orden, filtro de inactivos y paginación (no devuelve `passwordHash`; cada item incluye `totalCarreras` de inscripciones activas).
+
+| Query Param | Tipo | Default | Descripción |
+|---|---|---|---|
+| `search` | string | — | Búsqueda `LIKE` por nombre o email |
+| `sortBy` | `nombre \| email \| fechaRegistro` | `nombre` | Campo de orden |
+| `sortOrder` | `ASC \| DESC` | `ASC` | Dirección |
+| `incluirInactivos` | boolean | `false` | Incluir usuarios inactivos |
+| `page` | number | 1 | Número de página |
+| `limit` | number | 20 | Cantidad por página |
+
+| Código | Descripción |
+|---|---|
+| 200 | `{ data: [{ usuarioId, nombre, email, fechaRegistro, activo, totalCarreras }], total, page, limit, totalPages }` |
+
+### DELETE /api/usuarios/:id
+
+Desactiva un usuario (**baja lógica**, `activo = false`). No se puede desactivar la propia cuenta.
+Inscripciones, progreso, planificaciones y trayectorias se conservan.
+
+| Código | Descripción |
+|---|---|
+| 200 | Usuario desactivado |
+| 400 | No podés desactivar tu propia cuenta / el usuario ya está inactivo |
+| 404 | Usuario no encontrado |
+
+### PATCH /api/usuarios/:id/restore
+
+Restaura un usuario desactivado (`activo = true`).
+
+| Código | Descripción |
+|---|---|
+| 200 | Usuario restaurado |
+| 400 | El usuario ya está activo |
 | 404 | Usuario no encontrado |
 
 ### GET /api/usuarios/:id/carreras
@@ -213,10 +252,86 @@ export class UsuariosService {
         return usuario;
     }
 
+    async obtenerDetalle(id: number): Promise<Partial<Usuario>> {
+        const usuario = await this.obtenerPerfil(id);
+        return this.sanitizar(usuario);
+    }
+
     async actualizarPerfil(id: number, dto: ActualizarUsuarioDto): Promise<Usuario> {
         const usuario = await this.obtenerPerfil(id);
         Object.assign(usuario, dto);
         return this.usuarioRepo.save(usuario);
+    }
+
+    async listar(query?: FiltrarUsuariosDto): Promise<{
+        data: (Partial<Usuario> & { totalCarreras: number })[];
+        total: number;
+        page: number;
+        limit: number;
+        totalPages: number;
+    }> {
+        const qb = this.usuarioRepo.createQueryBuilder('u');
+        if (!query?.incluirInactivos) qb.andWhere('u.activo = :activo', { activo: true });
+        if (query?.search) {
+            qb.andWhere('(u.nombre LIKE :search OR u.email LIKE :search)', { search: `%${query.search}%` });
+        }
+        const sortMap: Record<string, string> = {
+            nombre: 'u.nombre', email: 'u.email', fechaRegistro: 'u.fecha_registro',
+        };
+        const sortBy = sortMap[query?.sortBy ?? ''] ?? 'u.nombre';
+        const order = query?.sortOrder === 'DESC' ? 'DESC' : 'ASC';
+        qb.orderBy(sortBy, order);
+        const page = query?.page ?? 1;
+        const limit = query?.limit ?? 20;
+        const total = await qb.getCount();
+        const totalPages = Math.ceil(total / limit);
+        const dataRaw = await qb.skip((page - 1) * limit).take(limit).getMany();
+
+        // Conteo de inscripciones ACTIVAS por usuario (GROUP BY usuario_id)
+        const userIds = dataRaw.map((u) => u.usuarioId);
+        const conteos: Record<number, number> = {};
+        if (userIds.length > 0) {
+            const result = await this.usuarioCarreraRepo
+                .createQueryBuilder('uc')
+                .select('uc.usuario_id', 'usuarioId')
+                .addSelect('COUNT(*)', 'cnt')
+                .where('uc.usuario_id IN (:...ids)', { ids: userIds })
+                .andWhere('uc.activo = :activo', { activo: true })
+                .groupBy('uc.usuario_id')
+                .getRawMany();
+            for (const r of result) conteos[r.usuarioId] = Number(r.cnt);
+        }
+
+        const data = dataRaw.map((u) => ({
+            ...this.sanitizar(u),
+            totalCarreras: conteos[u.usuarioId] ?? 0,
+        }));
+        return { data, total, page, limit, totalPages };
+    }
+
+    async eliminar(usuarioId: number, solicitanteId: number): Promise<void> {
+        const usuario = await this.usuarioRepo.findOne({ where: { usuarioId } });
+        if (!usuario) throw new NotFoundException('Usuario no encontrado');
+        if (usuarioId === solicitanteId)
+            throw new BadRequestException('No podés desactivar tu propia cuenta');
+        if (!usuario.activo) throw new BadRequestException('El usuario ya está inactivo');
+        usuario.activo = false;
+        await this.usuarioRepo.save(usuario);
+    }
+
+    async restaurar(usuarioId: number): Promise<Partial<Usuario>> {
+        const usuario = await this.usuarioRepo.findOne({ where: { usuarioId } });
+        if (!usuario) throw new NotFoundException('Usuario no encontrado');
+        if (usuario.activo) throw new BadRequestException('El usuario ya está activo');
+        usuario.activo = true;
+        await this.usuarioRepo.save(usuario);
+        return this.sanitizar(usuario);
+    }
+
+    private sanitizar(usuario: Usuario): Partial<Usuario> {
+        const { passwordHash: _hash, ...datosSeguros } = usuario;
+        void _hash;
+        return datosSeguros;
     }
 
     async obtenerCarreras(

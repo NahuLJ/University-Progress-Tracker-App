@@ -1,9 +1,10 @@
 # Página Administración (Admin) — Especificación Técnica (implementada)
 
 > **Estado de implementación:** ✅ Completa. Módulo para gestión del catálogo académico
-> accedido vía nav `Admin` (ruta `/admin`, privada). `AdminPage` orquesta 3 tabs (Carreras /
-> Materias / Créditos) con `CrearCarreraModal`, `CrearMateriaModal`. Las tablas (`TablaCarreras`,
-> `TablaMaterias`) persisten tab activo, página y límite en `localStorage`.
+> accedido vía nav `Admin` (ruta `/admin`, privada). `AdminPage` orquesta 4 tabs (Carreras /
+> Materias / Créditos / Usuarios) con `CrearCarreraModal`, `CrearMateriaModal`. Las tablas
+> (`TablaCarreras`, `TablaMaterias`, `TablaUsuarios`) persisten tab activo, página y límite en
+> `localStorage`.
 > Cada fila se renderiza como **card independiente** (no `<table>`) con `badge badge-info`
 > para códigos, `badge` para metadatos y botones de acción con `hover:bg-bg-surface-secondary`.
 > El código de materia usa `<Badge variant="info">` (badge info).
@@ -12,6 +13,10 @@
 > `carrerasService`/`materiasAdminService`. Verificado end-to-end contra el backend.
 > El tab **Créditos** gestiona el catálogo global de categorías y actividades con borrado lógico
 > (ver `docs/implementaciones/creditos-admin-tabs-borrado-logico.md`).
+> El tab **Usuarios** lista usuarios con búsqueda/filtros/paginación, edición de nombre y
+> baja/restauración lógica con modal de confirmación (no permite desactivar la propia cuenta);
+> el botón "Ver" abre la página de detalle `/admin/usuarios/:id` con gestión de inscripciones
+> (ver `docs/implementaciones/tab-usuarios-admin.md`).
 > ⚠️ El backend aún no aplica `RolesGuard`: cualquier usuario autenticado puede entrar
 > (pendiente de seguridad).
 
@@ -22,9 +27,12 @@ pages/
 └── AdminPage.tsx               # orquesta tabs + modales de creación; persiste tab activo en localStorage
 
 components/admin/
-├── AdminTabs.tsx               # tabs: Carreras | Materias | Créditos (exporta TabKey)
+├── AdminTabs.tsx               # tabs: Carreras | Materias | Créditos | Usuarios (exporta TabKey)
 ├── TablaCarreras.tsx           # tabla paginada; persiste page + limit en localStorage
 ├── TablaMaterias.tsx           # tabla paginada; persiste page + limit en localStorage
+├── TablaUsuarios.tsx           # usuarios paginados: avatar inicial, email, fecha de registro,
+│                               #   totalCarreras, edición de nombre (modal), baja/restauración
+│                               #   con confirmación; deshabilita baja de la propia cuenta
 ├── CrearCarreraModal.tsx       # formulario CrearCarreraDto (RHF + Zod)
 ├── CrearMateriaModal.tsx       # formulario CrearMateriaDto (RHF + Zod)
 ├── CreditosCatalogoTabs.tsx    # sub-tabs del catálogo global: Categorías | Actividades
@@ -54,14 +62,25 @@ hooks/
 ├── useAdminCarreras.ts          # crearCarrera + agregarMateriaAlPlan (mutations)
 ├── useAdminMaterias.ts         # listar/crear materias + asignar/quitar correlativas
 ├── useAdminCreditos.ts         # config del sistema de créditos de la carrera (incl. actualizarRequisitos)
+├── useAdminUsuarios.ts         # listar/editar/desactivar/restaurar usuarios (admin)
+├── useUsuarioDetalle.ts        # detalle de usuario: perfil + carreras activas/inactivas/disponibles
+│                               #   + mutations de inscripciones (inscribir, desactivar, reactivar, eliminar)
 └── useAdminCreditosCatalogo.ts # catálogo global con inactivas: queries + 8 mutations
                                 # (claves propias ['creditos','catalogo',...] para no chocar con useAdminCreditos)
 
-services/carreras.service.ts    # carrerasService.* (admin) + materiasAdminService.*
+pages/
+└── UsuarioDetailPage.tsx       # ruta /admin/usuarios/:id: perfil, badges, cards de carreras activas
+                                #   e inactivas, modal de inscripción (Select + fecha), modales de
+                                #   confirmación de desactivar/eliminar definitivo
+services/
+├── carreras.service.ts         # carrerasService.* (admin + inscripciones) + materiasAdminService.*
+└── usuarios.service.ts         # usuariosAdminService.* (listarUsuariosAdmin, obtenerUsuario,
+                                #   actualizarUsuario, eliminarUsuario, restaurarUsuario)
 services/creditos.service.ts    # creditosService.* (catálogo + config por carrera + progreso)
 types/
 ├── carrera.types.ts            # CrearCarreraDto, AgregarMateriaPlanDto, ActualizarMateriaPlanDto, PlanEstudios, MateriaPlanEstudios
 ├── materia.types.ts            # CrearMateriaDto, AsignarCorrelativaDto, MateriaDetalle
+├── usuario.types.ts            # UsuarioAdminRow, UsuarioAdminFilters
 └── creditos.types.ts           # CategoriaCredito, ActividadCredito, CarreraCreditosConfig, CarreraActividadConfig (con materiasRequeridas), CreditosProgreso
 ```
 
@@ -71,7 +90,7 @@ types/
 MainLayout
 └── AdminPage
     ├── Header "Administración académica" + descripción
-    ├── AdminTabs (Carreras | Materias | Créditos) — tab activo persistido en localStorage
+    ├── AdminTabs (Carreras | Materias | Créditos | Usuarios) — tab activo persistido en localStorage
     ├── [Tab Carreras]      Card + botón "Nueva carrera" → CrearCarreraModal
     │                        └── TablaCarreras (page + limit persistidos en localStorage)
     ├── [Tab Materias]      Card + botón "Nueva materia" → CrearMateriaModal
@@ -83,8 +102,21 @@ MainLayout
     │                        └── [Actividades] CreditosCatalogoActividadesTab
     │                                           ├── CreditoActividadModal (crear/editar)
     │                                           └── Modal de confirmación de baja (Alert warning)
+    ├── [Tab Usuarios]      Card → TablaUsuarios (page + limit persistidos en localStorage)
+    │                        ├── Búsqueda + FiltrosModal (incluirLabel "Incluir usuarios inactivos")
+    │                        ├── Fila: avatar inicial, nombre, email, fecha de registro, totalCarreras,
+    │                        │          badge Activo/Inactivo
+    │                        ├── Acciones: Ver → /admin/usuarios/:id · Editar (modal nombre)
+    │                        │              Desactivar (modal confirmación) / Restaurar
+    │                        └── Modal de edición de nombre (Input, minLength 2)
     ├── CrearCarreraModal · CrearMateriaModal
 ```
+
+> **Página de detalle `/admin/usuarios/:id`** (`UsuarioDetailPage`): header con breadcrumb y badge
+> de estado, Card "Información general" (email + fecha de registro), Card "Carreras activas" con
+> botón "Inscribir en carrera" (modal con Select + fecha) y acciones de desactivar/eliminar
+> definitivo (modales de confirmación), Card "Carreras inactivas" con acción de reactivar. Usa
+> `useUsuarioDetalle` (queries perfil/activas/inactivas/disponibles + mutations de inscripciones).
 
 > **Persistencia:** `AdminPage` lee/escribe el tab activo en `localStorage` bajo clave
 > `admin-tab`. `TablaCarreras` persiste `page` (`admin-carreras-page`) y `limit`

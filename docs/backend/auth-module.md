@@ -167,6 +167,11 @@ export class AuthService {
             throw new UnauthorizedException('Credenciales inválidas');
         }
 
+        // 2.5. La baja lógica bloquea el login de inmediato
+        if (!usuario.activo) {
+            throw new ForbiddenException('Tu cuenta fue desactivada');
+        }
+
         // 3. Generar token
         const token = this.generarToken(usuario);
 
@@ -227,13 +232,15 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 ### JwtStrategy (Passport)
 
 ```typescript
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { JwtPayload } from './interfaces/jwt-payload.interface';
+import { UsuariosService } from '../usuarios/usuarios.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-    constructor() {
+    constructor(private readonly usuariosService: UsuariosService) {
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
@@ -242,7 +249,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     async validate(payload: JwtPayload): Promise<{ usuarioId: number; email: string }> {
-        // El payload ya fue verificado por Passport. Retornamos los datos que se inyectarán en @Request().user
+        // Verifica en la base que el usuario siga existiendo y esté activo: la baja
+        // lógica de un usuario invalida sus tokens ya emitidos de inmediato.
+        const usuario = await this.usuariosService.obtenerPerfil(payload.sub);
+        if (!usuario || !usuario.activo) {
+            throw new UnauthorizedException('Cuenta desactivada');
+        }
         return { usuarioId: payload.sub, email: payload.email };
     }
 }

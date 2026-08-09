@@ -26,6 +26,9 @@ export const MateriaDetailPage = lazy(() =>
 export const MateriaEditPage = lazy(() =>
     import('../pages/MateriaEditPage').then((m) => ({ default: m.MateriaEditPage })),
 );
+export const UsuarioDetailPage = lazy(() =>
+    import('../pages/UsuarioDetailPage').then((m) => ({ default: m.UsuarioDetailPage })),
+);
 export const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 export const SuspenseWrapper = ({ children }: { children: React.ReactNode }) => (
