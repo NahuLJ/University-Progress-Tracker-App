@@ -18,6 +18,7 @@ import { planificacionService } from '../services/planificacion.service';
 import { useNotificationStore } from '../store/notification.store';
 import { EditarPeriodoModal } from '../components/planificacion/EditarPeriodoModal';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
+import { ExcepcionCorrelativasModal } from '../components/planificacion/ExcepcionCorrelativasModal';
 import type { MateriaEnCelda, MateriaImpactada } from '../types/planificacion.types';
 
 export function PlanificacionPage() {
@@ -37,6 +38,10 @@ export function PlanificacionPage() {
         guardar,
         cargarPeriodo,
         materiasDesbloqueables,
+        excepcion,
+        excepcionLoading,
+        activarExcepcion,
+        desactivarExcepcion,
         store,
     } = usePlanificacion(usuarioCarreraId, carreraId);
 
@@ -44,6 +49,7 @@ export function PlanificacionPage() {
     const [mostrarEditar, setMostrarEditar] = useState(false);
     const [mostrarDescartarCambios, setMostrarDescartarCambios] = useState(false);
     const [mostrarNuevoSucesivo, setMostrarNuevoSucesivo] = useState(false);
+    const [mostrarExcepcion, setMostrarExcepcion] = useState(false);
     const [impactoState, setImpactoState] = useState<{
         materia: MateriaEnCelda;
         bloqueId: number;
@@ -251,6 +257,13 @@ export function PlanificacionPage() {
                     )}
                     <Button
                         variant="warning"
+                        onClick={() => setMostrarExcepcion(true)}
+                        className="text-sm"
+                    >
+                        {excepcion?.activa ? 'Excepción activa' : 'Excepción'}
+                    </Button>
+                    <Button
+                        variant="warning"
                         onClick={handleEditar}
                         className="text-sm"
                     >
@@ -415,6 +428,27 @@ export function PlanificacionPage() {
                 planificacionOrigenId={periodoId ?? undefined}
                 origenAnio={periodoFull?.anio}
                 origenInstancia={periodoFull?.instancia as 'Verano' | '1er Cuatrimestre' | '2do Cuatrimestre' | undefined}
+            />
+
+            <ExcepcionCorrelativasModal
+                isOpen={mostrarExcepcion}
+                onClose={() => setMostrarExcepcion(false)}
+                estado={excepcion}
+                loading={excepcionLoading}
+                confirmando={activarExcepcion.isPending}
+                desactivando={desactivarExcepcion.isPending}
+                onConfirmar={() => {
+                    if (!periodoId) return;
+                    activarExcepcion.mutate(periodoId, {
+                        onSuccess: () => setMostrarExcepcion(false),
+                    });
+                }}
+                onDesactivar={() => {
+                    if (!periodoId) return;
+                    desactivarExcepcion.mutate(periodoId, {
+                        onSuccess: () => setMostrarExcepcion(false),
+                    });
+                }}
             />
 
             <ConfirmarEliminacionModal

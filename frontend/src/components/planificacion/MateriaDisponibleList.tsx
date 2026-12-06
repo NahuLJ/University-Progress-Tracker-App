@@ -54,6 +54,11 @@ export function MateriaDisponibleList({ materias }: MateriaDisponibleListProps) 
                                     <span className="text-status-warning"> &bull; {yaAsignadas}h asignadas, restan {restan}h ({bloquesRestantes} bloques)</span>
                                 )}
                             </div>
+                            {materia.excepcionCorrelativa && (
+                                <span className="badge bg-status-warning/15 text-status-warning mt-1">
+                                    Excepción: falta {materia.correlativaFaltante?.nombre}
+                                </span>
+                            )}
                         </div>
                     );
                 })}

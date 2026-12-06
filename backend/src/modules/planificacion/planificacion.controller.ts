@@ -9,6 +9,7 @@ import {
   Body,
   DefaultValuePipe,
   ParseIntPipe,
+  HttpCode,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -111,6 +112,37 @@ export class PlanificacionController {
       trayectoriaId ? Number(trayectoriaId) : undefined,
       periodoId ? Number(periodoId) : undefined,
     );
+  }
+
+  @Get('periodos/:id/excepcion')
+  @ApiOperation({
+    summary:
+      'Estado de la excepción de correlativas y materias que habilita (a una correlativa de aprobar)',
+  })
+  @ApiResponse({ status: 200, description: 'Estado y materias candidatas' })
+  @ApiResponse({ status: 404, description: 'Período no encontrado' })
+  async obtenerExcepcion(@Param('id', ParseIntPipe) id: number) {
+    return this.planificacionService.obtenerExcepcionCandidatas(id);
+  }
+
+  @Post('periodos/:id/excepcion')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Activar la excepción de correlativas del período' })
+  @ApiResponse({ status: 200, description: 'Excepción activada' })
+  @ApiResponse({ status: 404, description: 'Período no encontrado' })
+  async activarExcepcion(@Param('id', ParseIntPipe) id: number) {
+    return this.planificacionService.activarExcepcion(id);
+  }
+
+  @Delete('periodos/:id/excepcion')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Desactivar la excepción de correlativas del período',
+  })
+  @ApiResponse({ status: 200, description: 'Excepción desactivada' })
+  @ApiResponse({ status: 404, description: 'Período no encontrado' })
+  async desactivarExcepcion(@Param('id', ParseIntPipe) id: number) {
+    return this.planificacionService.desactivarExcepcion(id);
   }
 
   @Get('bloques')

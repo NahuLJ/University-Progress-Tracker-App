@@ -41,6 +41,9 @@ export class PeriodoPlanificacion {
   @Column({ type: 'varchar', length: 100, nullable: false })
   nombre: string;
 
+  @Column({ name: 'excepcion_correlativas', type: 'boolean', default: false })
+  excepcionCorrelativas: boolean;
+
   @ManyToOne(() => PeriodoPlanificacion, {
     nullable: true,
     onDelete: 'CASCADE',

@@ -89,6 +89,22 @@ export function usePlanificacion(usuarioCarreraId: number | null, _carreraId: nu
         [materiasDesbloqueablesData, idsDisponibles],
     );
 
+    const { data: excepcion, isLoading: excepcionLoading } = useQuery({
+        queryKey: ['planificacion', 'excepcion', periodoActual?.periodoId],
+        queryFn: () => {
+            if (!periodoActual?.periodoId) {
+                return {
+                    activa: false,
+                    materias: [],
+                    materiasRemovidas: [],
+                    impactadas: [],
+                };
+            }
+            return planificacionService.obtenerExcepcionCorrelativas(periodoActual.periodoId);
+        },
+        enabled: !!periodoActual?.periodoId,
+    });
+
     const cargarPeriodo = useCallback(async (periodoId: number) => {
         try {
             usePlanificacionStore.getState().resetCeldas();
@@ -125,6 +141,54 @@ export function usePlanificacion(usuarioCarreraId: number | null, _carreraId: nu
     }, [periodos]);
 
     const addNotification = useNotificationStore((s) => s.addNotification);
+
+    const activarExcepcionMutation = useMutation({
+        mutationFn: (periodoId: number) =>
+            planificacionService.activarExcepcionCorrelativas(periodoId),
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ['planificacion', 'excepcion'] });
+            queryClient.invalidateQueries({ queryKey: ['planificacion', 'disponibles'] });
+            queryClient.invalidateQueries({ queryKey: ['planificacion', 'periodos', usuarioCarreraId] });
+            addNotification(
+                data.materias.length > 0
+                    ? `Excepción activada: ${data.materias.length} materia(s) habilitada(s)`
+                    : 'Excepción activada',
+                'success',
+            );
+        },
+        onError: () => {
+            addNotification('Error al activar la excepción', 'error');
+        },
+    });
+
+    const desactivarExcepcionMutation = useMutation({
+        mutationFn: (periodoId: number) =>
+            planificacionService.desactivarExcepcionCorrelativas(periodoId),
+        onSuccess: (data) => {
+            const idsARemover = new Set([
+                ...data.materiasRemovidas,
+                ...data.materias.map((m) => m.materiaId),
+            ]);
+            usePlanificacionStore.getState().removerMateriasPorIds([...idsARemover]);
+
+            queryClient.invalidateQueries({ queryKey: ['planificacion'] });
+            queryClient.invalidateQueries({ queryKey: ['trayectoria-arbol'] });
+            queryClient.invalidateQueries({ queryKey: ['trayectorias'] });
+
+            if (data.materiasRemovidas.length > 0) {
+                let mensaje = `Excepción desactivada: ${data.materiasRemovidas.length} materia(s) quitada(s)`;
+                if (data.impactadas.length > 0) {
+                    mensaje += `; ${data.impactadas.length} materia(s) de planificaciones futuras quedaron afectadas`;
+                }
+                addNotification(mensaje, data.impactadas.length > 0 ? 'error' : 'success');
+            } else {
+                addNotification('Excepción desactivada', 'success');
+            }
+        },
+        onError: () => {
+            addNotification('Error al desactivar la excepción', 'error');
+        },
+    });
 
     const crearPeriodoMutation = useMutation({
         mutationFn: (data: CrearPeriodoDto) => planificacionService.crearPeriodo(data),
@@ -172,7 +236,13 @@ export function usePlanificacion(usuarioCarreraId: number | null, _carreraId: nu
             const idsPorCelda: Record<string, number> = {};
 
             for (const id of state.removidas) {
-                await planificacionService.eliminarMateriaPlanificada(id);
+                try {
+                    await planificacionService.eliminarMateriaPlanificada(id);
+                } catch (error) {
+                    const status = (error as { response?: { status?: number } })
+                        ?.response?.status;
+                    if (status !== 404) throw error;
+                }
             }
             for (const a of asignaciones) {
                 const resultado = await planificacionService.planificarMateria(periodoId, a);
@@ -223,6 +293,10 @@ export function usePlanificacion(usuarioCarreraId: number | null, _carreraId: nu
         actualizarPeriodo: actualizarPeriodoMutation,
         cargarPeriodo,
         materiasDesbloqueables,
+        excepcion,
+        excepcionLoading,
+        activarExcepcion: activarExcepcionMutation,
+        desactivarExcepcion: desactivarExcepcionMutation,
         store,
     };
 }

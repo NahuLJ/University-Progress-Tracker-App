@@ -3,6 +3,18 @@
 
 > ✅ **Implementado en `backend/`** — Código completo y compilando sin errores.
 
+## Excepción de correlativas
+
+Cada `periodo_planificacion` tiene `excepcion_correlativas` (default `false`). Cuando está activo, `GET /api/planificacion/disponibles` incluye las materias con **dos o más correlativas** a las que les falta exactamente **una** por aprobar. Las materias con una sola correlativa no se habilitan por excepción: esa correlativa debe estar aprobada o planificada en un período ancestro. Las correlativas se calculan igual que siempre: progreso real (`Completada`) + materias planificadas en períodos **ancestros** de la trayectoria. Los forks hermanos no cuentan y la excepción no modifica `progreso_materia`.
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/planificacion/periodos/:id/excepcion` | Devuelve `{ activa, materias }` con las candidatas (preview y estado) |
+| `POST` | `/api/planificacion/periodos/:id/excepcion` | Activa la excepción (idempotente) y devuelve las candidatas |
+| `DELETE` | `/api/planificacion/periodos/:id/excepcion` | Desactiva la excepción (idempotente), elimina las materias planificadas que dependían de ella y devuelve `materiasRemovidas` + `impactadas` (descendientes) |
+
+Ver `docs/implementaciones/excepciones-de-correlativas.md` para el detalle completo.
+
 ## Endpoints de la API
 
 ### GET /api/planificacion/periodos?usuarioCarreraId=:id&independientes=:bool

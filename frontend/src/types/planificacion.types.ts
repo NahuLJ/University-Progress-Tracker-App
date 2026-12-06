@@ -37,6 +37,7 @@ export interface PeriodoPlanificacion {
     anio: number;
     instancia: 'Verano' | '1er Cuatrimestre' | '2do Cuatrimestre';
     nombre: string;
+    excepcionCorrelativas?: boolean;
     creadoEn: string;
     materiasPlanificadas: MateriaPlanificada[];
 }
@@ -66,6 +67,13 @@ export interface MateriaPlanificada {
     materia: MateriaEnCelda;
 }
 
+export interface CorrelativaFaltanteInfo {
+    materiaId: number;
+    nombre: string;
+    codigo: string;
+    estado: 'Pendiente' | 'En Proceso' | 'Completada';
+}
+
 export interface MateriaEnCelda {
     planificacionId: number;
     materiaId: number;
@@ -73,6 +81,26 @@ export interface MateriaEnCelda {
     codigo: string;
     creditos: number;
     cargaHoraria: number;
+    excepcionCorrelativa?: boolean;
+    correlativaFaltante?: CorrelativaFaltanteInfo;
+}
+
+export interface MateriaExcepcion {
+    materiaId: number;
+    nombre: string;
+    codigo: string;
+    creditos: number;
+    cargaHoraria: number;
+    correlativasCumplidas: number;
+    correlativasTotal: number;
+    correlativaFaltante: CorrelativaFaltanteInfo;
+}
+
+export interface ExcepcionCorrelativasEstado {
+    activa: boolean;
+    materias: MateriaExcepcion[];
+    materiasRemovidas: number[];
+    impactadas: MateriaImpactada[];
 }
 
 export const HORAS_POR_BLOQUE = 2;

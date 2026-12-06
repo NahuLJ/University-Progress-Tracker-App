@@ -26,6 +26,7 @@ interface PlanificacionState {
     moverMateria: (sourceKey: string, destBloqueId: number, destDia: string) => void;
     quitarMateria: (bloqueId: number, dia: string) => void;
     setMateriasDisponibles: (materias: MateriaEnCelda[]) => void;
+    removerMateriasPorIds: (materiaIds: number[]) => void;
     setDraggedMateriaId: (id: number | null) => void;
     setDraggedFromKey: (key: string | null) => void;
     setHoveredCell: (cell: { bloqueId: number; dia: string } | null) => void;
@@ -151,6 +152,18 @@ export const usePlanificacionStore = create<PlanificacionState>()(
                 set({ celdas, materiasDisponibles: disponibles, removidas, dirty: true });
             },
             setMateriasDisponibles: (materias) => set({ materiasDisponibles: materias }),
+            removerMateriasPorIds: (materiaIds) => {
+                const ids = new Set(materiaIds);
+                const celdas = Object.fromEntries(
+                    Object.entries(get().celdas).filter(
+                        ([, m]) => !m || !ids.has(m.materiaId),
+                    ),
+                ) as Record<string, MateriaEnCelda | null>;
+                const materiasDisponibles = get().materiasDisponibles.filter(
+                    (m) => !ids.has(m.materiaId),
+                );
+                set({ celdas, materiasDisponibles });
+            },
     marcarGuardado: () => set({ dirty: false, removidas: [] }),
     resetCeldas: () => set({ celdas: {}, dirty: false, removidas: [] }),
     limpiarStore: () => set({ periodoActivo: null, celdas: {}, materiasDisponibles: [], dirty: false, draggedMateriaId: null, draggedFromKey: null, hoveredCell: null, removidas: [] }),

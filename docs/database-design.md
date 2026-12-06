@@ -100,6 +100,7 @@ erDiagram
         int anio
         enum instancia
         varchar nombre
+        boolean excepcion_correlativas
     }
 
     trayectoria {
@@ -271,6 +272,7 @@ Período académico planificado (Verano, 1.er Cuatrimestre, 2.º Cuatrimestre). 
 | `anio` | `INT` | `NOT NULL` | Año académico |
 | `instancia` | `ENUM('Verano','1er Cuatrimestre','2do Cuatrimestre')` | `NOT NULL` | Instancia temporal |
 | `nombre` | `VARCHAR(100)` | `NOT NULL` | Nombre para distinguir variantes (ej. "Variante A") |
+| `excepcion_correlativas` | `BOOLEAN` | `NOT NULL DEFAULT FALSE` | Habilita en esta planificación materias a las que falta una sola correlativa por aprobar |
 
 ---
 

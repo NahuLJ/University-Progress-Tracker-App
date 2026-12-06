@@ -6,6 +6,18 @@
 > `Extras.tsx` tiene `MateriasDesbloqueablesList`. Las materias desbloqueables se calculan según la
 > selección actual del calendario (reemplazan las de DB, permitiendo reflejar altas y bajas).
 
+### Excepción de correlativas
+
+`PlanificacionPage` muestra un botón **Excepción** junto a las acciones del período. Al abrirlo,
+`ExcepcionCorrelativasModal` explica la funcionalidad y lista las materias habilitables (con dos o
+más correlativas, a las que les falta exactamente una). Al confirmar, se llama `POST /planificacion/periodos/:id/excepcion`
+y se invalidan las queries de disponibles/excepción/períodos. Las materias habilitadas aparecen en
+`MateriaDisponibleList` con el chip `Excepción: falta {materia}`. Si la excepción ya está activa, el
+modal permite desactivarla con `DELETE /planificacion/periodos/:id/excepcion`; la desactivación quita
+de la grilla y de la lista las materias agregadas por excepción y refresca períodos, disponibles,
+desbloqueables y el árbol de trayectoria. La lógica de cálculo vive en el backend; el frontend solo muestra
+lo que recibe. Ver `docs/implementaciones/excepciones-de-correlativas.md`.
+
 ## Estructura de Componentes (real)
 
 ```

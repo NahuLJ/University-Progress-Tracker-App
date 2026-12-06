@@ -213,7 +213,10 @@ interface ActualizarProgresoDto {
 | `GET` | `/planificacion/bloques` | ✅ Bearer | — | — | `200`: Bloques[] (7 bloques 08-10 a 20-22) |
 | `GET` | `/planificacion/periodos/:id/materias` | ✅ Bearer | — | — | `200`: Materias planificadas[] (vacío si no existe el período) |
 | `POST` | `/planificacion/periodos/:id/materias` | ✅ Bearer | — | `PlanificarMateriaDto` | `201`: Planificada · `400`: Conflicto / Correlativas pendientes · `404`: No encontrado |
-| `GET` | `/planificacion/disponibles` | ✅ Bearer | `usuarioCarreraId`, `trayectoriaId` (opcional), `periodoId` (opcional) | — | `200`: Materias disponibles[] (incluye desbloqueadas por planificaciones previas y excluye las ya ubicadas en la misma cadena de la trayectoria) |
+| `GET` | `/planificacion/disponibles` | ✅ Bearer | `usuarioCarreraId`, `trayectoriaId` (opcional), `periodoId` (opcional) | — | `200`: Materias disponibles[] (incluye desbloqueadas por planificaciones previas y excluye las ya ubicadas en la misma cadena de la trayectoria). Si el período tiene excepción activa, incluye materias con dos o más correlativas y una sola faltante (`excepcionCorrelativa`, `correlativaFaltante`); las de una sola correlativa no se habilitan |
+| `GET` | `/planificacion/periodos/:id/excepcion` | ✅ Bearer | — | — | `200`: `{ activa, materias }` con las materias habilitables por excepción (dos o más correlativas con exactamente una faltante) · `404`: período no encontrado |
+| `POST` | `/planificacion/periodos/:id/excepcion` | ✅ Bearer | — | — | `200`: `{ activa: true, materias }` (activa la excepción; idempotente) · `404`: período no encontrado |
+| `DELETE` | `/planificacion/periodos/:id/excepcion` | ✅ Bearer | — | — | `200`: `{ activa: false, materias, materiasRemovidas, impactadas }` (desactiva la excepción, quita las materias agregadas por ella e informa impacto en descendientes; idempotente) · `404`: período no encontrado |
 | `GET` | `/planificacion/periodos/:id/materias-desbloqueables` | ✅ Bearer | `materiaIds` (comma-separated IDs) | — | `200`: Materias[] que se desbloquearían con la planificación actual (al menos una correlativa planificada en el período; vacío si no existe el período) |
 | `DELETE` | `/planificacion/materias/:id` | ✅ Bearer | `modo`: `simple` \| `cascade` | Opcional. `simple` (default): elimina solo esa materia. `cascade`: elimina todos los bloques + dependientes en hijos | `200`: Removida · `404`: No encontrada |
 
@@ -233,6 +236,25 @@ interface PlanificarMateriaDto {
   materiaId: number;
   bloqueId: number;    // 1=08-10, 2=10-12, ..., 7=20-22
   diaSemana: 'Lunes' | 'Martes' | 'Miércoles' | 'Jueves' | 'Viernes' | 'Sábado';
+}
+
+interface ExcepcionCorrelativasEstado {
+  activa: boolean;
+  materias: {
+    materiaId: number;
+    nombre: string;
+    codigo: string;
+    creditos: number;
+    cargaHoraria: number;
+    correlativasCumplidas: number;
+    correlativasTotal: number;
+    correlativaFaltante: {
+      materiaId: number;
+      nombre: string;
+      codigo: string;
+      estado: 'Pendiente' | 'En Proceso' | 'Completada';
+    };
+  }[];
 }
 ```
 

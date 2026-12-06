@@ -14,6 +14,7 @@ import type {
     NodoTrayectoria,
     MateriaImpactada,
     EliminarMateriaResultado,
+    ExcepcionCorrelativasEstado,
 } from '../types/planificacion.types';
 import type { PaginatedResponse } from '../types/api.types';
 
@@ -35,7 +36,25 @@ export const planificacionService = {
             codigo: m.codigo,
             creditos: m.creditos,
             cargaHoraria: m.cargaHoraria,
+            excepcionCorrelativa: m.excepcionCorrelativa ?? false,
+            correlativaFaltante: m.correlativaFaltante,
         }));
+    },
+
+    // ── Excepción de correlativas ──
+    async obtenerExcepcionCorrelativas(periodoId: number): Promise<ExcepcionCorrelativasEstado> {
+        const response = await api.get(`/planificacion/periodos/${periodoId}/excepcion`);
+        return response.data;
+    },
+
+    async activarExcepcionCorrelativas(periodoId: number): Promise<ExcepcionCorrelativasEstado> {
+        const response = await api.post(`/planificacion/periodos/${periodoId}/excepcion`);
+        return response.data;
+    },
+
+    async desactivarExcepcionCorrelativas(periodoId: number): Promise<ExcepcionCorrelativasEstado> {
+        const response = await api.delete(`/planificacion/periodos/${periodoId}/excepcion`);
+        return response.data;
     },
 
     // ── Periodos ──

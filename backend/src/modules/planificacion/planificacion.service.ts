@@ -39,6 +39,47 @@ export interface NodoArbol {
   hijos: NodoArbol[];
 }
 
+export interface CorrelativaFaltanteInfo {
+  materiaId: number;
+  nombre: string;
+  codigo: string;
+  estado: 'Pendiente' | 'En Proceso' | 'Completada';
+}
+
+export interface MateriaDisponibleResult extends Materia {
+  excepcionCorrelativa: boolean;
+  correlativaFaltante?: CorrelativaFaltanteInfo;
+}
+
+export interface MateriaExcepcion {
+  materiaId: number;
+  nombre: string;
+  codigo: string;
+  creditos: number;
+  cargaHoraria: number;
+  correlativasCumplidas: number;
+  correlativasTotal: number;
+  correlativaFaltante: CorrelativaFaltanteInfo;
+}
+
+export interface ExcepcionCorrelativasEstado {
+  activa: boolean;
+  materias: MateriaExcepcion[];
+  materiasRemovidas: number[];
+  impactadas: MateriaImpactada[];
+}
+
+interface ContextoDisponibilidad {
+  inscripcion: UsuarioCarrera;
+  planEstudios: CarreraMateria[];
+  idsCompletadas: Set<number>;
+  idsEnProceso: Set<number>;
+  idsPlanificadasPrevias: Set<number>;
+  idsPlanificadasEnTrayectoria: Set<number>;
+  idsCumplidos: Set<number>;
+  excepcionActiva: boolean;
+}
+
 @Injectable()
 export class PlanificacionService {
   constructor(
@@ -288,11 +329,11 @@ export class PlanificacionService {
     return this.materiaPlanificadaRepo.save(planificacion);
   }
 
-  async obtenerMateriasDisponibles(
+  private async construirContextoDisponibilidad(
     usuarioCarreraId: number,
     trayectoriaId?: number,
     periodoId?: number,
-  ): Promise<Materia[]> {
+  ): Promise<ContextoDisponibilidad> {
     const inscripcion = await this.usuarioCarreraRepo.findOne({
       where: { usuarioCarreraId },
       relations: { carrera: true, usuario: true },
@@ -319,94 +360,298 @@ export class PlanificacionService {
         .filter((p) => p.estado.nombre === 'Completada')
         .map((p) => p.materia.materiaId),
     );
+    const idsEnProceso = new Set(
+      progresos
+        .filter((p) => p.estado.nombre === 'En Proceso')
+        .map((p) => p.materia.materiaId),
+    );
 
     const idsPlanificadasPrevias = new Set<number>();
     const idsPlanificadasEnTrayectoria = new Set<number>();
+    let excepcionActiva = false;
 
-    if (trayectoriaId !== undefined && periodoId !== undefined) {
-      const periodoActual = await this.periodoRepo.findOne({
+    let periodoActual: PeriodoPlanificacion | null = null;
+    if (periodoId !== undefined) {
+      periodoActual = await this.periodoRepo.findOne({
         where: { periodoId },
       });
-      if (periodoActual) {
-        const periodosEnTrayectoria = await this.periodoRepo.find({
-          where: { trayectoriaId },
-          relations: { materiasPlanificadas: { materia: true } },
-        });
+      excepcionActiva = periodoActual?.excepcionCorrelativas === true;
+    }
 
-        const periodosMap = new Map<number, PeriodoPlanificacion>();
-        const hijosPorOrigen = new Map<number, PeriodoPlanificacion[]>();
-        for (const p of periodosEnTrayectoria) {
-          periodosMap.set(p.periodoId, p);
-          if (p.planificacionOrigenId != null) {
-            const hijos = hijosPorOrigen.get(p.planificacionOrigenId) ?? [];
-            hijos.push(p);
-            hijosPorOrigen.set(p.planificacionOrigenId, hijos);
-          }
-        }
+    if (trayectoriaId !== undefined && periodoActual) {
+      const periodosEnTrayectoria = await this.periodoRepo.find({
+        where: { trayectoriaId },
+        relations: { materiasPlanificadas: { materia: true } },
+      });
 
-        // Períodos ANTERIORES de la misma cadena: desbloquean correlativas y
-        // no deben volver a planificarse.
-        let current: PeriodoPlanificacion | null = periodoActual;
-        while (current.planificacionOrigenId) {
-          const ancestro = periodosMap.get(current.planificacionOrigenId);
-          if (!ancestro) break;
-          for (const mp of ancestro.materiasPlanificadas) {
-            idsPlanificadasEnTrayectoria.add(mp.materia.materiaId);
-            idsPlanificadasPrevias.add(mp.materia.materiaId);
-          }
-          current = ancestro;
+      const periodosMap = new Map<number, PeriodoPlanificacion>();
+      const hijosPorOrigen = new Map<number, PeriodoPlanificacion[]>();
+      for (const p of periodosEnTrayectoria) {
+        periodosMap.set(p.periodoId, p);
+        if (p.planificacionOrigenId != null) {
+          const hijos = hijosPorOrigen.get(p.planificacionOrigenId) ?? [];
+          hijos.push(p);
+          hijosPorOrigen.set(p.planificacionOrigenId, hijos);
         }
+      }
 
-        // Períodos POSTERIORES de la misma cadena: no desbloquean correlativas,
-        // pero la materia ya está ubicada en la línea temporal del camino y no
-        // debe volver a planificarse. Las bifurcaciones son cadenas paralelas
-        // independientes y no se ven afectadas.
-        const pendientes = [
-          ...(hijosPorOrigen.get(periodoActual.periodoId) ?? []),
-        ];
-        while (pendientes.length > 0) {
-          const hijo = pendientes.pop()!;
-          for (const mp of hijo.materiasPlanificadas) {
-            idsPlanificadasEnTrayectoria.add(mp.materia.materiaId);
-          }
-          pendientes.push(...(hijosPorOrigen.get(hijo.periodoId) ?? []));
+      // Períodos ANTERIORES de la misma cadena: desbloquean correlativas y
+      // no deben volver a planificarse.
+      let current: PeriodoPlanificacion | null = periodoActual;
+      while (current.planificacionOrigenId) {
+        const ancestro = periodosMap.get(current.planificacionOrigenId);
+        if (!ancestro) break;
+        for (const mp of ancestro.materiasPlanificadas) {
+          idsPlanificadasEnTrayectoria.add(mp.materia.materiaId);
+          idsPlanificadasPrevias.add(mp.materia.materiaId);
         }
+        current = ancestro;
+      }
+
+      // Períodos POSTERIORES de la misma cadena: no desbloquean correlativas,
+      // pero la materia ya está ubicada en la línea temporal del camino y no
+      // debe volver a planificarse. Las bifurcaciones son cadenas paralelas
+      // independientes y no se ven afectadas.
+      const pendientes = [
+        ...(hijosPorOrigen.get(periodoActual.periodoId) ?? []),
+      ];
+      while (pendientes.length > 0) {
+        const hijo = pendientes.pop()!;
+        for (const mp of hijo.materiasPlanificadas) {
+          idsPlanificadasEnTrayectoria.add(mp.materia.materiaId);
+        }
+        pendientes.push(...(hijosPorOrigen.get(hijo.periodoId) ?? []));
       }
     }
 
-    const idsCumplidos = new Set([
-      ...idsCompletadas,
-      ...idsPlanificadasPrevias,
-    ]);
+    return {
+      inscripcion,
+      planEstudios,
+      idsCompletadas,
+      idsEnProceso,
+      idsPlanificadasPrevias,
+      idsPlanificadasEnTrayectoria,
+      idsCumplidos: new Set([...idsCompletadas, ...idsPlanificadasPrevias]),
+      excepcionActiva,
+    };
+  }
 
-    const disponibles: Materia[] = [];
+  private toCorrelativaFaltante(
+    correlativa: Correlativa,
+    idsEnProceso: Set<number>,
+  ): CorrelativaFaltanteInfo {
+    const id = correlativa.materiaCorrelativa.materiaId;
+    return {
+      materiaId: id,
+      nombre: correlativa.materiaCorrelativa.nombre,
+      codigo: correlativa.materiaCorrelativa.codigo,
+      estado: idsEnProceso.has(id) ? 'En Proceso' : 'Pendiente',
+    };
+  }
 
-    for (const cm of planEstudios) {
+  async obtenerMateriasDisponibles(
+    usuarioCarreraId: number,
+    trayectoriaId?: number,
+    periodoId?: number,
+  ): Promise<MateriaDisponibleResult[]> {
+    const ctx = await this.construirContextoDisponibilidad(
+      usuarioCarreraId,
+      trayectoriaId,
+      periodoId,
+    );
+
+    const disponibles: MateriaDisponibleResult[] = [];
+
+    for (const cm of ctx.planEstudios) {
       const materia = cm.materia;
       const materiaId = materia.materiaId;
 
       if (!materia.activo) continue;
-      if (idsCompletadas.has(materiaId)) continue;
-      if (idsPlanificadasEnTrayectoria.has(materiaId)) continue;
+      if (ctx.idsCompletadas.has(materiaId)) continue;
+      if (ctx.idsPlanificadasEnTrayectoria.has(materiaId)) continue;
 
       const correlativas = (materia.correlativasRequeridas || []).filter(
-        (c) => c.carrera.carreraId === inscripcion.carrera.carreraId,
+        (c) => c.carrera.carreraId === ctx.inscripcion.carrera.carreraId,
       );
-      if (correlativas.length === 0) {
-        disponibles.push(materia);
+
+      const faltantes = correlativas.filter(
+        (c) => !ctx.idsCumplidos.has(c.materiaCorrelativa.materiaId),
+      );
+
+      if (faltantes.length === 0) {
+        disponibles.push({ ...materia, excepcionCorrelativa: false });
         continue;
       }
 
-      const todasCumplidas = correlativas.every((c) =>
-        idsCumplidos.has(c.materiaCorrelativa.materiaId),
-      );
-
-      if (todasCumplidas) {
-        disponibles.push(materia);
+      if (
+        ctx.excepcionActiva &&
+        correlativas.length > 1 &&
+        faltantes.length === 1
+      ) {
+        disponibles.push({
+          ...materia,
+          excepcionCorrelativa: true,
+          correlativaFaltante: this.toCorrelativaFaltante(
+            faltantes[0],
+            ctx.idsEnProceso,
+          ),
+        });
       }
     }
 
     return disponibles;
+  }
+
+  async obtenerExcepcionCandidatas(
+    periodoId: number,
+  ): Promise<ExcepcionCorrelativasEstado> {
+    const periodo = await this.periodoRepo.findOne({
+      where: { periodoId },
+      relations: { usuarioCarrera: { carrera: true, usuario: true } },
+    });
+    if (!periodo) throw new NotFoundException('Período no encontrado');
+
+    const ctx = await this.construirContextoDisponibilidad(
+      periodo.usuarioCarrera.usuarioCarreraId,
+      periodo.trayectoriaId ?? undefined,
+      periodoId,
+    );
+
+    const materias: MateriaExcepcion[] = [];
+
+    for (const cm of ctx.planEstudios) {
+      const materia = cm.materia;
+      const materiaId = materia.materiaId;
+
+      if (!materia.activo) continue;
+      if (ctx.idsCompletadas.has(materiaId)) continue;
+      if (ctx.idsPlanificadasEnTrayectoria.has(materiaId)) continue;
+
+      const correlativas = (materia.correlativasRequeridas || []).filter(
+        (c) => c.carrera.carreraId === ctx.inscripcion.carrera.carreraId,
+      );
+
+      const faltantes = correlativas.filter(
+        (c) => !ctx.idsCumplidos.has(c.materiaCorrelativa.materiaId),
+      );
+
+      if (correlativas.length <= 1 || faltantes.length !== 1) continue;
+
+      materias.push({
+        materiaId,
+        nombre: materia.nombre,
+        codigo: materia.codigo,
+        creditos: materia.creditos,
+        cargaHoraria: materia.cargaHoraria,
+        correlativasCumplidas: correlativas.length - faltantes.length,
+        correlativasTotal: correlativas.length,
+        correlativaFaltante: this.toCorrelativaFaltante(
+          faltantes[0],
+          ctx.idsEnProceso,
+        ),
+      });
+    }
+
+    return {
+      activa: periodo.excepcionCorrelativas === true,
+      materias,
+      materiasRemovidas: [],
+      impactadas: [],
+    };
+  }
+
+  async activarExcepcion(
+    periodoId: number,
+  ): Promise<ExcepcionCorrelativasEstado> {
+    const periodo = await this.periodoRepo.findOne({
+      where: { periodoId },
+    });
+    if (!periodo) throw new NotFoundException('Período no encontrado');
+
+    if (!periodo.excepcionCorrelativas) {
+      periodo.excepcionCorrelativas = true;
+      await this.periodoRepo.save(periodo);
+    }
+
+    return this.obtenerExcepcionCandidatas(periodoId);
+  }
+
+  async desactivarExcepcion(
+    periodoId: number,
+  ): Promise<ExcepcionCorrelativasEstado> {
+    const periodo = await this.periodoRepo.findOne({
+      where: { periodoId },
+      relations: { usuarioCarrera: { carrera: true, usuario: true } },
+    });
+    if (!periodo) throw new NotFoundException('Período no encontrado');
+
+    if (!periodo.excepcionCorrelativas) {
+      return this.obtenerExcepcionCandidatas(periodoId);
+    }
+
+    periodo.excepcionCorrelativas = false;
+    await this.periodoRepo.save(periodo);
+
+    const idsRemovidas =
+      await this.obtenerMateriasDependientesDeExcepcion(periodo);
+
+    if (idsRemovidas.size > 0) {
+      const planificadas = await this.materiaPlanificadaRepo.find({
+        where: { periodo: { periodoId } },
+        relations: { materia: true },
+      });
+      const aEliminar = planificadas.filter((mp) =>
+        idsRemovidas.has(mp.materia.materiaId),
+      );
+      if (aEliminar.length > 0) {
+        await this.materiaPlanificadaRepo.remove(aEliminar);
+      }
+    }
+
+    const impactadas = await this.calcularImpactoDescendientes(
+      periodo,
+      idsRemovidas,
+    );
+    const estado = await this.obtenerExcepcionCandidatas(periodoId);
+
+    return {
+      ...estado,
+      materiasRemovidas: [...idsRemovidas],
+      impactadas,
+    };
+  }
+
+  private async obtenerMateriasDependientesDeExcepcion(
+    periodo: PeriodoPlanificacion,
+  ): Promise<Set<number>> {
+    const ctx = await this.construirContextoDisponibilidad(
+      periodo.usuarioCarrera.usuarioCarreraId,
+      periodo.trayectoriaId ?? undefined,
+      periodo.periodoId,
+    );
+
+    const planificadas = await this.materiaPlanificadaRepo.find({
+      where: { periodo: { periodoId: periodo.periodoId } },
+      relations: {
+        materia: {
+          correlativasRequeridas: { materiaCorrelativa: true, carrera: true },
+        },
+      },
+    });
+
+    const ids = new Set<number>();
+    for (const mp of planificadas) {
+      const correlativas = (mp.materia.correlativasRequeridas || []).filter(
+        (c) => c.carrera.carreraId === ctx.inscripcion.carrera.carreraId,
+      );
+      const faltantes = correlativas.filter(
+        (c) => !ctx.idsCumplidos.has(c.materiaCorrelativa.materiaId),
+      );
+      if (faltantes.length > 0) {
+        ids.add(mp.materia.materiaId);
+      }
+    }
+    return ids;
   }
 
   async obtenerMateriasDesbloqueables(
@@ -594,7 +839,18 @@ export class PlanificacionService {
     const periodo = mp.periodo;
     if (!periodo.trayectoriaId) return [];
 
-    const materiaRemovidaId = mp.materia.materiaId;
+    return this.calcularImpactoDescendientes(
+      periodo,
+      new Set([mp.materia.materiaId]),
+    );
+  }
+
+  private async calcularImpactoDescendientes(
+    periodo: PeriodoPlanificacion,
+    idsRemovidas: Set<number>,
+  ): Promise<MateriaImpactada[]> {
+    if (!periodo.trayectoriaId || idsRemovidas.size === 0) return [];
+
     const usuarioCarreraId = await this.obtenerUsuarioCarreraId(
       periodo.periodoId,
     );
@@ -629,7 +885,7 @@ export class PlanificacionService {
         .map((p) => p.materia.materiaId),
     );
 
-    const idsExcluidas = new Set<number>([materiaRemovidaId]);
+    const idsExcluidas = new Set(idsRemovidas);
     const impactadas: MateriaImpactada[] = [];
 
     await this.verificarImpactoDescendientes(
@@ -754,13 +1010,17 @@ export class PlanificacionService {
 
         if (correlativas.length === 0) continue;
 
-        const todasCumplidas = correlativas.every(
+        const faltantes = correlativas.filter(
           (c) =>
-            idsCompletadas.has(c.materiaCorrelativa.materiaId) ||
-            previas.has(c.materiaCorrelativa.materiaId),
+            !idsCompletadas.has(c.materiaCorrelativa.materiaId) &&
+            !previas.has(c.materiaCorrelativa.materiaId),
         );
+        const permitidaPorExcepcion =
+          hijo.excepcionCorrelativas === true &&
+          correlativas.length > 1 &&
+          faltantes.length === 1;
 
-        if (!todasCumplidas) {
+        if (faltantes.length > 0 && !permitidaPorExcepcion) {
           const key = `${mp.materia.materiaId}-${hijo.periodoId}`;
           if (
             !impactadas.some((i) => `${i.materiaId}-${i.periodoId}` === key)
