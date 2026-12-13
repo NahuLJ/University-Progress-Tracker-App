@@ -2,7 +2,17 @@
 
 ## Estado del proyecto
 
-Backend implementado en `backend/`. Frontend implementado en `frontend/` (React 19 + Vite 8, `npm run lint` con oxlint sin warnings y `npm run build` OK). Ver `docs/backend-guide.md` y `docs/frontend-implementation-step-by-step.md` para el estado actual.
+Backend implementado en `backend/`. Frontend implementado en `frontend/` (React 19 + Vite 8, `npm run lint` con oxlint sin warnings y `npm run build` OK). Ejecutable de escritorio implementado en `desktop/` (Electron) que empaqueta frontend + backend en un único `.exe`; ver `docs/implementaciones/ejecutable-desktop-electron.md`. Ver `docs/backend-guide.md` y `docs/frontend-implementation-step-by-step.md` para el estado actual.
+
+### Compilar el ejecutable de escritorio (rebuild)
+
+```bash
+cd backend  && npm run build && npm run package:exe   # backend/release/backend.exe (pkg)
+cd frontend && npm run build                          # frontend/dist
+cd desktop  && npm run dist                           # desktop/dist/AppUniversitaria-<version>.exe (portable)
+```
+
+> El backend empaquetado usa `dist/src/main.js` como entrypoint. En Windows sin admin ni Developer Mode, electron-builder puede fallar al extraer `winCodeSign` por symlinks; ver la sección 9 del doc para el workaround (pre-extraer la caché omitiendo `darwin`). La BD MariaDB es externa: recompilar no borra datos.
 
 ## Stack definido en la documentación
 
@@ -13,7 +23,8 @@ Backend implementado en `backend/`. Frontend implementado en `frontend/` (React 
 - **Dashboard refactorizado (HECHO):** estilo Suizo + gráficos recharts (pastel de estados, distribución de notas, progreso por año, progreso de créditos), tarjetas `StatCard` (`MateriasAprobadasCard`/`PromedioCard`/`CreditosCard`/`MateriasDisponiblesCard`/`ProgresoBarCard`), hook `useEstadisticas`, `ChartTooltip`, endpoints `notas-distribucion` y `progreso-por-anio`. Ver `docs/implementaciones/refactor-dashboard-page.md`.
 - **Gestión de usuarios en admin (HECHO):** tab "Usuarios" en `/admin` (listado paginado con búsqueda/filtros, edición de nombre, baja/restauración lógica con `activo`) + página de detalle `/admin/usuarios/:id` (perfil sanitizado, inscripciones activas/inactivas, inscribir/desactivar/reactivar/eliminar definitivo). La baja es efectiva de inmediato: el login rechaza inactivos (`403`) y `JwtStrategy` valida `activo` (`401`). El progreso nunca se borra. Ver `docs/implementaciones/tab-usuarios-admin.md`.
 - **Excepciones de correlativas (HECHO):** botón `Excepción` en la planificación que habilita materias a las que falta exactamente una correlativa por aprobar. Solo aplica a materias con dos o más correlativas (una sola correlativa debe aprobarse o estar planificada en un ancestro). Se persiste con `periodo_planificacion.excepcion_correlativas`; los endpoints `GET/POST/DELETE /planificacion/periodos/:id/excepcion` exponen el estado, activan y desactivan la excepción (desactivar quita de la planificación y de la lista las materias agregadas por excepción, e informa impacto en planificaciones futuras). El cálculo reutiliza progreso real + materias planificadas en períodos ancestros de la trayectoria; los forks hermanos no cuentan. No modifica el progreso ni las validaciones de `ProgresoService`. Ver `docs/implementaciones/excepciones-de-correlativas.md`.
-- **Package manager:** npm (ambos)
+- **Ejecutable de escritorio (HECHO):** proyecto `desktop/` (Electron + electron-builder) que empaqueta el frontend (`dist`) y lanza el backend (`backend/release/backend.exe`, generado con `@yao-pkg/pkg`) como proceso hijo en `localhost:3000`. Al abrir `desktop/dist/AppUniversitaria-<version>.exe` (portable) arranca todo. El ícono sale de `frontend/src/assets/Gemini_Generated_Image_w44jfhw44jfhw44j.jpeg` → `desktop/build/icon.ico`. La base MariaDB es externa (no se empaqueta; recompilar el `.exe` no borra datos). Ver `docs/implementaciones/ejecutable-desktop-electron.md`.
+- **Package manager:** npm (todos)
 - **Node:** 20 LTS
 
 ## Dónde arrancar
@@ -22,6 +33,7 @@ Backend implementado en `backend/`. Frontend implementado en `frontend/` (React 
 2. Leer `docs/backend-guide.md` — estructura modular de NestJS, configuración de TypeORM, validación, swagger.
 3. Leer `docs/frontend-guide.md` — estructura de páginas, store (zustand + React Query), rutas, componentes reutilizables.
 4. Los archivos en `docs/backend/`, `docs/frontend/` y `docs/security/` tienen especificaciones detalladas por módulo/página.
+5. Para el ejecutable de escritorio (Electron + `@yao-pkg/pkg`), leer `docs/implementaciones/ejecutable-desktop-electron.md`.
 
 ## Reglas de negocio clave (documentadas en `docs/`)
 
@@ -74,3 +86,4 @@ Backend implementado en `backend/`. Frontend implementado en `frontend/` (React 
 | `docs/implementaciones/arbol-horizontal-trayectoria.md` | Árbol de trayectoria horizontal con cards, drag-to-scroll |
 | `docs/implementaciones/creditos-admin-tabs-borrado-logico.md` | Catálogo global de créditos en `/admin` (tabs Categorías/Actividades), edición y borrado lógico con `activo`, el progreso nunca se borra |
 | `docs/implementaciones/tab-usuarios-admin.md` | Tab Usuarios en `/admin` + página de detalle `/admin/usuarios/:id`: listado paginado, edición, baja/restauración lógica, hardening de auth (`activo`) |
+| `docs/implementaciones/ejecutable-desktop-electron.md` | Ejecutable único de Windows con Electron + `@yao-pkg/pkg`: build del backend a `.exe`, protocolo `app://`, `extraResources`, ícono, flujo de actualización y BD externa |
