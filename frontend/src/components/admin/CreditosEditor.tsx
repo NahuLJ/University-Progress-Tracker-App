@@ -185,7 +185,7 @@ export function CreditosEditor({ carreraId }: Props) {
         try {
             if (actModo === 'nueva') {
                 const creditos = Number(actCreditos);
-                if (!Number.isInteger(creditos) || creditos <= 0 || !actNombre.trim()) return;
+                if (Number.isNaN(creditos) || creditos < 0.5 || !actNombre.trim()) return;
                 const creada = await crearActividad.mutateAsync({
                     nombre: actNombre.trim(),
                     descripcion: actDescripcion || undefined,
@@ -654,7 +654,8 @@ export function CreditosEditor({ carreraId }: Props) {
                             <Input
                                 label="Créditos que aporta"
                                 type="number"
-                                min={1}
+                                min={0.5}
+                                step={0.5}
                                 value={actCreditos}
                                 onChange={(e) => setActCreditos(e.target.value)}
                             />
@@ -714,7 +715,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                 actCategoriaId === 0 ||
                                 (actModo === 'existente' && actSeleccion === 0) ||
                                 (actModo === 'nueva' &&
-                                    (!actNombre.trim() || !Number.isInteger(Number(actCreditos)) || Number(actCreditos) <= 0))
+                                    (!actNombre.trim() || Number.isNaN(Number(actCreditos)) || Number(actCreditos) < 0.5))
                             }
                         >
                             Agregar actividad

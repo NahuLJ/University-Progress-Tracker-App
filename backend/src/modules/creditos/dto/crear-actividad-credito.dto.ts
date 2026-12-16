@@ -3,6 +3,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsInt,
+  IsNumber,
   Min,
   MaxLength,
 } from 'class-validator';
@@ -26,8 +27,8 @@ export class CrearActividadCreditoDto {
   @Min(1)
   categoriaCreditoId: number;
 
-  @ApiProperty({ example: 2 })
-  @IsInt()
-  @Min(1)
+  @ApiProperty({ example: 0.5 })
+  @IsNumber()
+  @Min(0.5)
   creditos: number;
 }

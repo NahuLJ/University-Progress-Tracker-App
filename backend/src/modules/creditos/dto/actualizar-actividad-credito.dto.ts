@@ -2,7 +2,7 @@ import {
   IsString,
   IsNotEmpty,
   IsOptional,
-  IsInt,
+  IsNumber,
   Min,
   MaxLength,
 } from 'class-validator';
@@ -22,9 +22,9 @@ export class ActualizarActividadCreditoDto {
   @MaxLength(1000)
   descripcion?: string;
 
-  @ApiProperty({ required: false, example: 2 })
+  @ApiProperty({ required: false, example: 0.5 })
   @IsOptional()
-  @IsInt()
-  @Min(1)
+  @IsNumber()
+  @Min(0.5)
   creditos?: number;
 }

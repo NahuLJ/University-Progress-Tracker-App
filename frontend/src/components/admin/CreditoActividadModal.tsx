@@ -44,7 +44,7 @@ export function CreditoActividadModal({
 
     const esCrear = modo === 'crear';
     const mutation = esCrear ? crearActividad : actualizarActividad;
-    const creditosValidos = Number.isInteger(Number(creditos)) && Number(creditos) > 0;
+    const creditosValidos = !Number.isNaN(Number(creditos)) && Number(creditos) >= 0.5;
 
     const handleSubmit = () => {
         if (!nombre.trim() || !creditosValidos) return;
@@ -117,7 +117,8 @@ export function CreditoActividadModal({
                     <Input
                         label="Créditos que aporta"
                         type="number"
-                        min={1}
+                        min={0.5}
+                        step={0.5}
                         value={creditos}
                         onChange={(e) => setCreditos(e.target.value)}
                     />

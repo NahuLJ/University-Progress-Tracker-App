@@ -30,7 +30,15 @@ export class ActividadCredito {
   @Column({ type: 'text', nullable: true })
   descripcion: string;
 
-  @Column({ type: 'int' })
+  @Column({
+    type: 'decimal',
+    precision: 5,
+    scale: 2,
+    transformer: {
+      to: (value: number) => value,
+      from: (value: string | number) => Number(value),
+    },
+  })
   creditos: number;
 
   @Column({ default: true })
