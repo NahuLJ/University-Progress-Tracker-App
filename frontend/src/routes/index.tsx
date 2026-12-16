@@ -35,6 +35,7 @@ export const router = createBrowserRouter([
         element: <PrivateRoute><MainLayout /></PrivateRoute>,
         children: [
             { index: true, element: <Navigate to="/dashboard" replace /> },
+            { path: '/index.html', element: <Navigate to="/dashboard" replace /> },
             { path: '/dashboard', element: <SuspenseWrapper><DashboardPage /></SuspenseWrapper> },
             { path: '/carreras', element: <SuspenseWrapper><CarrerasPage /></SuspenseWrapper> },
             { path: '/carreras/:id', element: <SuspenseWrapper><CarreraDetailPage /></SuspenseWrapper> },

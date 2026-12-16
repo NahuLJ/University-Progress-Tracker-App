@@ -321,7 +321,7 @@ async function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js') },
   });
   await waitForBackend('http://localhost:3000/api/docs');
-  win.loadURL('app://bundle/index.html');
+  win.loadURL('app://bundle/');
 }
 
 app.whenReady().then(async () => {

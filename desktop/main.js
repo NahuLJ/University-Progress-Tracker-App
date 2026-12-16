@@ -113,7 +113,7 @@ async function createWindow() {
 
   mainWindow.once('ready-to-show', () => mainWindow.show());
   await waitForBackend('http://localhost:3000/api/docs');
-  mainWindow.loadURL('app://bundle/index.html');
+  mainWindow.loadURL('app://bundle/');
 }
 
 const gotLock = app.requestSingleInstanceLock();
