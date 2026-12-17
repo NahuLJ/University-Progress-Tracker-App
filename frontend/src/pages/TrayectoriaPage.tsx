@@ -1,17 +1,28 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
+import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { useCarreraActiva } from '../hooks/useCarreras';
-import { useArbolTrayectoria } from '../hooks/useTrayectoria';
+import { useArbolTrayectoria, useTrayectoria } from '../hooks/useTrayectoria';
 import { planificacionService } from '../services/planificacion.service';
 import { useNotificationStore } from '../store/notification.store';
 import { ArbolTrayectoria } from '../components/planificacion/ArbolTrayectoria';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
 import type { CrearPeriodoDto } from '../types/planificacion.types';
+
+const editarTrayectoriaSchema = z.object({
+    nombre: z.string().min(1, 'El nombre es obligatorio').max(150),
+});
+
+type EditarTrayectoriaFormData = z.infer<typeof editarTrayectoriaSchema>;
 
 export function TrayectoriaPage() {
     const { id } = useParams<{ id: string }>();
@@ -20,6 +31,7 @@ export function TrayectoriaPage() {
     const queryClient = useQueryClient();
     const addNotification = useNotificationStore((s) => s.addNotification);
     const { usuarioCarreraId, carreraActiva, isLoading: cargandoCarrera } = useCarreraActiva();
+    const { eliminarTrayectoria, actualizarTrayectoria } = useTrayectoria(usuarioCarreraId);
 
     useEffect(() => {
         const prev = document.body.style.overflow;
@@ -27,7 +39,14 @@ export function TrayectoriaPage() {
         return () => { document.body.style.overflow = prev; };
     }, []);
     const [mostrarNuevoPeriodo, setMostrarNuevoPeriodo] = useState(false);
+    const [mostrarEliminar, setMostrarEliminar] = useState(false);
+    const [mostrarEditar, setMostrarEditar] = useState(false);
     const [origenSeleccionado, setOrigenSeleccionado] = useState<number | undefined>(undefined);
+
+    const editarForm = useForm<EditarTrayectoriaFormData>({
+        resolver: zodResolver(editarTrayectoriaSchema),
+        defaultValues: { nombre: '' },
+    });
 
     const { data: trayectoria, isLoading: trayectoriaLoading, error: trayectoriaError } = useQuery({
         queryKey: ['trayectoria', trayectoriaId],
@@ -95,6 +114,33 @@ export function TrayectoriaPage() {
         });
     };
 
+    const handleEliminar = () => {
+        if (!trayectoriaId) return;
+        eliminarTrayectoria.mutate(trayectoriaId, {
+            onSuccess: () => {
+                setMostrarEliminar(false);
+                navigate('/trayectorias', { replace: true });
+            },
+        });
+    };
+
+    const handleEditar = () => {
+        editarForm.reset({ nombre: trayectoriaNombre });
+        setMostrarEditar(true);
+    };
+
+    const handleGuardarEdicion = (data: EditarTrayectoriaFormData) => {
+        if (!trayectoriaId) return;
+        actualizarTrayectoria.mutate(
+            { id: trayectoriaId, data },
+            {
+                onSuccess: () => {
+                    setMostrarEditar(false);
+                },
+            },
+        );
+    };
+
     const periodosLoading = cargandoCarrera || trayectoriaLoading;
 
     if (periodosLoading) {
@@ -146,6 +192,22 @@ export function TrayectoriaPage() {
                         </div>
                     </div>
                 </div>
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant="warning"
+                        size="sm"
+                        onClick={handleEditar}
+                    >
+                        Editar trayectoria
+                    </Button>
+                    <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setMostrarEliminar(true)}
+                    >
+                        Eliminar trayectoria
+                    </Button>
+                </div>
             </div>
 
             {sortedPlanificaciones.length === 0 ? (
@@ -170,6 +232,53 @@ export function TrayectoriaPage() {
                     />
                 </div>
             ) : null}
+
+            <Modal
+                isOpen={mostrarEditar}
+                onClose={() => setMostrarEditar(false)}
+                title="Editar trayectoria"
+                size="sm"
+            >
+                <form onSubmit={editarForm.handleSubmit(handleGuardarEdicion)} noValidate className="space-y-4">
+                    <Input
+                        label="Nombre"
+                        placeholder="Ej: Inteligencia Artificial, Redes, etc."
+                        error={editarForm.formState.errors.nombre?.message}
+                        {...editarForm.register('nombre')}
+                    />
+                    <div className="flex justify-end gap-3 pt-4">
+                        <Button type="button" variant="ghost" onClick={() => setMostrarEditar(false)}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" loading={actualizarTrayectoria.isPending}>
+                            Guardar cambios
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
+
+            <Modal
+                isOpen={mostrarEliminar}
+                onClose={() => setMostrarEliminar(false)}
+                title="Eliminar trayectoria"
+                size="sm"
+            >
+                <p className="text-text-subtle mb-6">
+                    ¿Eliminar la trayectoria <strong className="text-text-default">{trayectoriaNombre}</strong>? Se eliminarán también todas sus planificaciones asociadas. Esta acción no se puede deshacer.
+                </p>
+                <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setMostrarEliminar(false)}>
+                        Cancelar
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={handleEliminar}
+                        loading={eliminarTrayectoria.isPending}
+                    >
+                        Eliminar
+                    </Button>
+                </div>
+            </Modal>
 
             <NuevoPeriodoModal
                 isOpen={mostrarNuevoPeriodo}

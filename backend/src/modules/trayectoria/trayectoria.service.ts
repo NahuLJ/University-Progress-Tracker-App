@@ -89,7 +89,10 @@ export class TrayectoriaService {
     });
     if (!trayectoria) throw new NotFoundException('Trayectoria no encontrada');
 
-    await this.trayectoriaRepo.remove(trayectoria);
+    await this.trayectoriaRepo.manager.transaction(async (manager) => {
+      await manager.delete(PeriodoPlanificacion, { trayectoriaId: id });
+      await manager.remove(trayectoria);
+    });
   }
 
   async obtenerArbol(id: number): Promise<NodoArbol> {

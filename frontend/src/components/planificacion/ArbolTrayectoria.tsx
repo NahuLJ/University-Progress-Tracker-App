@@ -25,15 +25,15 @@ function PeriodoCard({
     return (
         <Card className="w-72 shrink-0 hover:bg-bg-surface-secondary transition-colors">
             <div className="flex flex-col h-full">
-                <div className="flex items-start gap-3 mb-2">
-                    <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-text-default truncate">
-                            {periodo.nombre || `${periodo.anio} ${periodo.instancia}`}
-                        </h3>
+                <div className="mb-2">
+                    <div className="flex justify-end">
+                        <Badge variant="info" size="sm" className="text-xs whitespace-nowrap">
+                            {periodo.anio} {periodo.instancia}
+                        </Badge>
                     </div>
-                    <Badge variant="info" size="sm" className="shrink-0 text-xs whitespace-nowrap">
-                        {periodo.anio} {periodo.instancia}
-                    </Badge>
+                    <h3 className="text-sm font-semibold text-text-default break-words mt-2">
+                        {periodo.nombre || `${periodo.anio} ${periodo.instancia}`}
+                    </h3>
                 </div>
 
                 <div className="text-sm text-text-subtle pb-4">
