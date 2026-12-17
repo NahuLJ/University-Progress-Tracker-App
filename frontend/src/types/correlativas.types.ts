@@ -1,6 +1,11 @@
 import type { MateriaPlanEstudios } from './carrera.types';
+import type { PeriodoCompletadoSimulado } from './progresoPlanificacion.types';
 
-export type EstadoMapa = 'Completada' | 'En Proceso' | 'Pendiente';
+export type EstadoMapa =
+    | 'Completada'
+    | 'CompletadaEnPeriodo'
+    | 'En Proceso'
+    | 'Pendiente';
 
 export interface NodoMapa {
     materiaId: number;
@@ -11,6 +16,7 @@ export interface NodoMapa {
     cuatrimestre: number;
     orden: number;
     estado: EstadoMapa;
+    periodoCompletado?: PeriodoCompletadoSimulado | null;
     nota: number | null;
     tipoAprobacion: string | null;
 }

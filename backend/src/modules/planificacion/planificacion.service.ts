@@ -18,11 +18,25 @@ import { Trayectoria } from '../trayectoria/entities/trayectoria.entity';
 import { CrearPeriodoDto } from './dto/crear-periodo.dto';
 import { ActualizarPeriodoDto } from './dto/actualizar-periodo.dto';
 import { PlanificarMateriaDto } from './dto/planificar-materia.dto';
+import type {
+  EstadoProgresoPlanificacion,
+  InstanciaPlanificacion,
+  MateriaProgresoPlanificacion,
+  PeriodoCompletadoSimulado,
+  PeriodoResumenSimulacion,
+  ProgresoPlanificacionResponse,
+} from './dto/progreso-planificacion-response.dto';
 
 const ORDEN_INSTANCIA: Record<string, number> = {
   Verano: 0,
   '1er Cuatrimestre': 1,
   '2do Cuatrimestre': 2,
+};
+
+const ABREVIATURA_INSTANCIA: Record<string, string> = {
+  Verano: 'Verano',
+  '1er Cuatrimestre': 'C1',
+  '2do Cuatrimestre': 'C2',
 };
 
 export interface MateriaImpactada {
@@ -159,6 +173,285 @@ export class PlanificacionService {
     });
     const totalPages = Math.ceil(total / limit);
     return { data, total, page, limit, totalPages };
+  }
+
+  async obtenerProgresoPlanificacion(
+    periodoId: number,
+  ): Promise<ProgresoPlanificacionResponse> {
+    const periodo = await this.periodoRepo.findOne({
+      where: { periodoId },
+      relations: {
+        usuarioCarrera: { usuario: true, carrera: true },
+        trayectoria: true,
+        materiasPlanificadas: { materia: true },
+      },
+    });
+    if (!periodo) {
+      throw new NotFoundException('Planificación no encontrada');
+    }
+    if (periodo.trayectoriaId == null || !periodo.trayectoria) {
+      throw new BadRequestException(
+        'La planificación no pertenece a una trayectoria',
+      );
+    }
+
+    const trayectoria = periodo.trayectoria;
+    const carrera = periodo.usuarioCarrera.carrera;
+    const usuarioId = periodo.usuarioCarrera.usuario.usuarioId;
+    const carreraId = carrera.carreraId;
+
+    const periodosTrayectoria = await this.periodoRepo.find({
+      where: { trayectoriaId: trayectoria.trayectoriaId },
+      relations: { materiasPlanificadas: { materia: true } },
+    });
+    const periodosPorId = new Map<number, PeriodoPlanificacion>();
+    for (const p of periodosTrayectoria) {
+      periodosPorId.set(p.periodoId, p);
+    }
+    periodosPorId.set(periodo.periodoId, periodo);
+
+    const ancestros: PeriodoPlanificacion[] = [];
+    const visitados = new Set<number>([periodo.periodoId]);
+    let actual: PeriodoPlanificacion = periodo;
+    while (actual.planificacionOrigenId != null) {
+      const origenId = actual.planificacionOrigenId;
+      if (visitados.has(origenId)) break;
+      const padre = periodosPorId.get(origenId);
+      if (!padre || padre.trayectoriaId !== trayectoria.trayectoriaId) break;
+      visitados.add(padre.periodoId);
+      ancestros.push(padre);
+      actual = padre;
+    }
+    ancestros.reverse();
+
+    const entries = await this.carreraMateriaRepo.find({
+      where: { carrera: { carreraId } },
+      relations: {
+        materia: {
+          correlativasRequeridas: { materiaCorrelativa: true, carrera: true },
+          esCorrelativaDe: { materia: true, carrera: true },
+        },
+      },
+      order: { orden: 'ASC' },
+    });
+
+    const materiaIdsPlan = [
+      ...new Set(entries.map((entry) => entry.materia.materiaId)),
+    ];
+    const progresos =
+      materiaIdsPlan.length > 0
+        ? await this.progresoRepo.find({
+            where: {
+              usuario: { usuarioId },
+              materia: { materiaId: In(materiaIdsPlan) },
+            },
+            relations: { materia: true, estado: true },
+          })
+        : [];
+
+    const completadasReales = new Set(
+      progresos
+        .filter((p) => p.estado.nombre === 'Completada' && p.nota !== null)
+        .map((p) => p.materia.materiaId),
+    );
+
+    const planificadasPrevias = new Map<number, PeriodoCompletadoSimulado>();
+    for (const ancestro of ancestros) {
+      for (const mp of ancestro.materiasPlanificadas ?? []) {
+        const materiaId = mp.materia.materiaId;
+        if (!planificadasPrevias.has(materiaId)) {
+          planificadasPrevias.set(materiaId, {
+            periodoId: ancestro.periodoId,
+            anio: ancestro.anio,
+            instancia: this.normalizarInstancia(ancestro.instancia),
+            etiqueta: this.formatearEtiquetaPeriodo(
+              ancestro.anio,
+              ancestro.instancia,
+            ),
+          });
+        }
+      }
+    }
+
+    const planificadasActuales = new Set(
+      (periodo.materiasPlanificadas ?? []).map(
+        (mp) => mp.materia.materiaId,
+      ),
+    );
+
+    const resolverEstado = (
+      materiaId: number,
+    ): {
+      estado: EstadoProgresoPlanificacion;
+      periodoCompletado: PeriodoCompletadoSimulado | null;
+    } => {
+      if (completadasReales.has(materiaId)) {
+        return { estado: 'Completada', periodoCompletado: null };
+      }
+      const periodoPrevio = planificadasPrevias.get(materiaId);
+      if (periodoPrevio) {
+        return {
+          estado: 'CompletadaEnPeriodo',
+          periodoCompletado: periodoPrevio,
+        };
+      }
+      if (planificadasActuales.has(materiaId)) {
+        return { estado: 'En Proceso', periodoCompletado: null };
+      }
+      return { estado: 'Pendiente', periodoCompletado: null };
+    };
+
+    const materias: MateriaProgresoPlanificacion[] = entries.map((entry) => {
+      const materia = entry.materia;
+      const estadoMateria = resolverEstado(materia.materiaId);
+
+      const correlativas = (materia.correlativasRequeridas ?? [])
+        .filter((c) => !c.carrera || c.carrera.carreraId === carreraId)
+        .map((c) => {
+          const estadoCorrelativa = resolverEstado(
+            c.materiaCorrelativa.materiaId,
+          );
+          return {
+            correlativaId: c.correlativaId,
+            materiaId: materia.materiaId,
+            materiaCorrelativaId: c.materiaCorrelativa.materiaId,
+            materiaCorrelativa: {
+              materiaId: c.materiaCorrelativa.materiaId,
+              nombre: c.materiaCorrelativa.nombre,
+              codigo: c.materiaCorrelativa.codigo,
+            },
+            estado: estadoCorrelativa.estado,
+            periodoCompletado: estadoCorrelativa.periodoCompletado,
+          };
+        });
+
+      const esCorrelativaDe = (materia.esCorrelativaDe ?? [])
+        .filter((c) => !c.carrera || c.carrera.carreraId === carreraId)
+        .map((c) => {
+          const estadoDependiente = resolverEstado(c.materia.materiaId);
+          return {
+            materiaId: c.materia.materiaId,
+            nombre: c.materia.nombre,
+            codigo: c.materia.codigo,
+            creditos: c.materia.creditos,
+            estado: estadoDependiente.estado,
+            periodoCompletado: estadoDependiente.periodoCompletado,
+          };
+        });
+
+      return {
+        materiaId: materia.materiaId,
+        carreraMateriaId: entry.carreraMateriaId,
+        nombre: materia.nombre,
+        codigo: materia.codigo,
+        descripcion: materia.descripcion ?? null,
+        cargaHoraria: materia.cargaHoraria,
+        creditos: materia.creditos,
+        anio: entry.anio,
+        cuatrimestre: entry.cuatrimestre,
+        orden: entry.orden,
+        estado: estadoMateria.estado,
+        periodoCompletado: estadoMateria.periodoCompletado,
+        correlativas,
+        esCorrelativaDe,
+      };
+    });
+
+    const aniosMap = new Map<
+      number,
+      Map<number, MateriaProgresoPlanificacion[]>
+    >();
+    for (const materia of materias) {
+      let cuatrimestres = aniosMap.get(materia.anio);
+      if (!cuatrimestres) {
+        cuatrimestres = new Map<number, MateriaProgresoPlanificacion[]>();
+        aniosMap.set(materia.anio, cuatrimestres);
+      }
+      const lista = cuatrimestres.get(materia.cuatrimestre) ?? [];
+      lista.push(materia);
+      cuatrimestres.set(materia.cuatrimestre, lista);
+    }
+
+    const anios = [...aniosMap.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([anio, cuatrimestres]) => ({
+        anio,
+        cuatrimestres: [...cuatrimestres.entries()]
+          .sort(([a], [b]) => a - b)
+          .map(([cuatrimestre, lista]) => ({
+            cuatrimestre,
+            materias: [...lista].sort((a, b) => a.orden - b.orden),
+          })),
+      }));
+
+    const resumen = {
+      totalMaterias: materias.length,
+      completadas: materias.filter((m) => m.estado === 'Completada').length,
+      completadasEnPeriodo: materias.filter(
+        (m) => m.estado === 'CompletadaEnPeriodo',
+      ).length,
+      enProceso: materias.filter((m) => m.estado === 'En Proceso').length,
+      pendientes: materias.filter((m) => m.estado === 'Pendiente').length,
+    };
+
+    const camino = [
+      ...ancestros.map((ancestro) => ({
+        ...this.toPeriodoResumen(ancestro),
+        esActual: false,
+      })),
+      { ...this.toPeriodoResumen(periodo), esActual: true },
+    ];
+
+    return {
+      planificacion: {
+        ...this.toPeriodoResumen(periodo),
+        trayectoria: {
+          trayectoriaId: trayectoria.trayectoriaId,
+          nombre: trayectoria.nombre,
+        },
+      },
+      camino,
+      carrera: {
+        carreraId,
+        nombre: carrera.nombre,
+        descripcion: carrera.descripcion ?? null,
+        duracionAnios: Number(carrera.duracionAnios),
+      },
+      resumen,
+      materias,
+      anios,
+    };
+  }
+
+  private toPeriodoResumen(
+    periodo: PeriodoPlanificacion,
+  ): PeriodoResumenSimulacion {
+    return {
+      periodoId: periodo.periodoId,
+      anio: periodo.anio,
+      instancia: this.normalizarInstancia(periodo.instancia),
+      nombre: periodo.nombre,
+      etiqueta: this.formatearEtiquetaPeriodo(periodo.anio, periodo.instancia),
+    };
+  }
+
+  private normalizarInstancia(instancia: string): InstanciaPlanificacion {
+    if (
+      instancia === 'Verano' ||
+      instancia === '1er Cuatrimestre' ||
+      instancia === '2do Cuatrimestre'
+    ) {
+      return instancia;
+    }
+    return 'Verano';
+  }
+
+  private formatearEtiquetaPeriodo(
+    anio: number,
+    instancia: string,
+  ): string {
+    const sufijo = ABREVIATURA_INSTANCIA[instancia] ?? instancia;
+    return `${anio} ${sufijo}`;
   }
 
   async crearPeriodo(dto: CrearPeriodoDto): Promise<PeriodoPlanificacion> {

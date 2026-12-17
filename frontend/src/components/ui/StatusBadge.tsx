@@ -1,12 +1,21 @@
 import { cn } from '../../utils/cn';
 
-type EstadoMateria = 'Completada' | 'En Proceso' | 'Pendiente';
+type EstadoMateria =
+    | 'Completada'
+    | 'CompletadaEnPeriodo'
+    | 'En Proceso'
+    | 'Pendiente';
 
 const ESTILOS: Record<EstadoMateria, { dot: string; badge: string; label: string }> = {
     Completada: {
         dot: 'bg-status-success',
         badge: 'badge badge-success',
         label: 'Completada',
+    },
+    CompletadaEnPeriodo: {
+        dot: 'bg-status-celeste',
+        badge: 'badge badge-celeste',
+        label: 'Completada en período',
     },
     'En Proceso': {
         dot: 'bg-status-warning',

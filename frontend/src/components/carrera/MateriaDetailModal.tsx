@@ -1,12 +1,17 @@
 import { Modal } from '../ui/Modal';
 import { StatusBadge } from '../ui/StatusBadge';
 import { CorrelativasList } from './CorrelativasList';
+import {
+    etiquetaEstadoMateria,
+    resolverEstadoMateria,
+} from '../../utils/estadoMateria';
 
 interface MateriaDetailModalProps {
     isOpen: boolean;
     onClose: () => void;
     materia: any;
     mostrarNota?: boolean;
+    mostrarTipoAprobacion?: boolean;
 }
 
 export function MateriaDetailModal({
@@ -14,10 +19,12 @@ export function MateriaDetailModal({
     onClose,
     materia,
     mostrarNota = true,
+    mostrarTipoAprobacion = true,
 }: MateriaDetailModalProps) {
     if (!materia || !isOpen) return null;
 
-    const estado = materia.estadoUsuario || 'Pendiente';
+    const estado = resolverEstadoMateria(materia);
+    const textoEstado = etiquetaEstadoMateria(estado, materia.periodoCompletado);
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title={materia.nombre} size="lg">
@@ -29,9 +36,13 @@ export function MateriaDetailModal({
                         <p className="text-xs text-text-muted">Carga horaria: <span className="font-medium text-text-default">{materia.cargaHoraria}h/semana</span></p>
                     </div>
                     <StatusBadge estado={estado} className="gap-1">
-                        {estado}
-                        {mostrarNota && materia.nota && <span>(Nota: {materia.nota})</span>}
-                        {materia.tipoAprobacion && <span>({materia.tipoAprobacion})</span>}
+                        {textoEstado}
+                        {mostrarNota && materia.nota != null && (
+                            <span>(Nota: {materia.nota})</span>
+                        )}
+                        {mostrarTipoAprobacion && materia.tipoAprobacion && (
+                            <span>({materia.tipoAprobacion})</span>
+                        )}
                     </StatusBadge>
                 </div>
 

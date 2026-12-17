@@ -244,6 +244,9 @@ export function MapaCorrelativas({
                 grafo={grafo}
                 enfocando={materiaEnfocadaActiva !== null}
                 totalMaterias={materias.length}
+                mostrarCompletadaEnPeriodo={grafoCompleto.nodos.some(
+                    (nodo) => nodo.estado === 'CompletadaEnPeriodo',
+                )}
             />
 
             {grafo.nodos.length === 0 ? (

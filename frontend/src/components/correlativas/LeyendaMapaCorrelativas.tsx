@@ -5,18 +5,27 @@ interface LeyendaMapaCorrelativasProps {
     grafo: GrafoMapa;
     enfocando?: boolean;
     totalMaterias?: number;
+    mostrarCompletadaEnPeriodo?: boolean;
 }
 
 export function LeyendaMapaCorrelativas({
     grafo,
     enfocando = false,
     totalMaterias,
+    mostrarCompletadaEnPeriodo,
 }: LeyendaMapaCorrelativasProps) {
+    const tieneCompletadasEnPeriodo =
+        mostrarCompletadaEnPeriodo ??
+        grafo.nodos.some((nodo) => nodo.estado === 'CompletadaEnPeriodo');
+
     return (
         <div className="flex flex-wrap items-center gap-3 border-b border-hairline px-4 py-3">
             <span className="label">Referencias</span>
 
             <StatusBadge estado="Completada" />
+            {tieneCompletadasEnPeriodo && (
+                <StatusBadge estado="CompletadaEnPeriodo" />
+            )}
             <StatusBadge estado="En Proceso" />
             <StatusBadge estado="Pendiente" />
 

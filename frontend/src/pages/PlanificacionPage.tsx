@@ -247,13 +247,26 @@ export function PlanificacionPage() {
                 </div>
                 <div className="flex gap-2">
                     {trayectoria && (
-                        <Button
-                            variant="outline"
-                            onClick={() => setMostrarNuevoSucesivo(true)}
-                            className="text-sm"
-                        >
-                            + Continuar
-                        </Button>
+                        <>
+                            <Button
+                                variant="outline"
+                                onClick={() =>
+                                    navigate(
+                                        `/planificacion/${periodoId}/progreso`,
+                                    )
+                                }
+                                className="text-sm"
+                            >
+                                Ver progreso del plan
+                            </Button>
+                            <Button
+                                variant="outline"
+                                onClick={() => setMostrarNuevoSucesivo(true)}
+                                className="text-sm"
+                            >
+                                + Continuar
+                            </Button>
+                        </>
                     )}
                     <Button
                         variant="warning"

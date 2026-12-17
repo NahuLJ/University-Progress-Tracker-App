@@ -36,7 +36,13 @@ interface PuntoRuta {
 }
 
 export function normalizarEstado(estado?: string | null): EstadoMapa {
-    if (estado === 'Completada' || estado === 'En Proceso') return estado;
+    if (
+        estado === 'Completada' ||
+        estado === 'CompletadaEnPeriodo' ||
+        estado === 'En Proceso'
+    ) {
+        return estado;
+    }
     return 'Pendiente';
 }
 
@@ -49,7 +55,10 @@ export function construirGrafo(materias: MateriaPlanEstudios[]): GrafoMapa {
         anio: materia.anio,
         cuatrimestre: materia.cuatrimestre,
         orden: materia.orden,
-        estado: normalizarEstado(materia.estadoUsuario),
+        estado: normalizarEstado(
+            materia.estadoSimulado ?? materia.estadoUsuario,
+        ),
+        periodoCompletado: materia.periodoCompletado ?? null,
         nota: materia.nota,
         tipoAprobacion: materia.tipoAprobacion,
     }));

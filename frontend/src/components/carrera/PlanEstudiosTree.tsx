@@ -2,6 +2,10 @@ import { useState, useEffect } from 'react';
 import { Accordion } from '../ui/Accordion';
 import { Badge } from '../ui/Badge';
 import { StatusBadge } from '../ui/StatusBadge';
+import {
+    etiquetaEstadoMateria,
+    resolverEstadoMateria,
+} from '../../utils/estadoMateria';
 import type { PlanEstudios } from '../../types/carrera.types';
 
 interface MateriaRowProps {
@@ -10,7 +14,8 @@ interface MateriaRowProps {
 }
 
 function MateriaRow({ materia, onClick }: MateriaRowProps) {
-    const estado = materia.estadoUsuario || 'Pendiente';
+    const estado = resolverEstadoMateria(materia);
+    const textoEstado = etiquetaEstadoMateria(estado, materia.periodoCompletado);
 
     return (
         <button
@@ -31,7 +36,7 @@ function MateriaRow({ materia, onClick }: MateriaRowProps) {
                 </div>
             </div>
             <div className="flex items-center gap-2">
-                <StatusBadge estado={estado} />
+                <StatusBadge estado={estado}>{textoEstado}</StatusBadge>
             </div>
         </button>
     );

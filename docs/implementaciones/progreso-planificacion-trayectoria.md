@@ -1,6 +1,6 @@
 # Progreso del plan desde una planificación de trayectoria — Documento de Implementación
 
-> **Estado:** Propuesta de implementación (no implementada todavía). No requiere cambios de base de datos.
+> **Estado:** Implementado (2026-12-17). Backend, frontend y verificación completados. No requiere cambios de base de datos.
 >
 > **Objetivo:** desde una planificación que pertenece a una trayectoria, poder visualizar cómo quedaría el
 > plan de estudios al finalizar esa planificación si se eligiera ese camino. La vista es **solo de lectura**,

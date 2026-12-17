@@ -114,6 +114,21 @@ export class PlanificacionController {
     );
   }
 
+  @Get('periodos/:id/progreso-plan')
+  @ApiOperation({
+    summary:
+      'Obtener el plan de estudios con el progreso simulado al finalizar una planificación de una trayectoria',
+  })
+  @ApiResponse({ status: 200, description: 'Progreso del plan simulado' })
+  @ApiResponse({
+    status: 400,
+    description: 'La planificación no pertenece a una trayectoria',
+  })
+  @ApiResponse({ status: 404, description: 'Planificación no encontrada' })
+  async obtenerProgresoPlanificacion(@Param('id', ParseIntPipe) id: number) {
+    return this.planificacionService.obtenerProgresoPlanificacion(id);
+  }
+
   @Get('periodos/:id/excepcion')
   @ApiOperation({
     summary:

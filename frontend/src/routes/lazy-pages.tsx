@@ -12,6 +12,11 @@ export const ProgresoPage = lazy(() => import('../pages/ProgresoPage'));
 export const CreditosPage = lazy(() => import('../pages/CreditosPage'));
 export const PlanificacionesPage = lazy(() => import('../pages/PlanificacionesPage'));
 export const PlanificacionPage = lazy(() => import('../pages/PlanificacionPage'));
+export const ProgresoPlanificacionPage = lazy(() =>
+    import('../pages/ProgresoPlanificacionPage').then((m) => ({
+        default: m.ProgresoPlanificacionPage,
+    })),
+);
 export const TrayectoriasPage = lazy(() => import('../pages/TrayectoriasPage'));
 export const TrayectoriaPage = lazy(() => import('../pages/TrayectoriaPage'));
 export const AdminPage = lazy(() =>

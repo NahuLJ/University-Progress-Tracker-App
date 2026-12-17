@@ -26,6 +26,7 @@ export default {
                     warning: '#f59e0b',
                     danger: '#ef4444',
                     locked: '#374151',
+                    celeste: '#38bdf8',
                 },
                 hairline: 'rgba(148,163,184,0.09)',
                 'hairline-subtle': 'rgba(148,163,184,0.08)',

@@ -1,6 +1,7 @@
 import { Icon } from '../ui/Icon';
-import { StatusDot } from '../ui/StatusBadge';
+import { StatusBadge, StatusDot } from '../ui/StatusBadge';
 import { cn } from '../../utils/cn';
+import { etiquetaEstadoMateria } from '../../utils/estadoMateria';
 import type { NodoMapa, NodoPosicionado } from '../../types/correlativas.types';
 
 interface NodoMateriaMapaProps {
@@ -16,6 +17,7 @@ interface NodoMateriaMapaProps {
 
 function claseVariante(estado: NodoMapa['estado']): string {
     if (estado === 'Completada') return 'mapa-nodo--completada';
+    if (estado === 'CompletadaEnPeriodo') return 'mapa-nodo--completada-periodo';
     if (estado === 'En Proceso') return 'mapa-nodo--proceso';
     return 'mapa-nodo--pendiente';
 }
@@ -37,6 +39,10 @@ export function NodoMateriaMapa({
     onEditarProgreso,
 }: NodoMateriaMapaProps) {
     const claseEstado = claseVariante(nodo.estado);
+    const textoEstado = etiquetaEstadoMateria(
+        nodo.estado,
+        nodo.periodoCompletado,
+    );
     const reservaDerecha =
         onFocus && onEditarProgreso
             ? 'pr-16'
@@ -59,7 +65,7 @@ export function NodoMateriaMapa({
             <button
                 type="button"
                 onClick={onClick}
-                aria-label={`${nodo.nombre}, ${nodo.estado}, ${nodo.anio}° año, ${nodo.cuatrimestre}° cuatrimestre`}
+                aria-label={`${nodo.nombre}, ${textoEstado}, ${nodo.anio}° año, ${nodo.cuatrimestre}° cuatrimestre`}
                 className={cn(
                     'mapa-nodo min-h-[104px] w-full',
                     claseEstado,
@@ -83,6 +89,16 @@ export function NodoMateriaMapa({
                 >
                     {nodo.nombre}
                 </p>
+
+                {nodo.estado === 'CompletadaEnPeriodo' &&
+                    nodo.periodoCompletado && (
+                        <StatusBadge
+                            estado="CompletadaEnPeriodo"
+                            className="mt-2 self-start whitespace-nowrap"
+                        >
+                            {textoEstado}
+                        </StatusBadge>
+                    )}
 
                 <div className="mt-auto flex items-center justify-between gap-2 pt-2 font-mono text-[11px] text-text-muted">
                     <span className="shrink-0">

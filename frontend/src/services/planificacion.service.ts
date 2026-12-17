@@ -17,6 +17,7 @@ import type {
     ExcepcionCorrelativasEstado,
 } from '../types/planificacion.types';
 import type { PaginatedResponse } from '../types/api.types';
+import type { ProgresoPlanificacionResponse } from '../types/progresoPlanificacion.types';
 
 export const planificacionService = {
     // ── Materias disponibles ──
@@ -100,6 +101,15 @@ export const planificacionService = {
     // ── Materias del periodo ──
     async obtenerMateriasDelPeriodo(periodoId: number): Promise<MateriaPlanificada[]> {
         const response = await api.get(`/planificacion/periodos/${periodoId}/materias`);
+        return response.data;
+    },
+
+    async obtenerProgresoPlanificacion(
+        periodoId: number,
+    ): Promise<ProgresoPlanificacionResponse> {
+        const response = await api.get(
+            `/planificacion/periodos/${periodoId}/progreso-plan`,
+        );
         return response.data;
     },
 

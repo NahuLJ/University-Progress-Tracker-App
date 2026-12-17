@@ -1,3 +1,5 @@
+import type { PeriodoCompletadoSimulado } from './progresoPlanificacion.types';
+
 export interface Carrera {
     carreraId: number;
     nombre: string;
@@ -64,6 +66,8 @@ export interface Correlativa {
         codigo: string;
     };
     estadoUsuario: string | null;
+    estadoSimulado?: string | null;
+    periodoCompletado?: PeriodoCompletadoSimulado | null;
     nota: number | null;
     tipoAprobacion: string | null;
 }
@@ -80,6 +84,8 @@ export interface MateriaPlanEstudios {
     cuatrimestre: number;
     orden: number;
     estadoUsuario: string | null;
+    estadoSimulado?: string | null;
+    periodoCompletado?: PeriodoCompletadoSimulado | null;
     nota: number | null;
     tipoAprobacion: string | null;
     correlativas: Correlativa[];
@@ -89,6 +95,8 @@ export interface MateriaPlanEstudios {
         codigo: string;
         creditos: number;
         estadoUsuario: string | null;
+        estadoSimulado?: string | null;
+        periodoCompletado?: PeriodoCompletadoSimulado | null;
         nota: number | null;
         tipoAprobacion: string | null;
     }[];
