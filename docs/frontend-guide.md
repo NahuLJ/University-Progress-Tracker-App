@@ -118,6 +118,11 @@ frontend/
     │   │   ├── InscribirCarreraModal.tsx
     │   │   └── DesinscribirCarreraModal.tsx # confirmación simple (sin escribir texto)
     │   │
+    │   ├── correlativas/
+    │   │   ├── MapaCorrelativas.tsx        # grafo horizontal, layout dinámico, Focus y edición
+    │   │   ├── NodoMateriaMapa.tsx         # card de materia (estado, código, nota, Focus)
+    │   │   └── LeyendaMapaCorrelativas.tsx # leyenda de estados y correlativas
+    │   │
     │   ├── progreso/
     │   │   ├── ProgresoGrid.tsx
     │   │   ├── MateriaProgresoRow.tsx
@@ -278,8 +283,8 @@ Definidas en `routes/index.tsx` con `createBrowserRouter` (React Router 7).
 | `/registro` | `RegisterPage` | Registro de usuario (RHF + Zod). | Público |
 | `/dashboard` | `DashboardPage` | Tarjetas de resumen + gráficos + carreras. | Privado |
 | `/carreras` | `CarrerasPage` | Catálogo de carreras; solo "Ver plan de estudios" por card. | Privado |
-| `/carreras/:id` | `CarreraDetailPage` | Plan de estudios (toggle árbol/tabla entre cards; botones Expandir/Contraer todo en header de "Plan de estudios" en vista árbol) + acciones inscribir/desinscribir/eliminar. | Privado |
-| `/progreso` | `ProgresoPage` | Progreso académico con edición de estado/nota/tipo. | Privado |
+| `/carreras/:id` | `CarreraDetailPage` | Plan de estudios con vistas árbol/tabla/correlativas (toggle entre cards; Expandir/Contraer todo en vista árbol; grafo con Focus y modal sin nota) + acciones inscribir/desinscribir/eliminar. | Privado |
+| `/progreso` | `ProgresoPage` | Progreso académico con vista lista (edición de estado/nota/tipo) y vista correlativas (grafo editable con Focus y notas). | Privado |
 | `/planificaciones` | `PlanificacionesPage` | Listado de planificaciones independientes (sin trayectoria). | Privado |
 | `/planificacion/:id` | `PlanificacionPage` | Planificación cuatrimestral con calendario semanal. | Privado |
 | `/trayectorias` | `TrayectoriasPage` | Listado de trayectorias de la carrera activa. | Privado |
@@ -323,13 +328,19 @@ usan `useInfiniteQuery` con botón "Ver más" para paginación.
 Las acciones de inscribir/desinscribir/reactivar/
 eliminar están en `CarreraDetailPage`. `DesinscribirCarreraModal` es confirmación simple (sin escribir texto).
 Toda mutación muestra snackbar de éxito/error y resetea la carrera activa del store si corresponde.
-- **Progreso:** grilla editable en línea (`MateriaProgresoRow` + RHF/Zod), `CompletarMateriaModal` y
-  `Filtros` (debounce) ya integrados en `ProgresoPage`.
+- **Progreso:** vista lista (`ProgresoTree` + `MateriaProgresoRow` con edición vía `EditarProgresoModal`),
+  vista correlativas (`MapaCorrelativas` con edición desde las cards, notas visibles y Focus por card) y
+  `Filtros` (debounce) integrados en `ProgresoPage`; la vista activa se persiste con `useLocalStorage`.
+- **Plan de estudios:** `CarreraDetailPage` ofrece `Vista árbol | Vista tabla | Vista correlativas`.
+  La vista correlativas usa `MapaCorrelativas` con cards de altura dinámica, flechas ortogonales
+  redondeadas con carriles en huecos variables, Focus por card (materia + vecinos directos) y notas
+  ocultas en el detalle del plan; el toggle se ubica entre las cards de info y de plan de estudios.
 - **Admin:** módulo `/admin` (tabs Carreras/Materias/Plan/Correlativas) implementado y verificado E2E.
    Las tablas usan filas **card-based** (no `<table>`) con `badge badge-info` para códigos, `badge`
    para metadatos y botones de acción con `hover:bg-bg-surface-secondary`. El nombre no es
   clickeable; la navegación al detalle es solo por botón "Ver". El código de materia usa
-  `<Badge variant="info">` en tabla admin y en ambas vistas del plan de estudios (árbol y tabla).
+  `<Badge variant="info">` en tabla admin y en las vistas árbol y tabla del plan de estudios
+  (en el grafo de correlativas usa `.codigo-chip`).
   La página de edición de carrera (`/admin/carreras/:id/editar`) usa tabs independientes
   (Datos generales / Plan de estudios / Correlativas). Los formularios de descripción usan
   `<textarea>` auto-creciente con límite de 500 caracteres. Los selects usan el componente

@@ -6,9 +6,15 @@ interface MateriaDetailModalProps {
     isOpen: boolean;
     onClose: () => void;
     materia: any;
+    mostrarNota?: boolean;
 }
 
-export function MateriaDetailModal({ isOpen, onClose, materia }: MateriaDetailModalProps) {
+export function MateriaDetailModal({
+    isOpen,
+    onClose,
+    materia,
+    mostrarNota = true,
+}: MateriaDetailModalProps) {
     if (!materia || !isOpen) return null;
 
     const estado = materia.estadoUsuario || 'Pendiente';
@@ -24,7 +30,7 @@ export function MateriaDetailModal({ isOpen, onClose, materia }: MateriaDetailMo
                     </div>
                     <StatusBadge estado={estado} className="gap-1">
                         {estado}
-                        {materia.nota && <span>(Nota: {materia.nota})</span>}
+                        {mostrarNota && materia.nota && <span>(Nota: {materia.nota})</span>}
                         {materia.tipoAprobacion && <span>({materia.tipoAprobacion})</span>}
                     </StatusBadge>
                 </div>

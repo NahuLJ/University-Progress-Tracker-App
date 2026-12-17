@@ -2,15 +2,22 @@
 
 > **Estado de implementación:** ✅ Completa. `ProgresoPage` resuelve la carrera activa con
 > `useCarreraActiva()`, muestra `CarrerasResumenList` (selector con 1+ carrera), filtros con debounce,
-> y vista árbol (`ProgresoTree`) agrupada por año → cuatrimestre. Cada fila usa pencil para abrir
-> `EditarProgresoModal` (con validación 4/7 según tipo). **Si la carrera seleccionada está inactiva,
+> y toggle `Vista lista | Vista correlativas` persistido con `useLocalStorage`. La vista lista
+> (`ProgresoTree`) agrupa por año → cuatrimestre; cada fila usa pencil para abrir `EditarProgresoModal`
+> (con validación 4/7 según tipo). La vista correlativas (`MapaCorrelativas`) muestra el grafo horizontal
+> con edición desde las cards, notas visibles y Focus por card. **Si la carrera seleccionada está inactiva,
 > se muestra un aviso y se ocultan los controles de edición**. Sin datos mockeados.
 
 ## Estructura de Componentes (real)
 
 ```
 pages/
-└── ProgresoPage.tsx            # orquesta filtros + vista árbol (carrera activa vía useCarreraActiva())
+└── ProgresoPage.tsx            # orquesta filtros + vistas lista/correlativas (carrera activa vía useCarreraActiva())
+
+components/correlativas/
+├── MapaCorrelativas.tsx        # grafo horizontal con edición, notas y Focus
+├── NodoMateriaMapa.tsx         # card de materia
+└── LeyendaMapaCorrelativas.tsx # leyenda y contador de materias visibles
 
 components/progreso/
 ├── ProgresoTree.tsx            # árbol Año → Cuatrimestre con header de columnas + filas
@@ -33,9 +40,12 @@ services/progreso.service.ts     # obtenerProgreso (GET /progreso?usuarioCarrera
 ```
 
 > **Estado:** `ProgresoPage` resuelve la carrera activa con `useCarreraActiva()` (empty state si no hay
-> carreras). Usa `Filtros` (`FiltroEstado`/`FiltroBusqueda` con debounce), `ProgresoTree` como única
-> vista (árbol Año → Cuatrimestre) y `CarrerasResumenList` (selector de carrera activa con 1+ carrera;
-> se muestra aunque haya una sola). `ProgresoTree` tiene botones **Expandir todo / Contraer todo** alineados a la derecha.
+> carreras). Usa `Filtros` (`FiltroEstado`/`FiltroBusqueda` con debounce), el toggle
+> `Vista lista | Vista correlativas` (`SegmentedControl`), `ProgresoTree` para la vista lista
+> (árbol Año → Cuatrimestre), `MapaCorrelativas` para la vista correlativas y `CarrerasResumenList`
+> (selector de carrera activa con 1+ carrera; se muestra aunque haya una sola). `ProgresoTree` tiene
+> botones **Expandir todo / Contraer todo** alineados a la derecha. La vista correlativas recibe
+> `progresosTodos` (sin filtros), muestra notas y usa Focus por card (materia + vecinos directos).
 > Maneja error de la query con `QueryError` + botón reintentar.
 > `ProgresoPage` se exporta como `export default` (para el lazy import en `routes/lazy-pages.tsx`).
 > La inicialización de registros de progreso es automática al entrar sin datos previos.
@@ -49,16 +59,17 @@ MainLayout
     ├── CarrerasResumenList (con 1+ carrera: tarjetas + selector de activa)
     ├── Card: Badges de totales (completadas / en proceso / pendientes)
     ├── Barra de filtros: FiltroEstado (pills) + FiltroBusqueda (input debounce)
+    ├── SegmentedControl: Vista lista | Vista correlativas
     └── {carreraInactiva ? (
             Card de aviso: "Carrera inactiva - No se pueden modificar progresos"
+          ) : vista === 'lista' ? (
+            ProgresoTree (árbol por año y cuatrimestre)
+                ├── Accordion "N° Año"
+                │   └── Accordion "N° Cuatrimestre"
+                │       ├── Header: Nro | Materia | Código | Créd. | Estado | Nota | Tipo | (acciones)
+                │       └── MateriaProgresoRow (por cada materia)
           ) : (
-            <>
-                ProgresoTree (única vista, árbol por año y cuatrimestre)
-                    ├── Accordion "N° Año"
-                    │   └── Accordion "N° Cuatrimestre"
-                    │       ├── Header: Nro | Materia | Código | Créd. | Estado | Nota | Tipo | (acciones)
-                    │       └── MateriaProgresoRow (por cada materia)
-            </>
+            MapaCorrelativas (grafo horizontal, edición, notas, Focus)
           )}
 ```
 
@@ -172,7 +183,7 @@ Los `Select` usan el componente personalizado con dropdown de altura fija y scro
 
 ## Comportamiento UX/UI
 
-### ProgresoTree — Vista Principal (única)
+### ProgresoTree — Vista Lista
 
 Vista árbol con acordeones Año → Cuatrimestre (controlados vía props `open`/`onOpenChange`).
 Cada cuatrimestre tiene un header de columnas:
@@ -184,6 +195,15 @@ cuatrimestres a la vez.
 > **Fix:** Los acordeones de cuatrimestre ahora usan clave compuesta `${anio}-${cuatrimestre}`
 > en lugar de solo el número de cuatrimestre, evitando que al abrir "1° Cuatrimestre" de un año
 > se abra también en otros años.
+
+### Vista Correlativas — `MapaCorrelativas`
+
+Grafo horizontal de todas las materias del plan agrupadas por año/cuatrimestre, con flechas ortogonales
+desde cada correlativa hacia su dependiente. Cada card muestra estado, código y nota (colores por rango)
+y permite editar el progreso desde el propio grafo; también abre `MateriaDetailModal` al pulsar el nombre.
+Cada card con al menos una correlativa tiene botón **Focus**, que deja visible la materia enfocada y
+únicamente sus vecinos directos (sin cierre transitivo); volver a pulsarlo muestra el grafo completo.
+La vista no aplica los filtros de la vista lista y se persiste en `localStorage`.
 
 ### Validaciones del Lado del Cliente
 

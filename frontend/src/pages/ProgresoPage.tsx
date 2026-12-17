@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/common/EmptyState';
@@ -5,23 +6,41 @@ import { QueryError } from '../components/common/QueryError';
 import { Link } from 'react-router-dom';
 import { FiltroEstado, FiltroBusqueda, ProgresoStatsBar, CarrerasResumenList } from '../components/progreso';
 import { ProgresoTree } from '../components/progreso/ProgresoTree';
+import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
+import { EditarProgresoModal } from '../components/progreso/EditarProgresoModal';
+import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useProgreso } from '../hooks/useProgreso';
+import { usePlanEstudios } from '../hooks/usePlanEstudios';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCarreraActiva } from '../hooks/useCarreras';
 import { useCarrerasResumen } from '../hooks/useCarrerasResumen';
 import { useCarreraStore } from '../store/carrera.store';
+import { useAuthStore } from '../store/auth.store';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card as CardUI } from '../components/ui/Card';
 import { Icon } from '../components/ui/Icon';
-import type { Progreso } from '../types/progreso.types';
+import type { ActualizarProgresoDto, Progreso } from '../types/progreso.types';
+import type { MateriaPlanEstudios } from '../types/carrera.types';
 
 export function ProgresoPage() {
     const setUsuarioCarreraId = useCarreraStore((s) => s.setUsuarioCarreraId);
     const { usuarioCarreraId, isLoading: cargandoCarrera, carreraActiva } = useCarreraActiva();
     const { data: resumenCarreras } = useCarrerasResumen();
+    const authUsuario = useAuthStore((s) => s.usuario);
+    const usuarioId = authUsuario?.id ?? authUsuario?.usuarioId;
     const queryClient = useQueryClient();
+
+    const [vista, setVista] = useLocalStorage<'lista' | 'correlativas'>(
+        'progreso-vista',
+        'lista',
+    );
+    const [materiaDetalle, setMateriaDetalle] = useState<MateriaPlanEstudios | null>(null);
+    const [progresoEditar, setProgresoEditar] = useState<Progreso | null>(null);
 
     const {
         progresos,
+        progresosTodos,
         totales,
         filtroEstado,
         setFiltroEstado,
@@ -32,6 +51,25 @@ export function ProgresoPage() {
         isSaving,
         error,
     } = useProgreso(usuarioCarreraId, carreraActiva?.carrera?.carreraId);
+
+    const {
+        data: planEstudios,
+        isLoading: cargandoPlan,
+        error: errorPlan,
+        refetch: refetchPlan,
+    } = usePlanEstudios(
+        carreraActiva?.carrera?.carreraId,
+        usuarioId,
+        vista === 'correlativas',
+    );
+
+    const progresoPorMateria = useMemo(
+        () =>
+            new Map<number, Progreso>(
+                progresosTodos.map((p: Progreso) => [p.materia.materiaId, p] as const),
+            ),
+        [progresosTodos],
+    );
 
     if (cargandoCarrera || (usuarioCarreraId && isLoading)) {
         return <ProgresoSkeleton />;
@@ -74,7 +112,26 @@ export function ProgresoPage() {
                 />
             )}
 
-            {carreraInactiva ? (
+            <Card>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 className="text-sm font-semibold text-text-default">Distribución de Estados</h2>
+                    <ProgresoStatsBar totales={totales} />
+                </div>
+            </Card>
+
+            <div className="flex justify-end">
+                <SegmentedControl
+                    ariaLabel="Vista del progreso"
+                    value={vista}
+                    onChange={setVista}
+                    options={[
+                        { value: 'lista', label: 'Vista lista' },
+                        { value: 'correlativas', label: 'Vista correlativas' },
+                    ]}
+                />
+            </div>
+
+            {carreraInactiva && (
                 <CardUI className="border-status-danger/30 bg-status-danger/5">
                     <div className="flex items-center gap-3 p-4">
                         <div className="w-10 h-10 rounded-md bg-status-danger/20 flex items-center justify-center flex-shrink-0">
@@ -89,33 +146,85 @@ export function ProgresoPage() {
                         </div>
                     </div>
                 </CardUI>
-            ) : (
-                <>
-                    <Card>
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                            <h2 className="text-sm font-semibold text-text-default">Distribución de Estados</h2>
-                            <ProgresoStatsBar totales={totales} />
+            )}
+
+            {vista === 'lista' ? (
+                carreraInactiva ? null : (
+                    <>
+                        <div className="flex flex-col sm:flex-row justify-between gap-4">
+                            <FiltroEstado filtroEstado={filtroEstado} setFiltroEstado={setFiltroEstado} />
+                            <FiltroBusqueda busqueda={busqueda} setBusqueda={setBusqueda} />
                         </div>
-                    </Card>
 
-                    <div className="flex flex-col sm:flex-row justify-between gap-4">
-                        <FiltroEstado filtroEstado={filtroEstado} setFiltroEstado={setFiltroEstado} />
-                        <FiltroBusqueda busqueda={busqueda} setBusqueda={setBusqueda} />
-                    </div>
+                        <ProgresoTree
+                            progresos={progresos}
+                            onSave={actualizar}
+                            isSaving={isSaving}
+                            carreraId={carreraActiva?.carrera?.carreraId}
+                            progresoMap={Object.fromEntries(
+                                (progresosTodos as Progreso[]).map((p) => [
+                                    p.materia.materiaId,
+                                    { estado: p.estado.nombre, nota: p.nota, tipoAprobacion: p.tipoAprobacion },
+                                ]),
+                            )}
+                        />
+                    </>
+                )
+            ) : (
+                <Card className="overflow-hidden">
+                    {cargandoPlan ? (
+                        <div className="space-y-3 p-6">
+                            <Skeleton className="h-8 w-48" />
+                            <Skeleton className="h-64 w-full" />
+                        </div>
+                    ) : errorPlan ? (
+                        <QueryError error={errorPlan} onRetry={() => refetchPlan()} />
+                    ) : (
+                        <MapaCorrelativas
+                            materias={planEstudios?.materias ?? []}
+                            mostrarNota
+                            onMateriaClick={(materia) => setMateriaDetalle(materia)}
+                            onEditarProgreso={
+                                carreraInactiva
+                                    ? undefined
+                                    : (nodo) => {
+                                          const progreso = progresoPorMateria.get(nodo.materiaId);
+                                          if (progreso) setProgresoEditar(progreso);
+                                      }
+                            }
+                        />
+                    )}
+                </Card>
+            )}
 
-                    <ProgresoTree
-                        progresos={progresos}
-                        onSave={actualizar}
-                        isSaving={isSaving}
-                        carreraId={carreraActiva?.carrera?.carreraId}
-                        progresoMap={Object.fromEntries(
-                            (progresos as Progreso[]).map((p) => [
-                                p.materia.materiaId,
-                                { estado: p.estado.nombre, nota: p.nota, tipoAprobacion: p.tipoAprobacion },
-                            ]),
-                        )}
-                    />
-                </>
+            <MateriaDetailModal
+                isOpen={!!materiaDetalle}
+                onClose={() => setMateriaDetalle(null)}
+                materia={materiaDetalle}
+            />
+
+            {progresoEditar && (
+                <EditarProgresoModal
+                    key={progresoEditar.progresoId}
+                    isOpen
+                    onClose={() => setProgresoEditar(null)}
+                    materiaNombre={progresoEditar.materia.nombre}
+                    estadoActual={progresoEditar.estado.nombre}
+                    notaActual={progresoEditar.nota}
+                    tipoActual={progresoEditar.tipoAprobacion}
+                    onSave={(data) => {
+                        const carreraId = carreraActiva?.carrera?.carreraId;
+                        if (!carreraId) return;
+                        actualizar(progresoEditar.progresoId, {
+                            estado: data.estado as ActualizarProgresoDto['estado'],
+                            nota: data.nota,
+                            tipoAprobacion:
+                                data.tipoAprobacion as ActualizarProgresoDto['tipoAprobacion'],
+                            carreraId,
+                        });
+                    }}
+                    isSaving={isSaving}
+                />
             )}
         </div>
     );

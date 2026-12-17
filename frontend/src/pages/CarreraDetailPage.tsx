@@ -8,7 +8,10 @@ import { PlanEstudiosTree } from '../components/carrera/PlanEstudiosTree';
 import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
 import { InscribirCarreraModal } from '../components/carrera/InscribirCarreraModal';
 import { DesinscribirCarreraModal } from '../components/carrera/DesinscribirCarreraModal';
+import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCarreras, useDesinscribirCarrera, useReactivarCarrera, useEliminarCarreraDefinitivamente } from '../hooks/useCarreras';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
@@ -23,7 +26,10 @@ import { useAuthStore } from '../store/auth.store';
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
-    const [vistaActiva, setVistaActiva] = useState<'arbol' | 'tabla'>('arbol');
+    const [vistaActiva, setVistaActiva] = useLocalStorage<'arbol' | 'tabla' | 'correlativas'>(
+        'carrera-detail-vista',
+        'arbol',
+    );
     const [mostrarInscribirModal, setMostrarInscribirModal] = useState(false);
     const [mostrarDesinscribirModal, setMostrarDesinscribirModal] = useState(false);
     const [materiaSeleccionada, setMateriaSeleccionada] = useState<any>(null);
@@ -228,30 +234,18 @@ export function CarreraDetailPage() {
                 <SistemaCreditosCard config={configCreditos} />
             )}
 
-            {planEstudios.anios.length > 1 && (
-                <div className="flex justify-end gap-2">
-                    <button
-                        type="button"
-                        onClick={() => setVistaActiva('arbol')}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                            vistaActiva === 'arbol'
-                                ? 'bg-accent-primary text-accent-foreground'
-                                : 'bg-transparent border border-hairline text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
-                        }`}
-                    >
-                        Vista árbol
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setVistaActiva('tabla')}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
-                            vistaActiva === 'tabla'
-                                ? 'bg-accent-primary text-accent-foreground'
-                                : 'bg-transparent border border-hairline text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
-                        }`}
-                    >
-                        Vista tabla
-                    </button>
+            {planEstudios.materias.length > 0 && (
+                <div className="flex justify-end">
+                    <SegmentedControl
+                        ariaLabel="Vista del plan de estudios"
+                        value={vistaActiva}
+                        onChange={setVistaActiva}
+                        options={[
+                            { value: 'arbol', label: 'Vista árbol' },
+                            { value: 'tabla', label: 'Vista tabla' },
+                            { value: 'correlativas', label: 'Vista correlativas' },
+                        ]}
+                    />
                 </div>
             )}
 
@@ -294,7 +288,7 @@ export function CarreraDetailPage() {
                         expandirSignal={expandirSignal}
                         contraerSignal={contraerSignal}
                     />
-                ) : (
+                ) : vistaActiva === 'tabla' ? (
                     <div className="divide-y divide-hairline">
                         {planEstudios.anios.map(anio => (
                             <div key={anio.anio}>
@@ -344,6 +338,11 @@ export function CarreraDetailPage() {
                             </div>
                         ))}
                     </div>
+                ) : (
+                    <MapaCorrelativas
+                        materias={planEstudios.materias}
+                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
+                    />
                 )}
             </Card>
 
@@ -420,6 +419,7 @@ export function CarreraDetailPage() {
                 isOpen={!!materiaSeleccionada}
                 onClose={() => setMateriaSeleccionada(null)}
                 materia={materiaSeleccionada}
+                mostrarNota={false}
             />
         </div>
     );

@@ -1,0 +1,151 @@
+import { Icon } from '../ui/Icon';
+import { StatusDot } from '../ui/StatusBadge';
+import { cn } from '../../utils/cn';
+import type { NodoMapa, NodoPosicionado } from '../../types/correlativas.types';
+
+interface NodoMateriaMapaProps {
+    nodo: NodoPosicionado;
+    resaltado?: boolean;
+    enfocado?: boolean;
+    mostrarNota?: boolean;
+    onClick: () => void;
+    onHover: (materiaId: number | null) => void;
+    onFocus?: (nodo: NodoMapa) => void;
+    onEditarProgreso?: (nodo: NodoMapa) => void;
+}
+
+function claseVariante(estado: NodoMapa['estado']): string {
+    if (estado === 'Completada') return 'mapa-nodo--completada';
+    if (estado === 'En Proceso') return 'mapa-nodo--proceso';
+    return 'mapa-nodo--pendiente';
+}
+
+function claseNota(nota: number): string {
+    if (nota >= 9) return 'nota-chip nota-alta';
+    if (nota >= 7) return 'nota-chip nota-media';
+    return 'nota-chip nota-baja';
+}
+
+export function NodoMateriaMapa({
+    nodo,
+    resaltado = false,
+    enfocado = false,
+    mostrarNota = false,
+    onClick,
+    onHover,
+    onFocus,
+    onEditarProgreso,
+}: NodoMateriaMapaProps) {
+    const claseEstado = claseVariante(nodo.estado);
+    const reservaDerecha =
+        onFocus && onEditarProgreso
+            ? 'pr-16'
+            : onFocus || onEditarProgreso
+              ? 'pr-9'
+              : '';
+
+    return (
+        <div
+            data-mapa-nodo={nodo.materiaId}
+            className={cn('absolute', resaltado && 'z-10')}
+            style={{
+                left: nodo.x,
+                top: nodo.y,
+                width: nodo.width,
+            }}
+            onMouseEnter={() => onHover(nodo.materiaId)}
+            onMouseLeave={() => onHover(null)}
+        >
+            <button
+                type="button"
+                onClick={onClick}
+                aria-label={`${nodo.nombre}, ${nodo.estado}, ${nodo.anio}° año, ${nodo.cuatrimestre}° cuatrimestre`}
+                className={cn(
+                    'mapa-nodo min-h-[104px] w-full',
+                    claseEstado,
+                    enfocado && 'ring-2 ring-accent-primary',
+                    !enfocado && resaltado && 'ring-2 ring-accent-primary/60',
+                )}
+            >
+                <div
+                    className={cn(
+                        'flex items-start justify-between gap-2',
+                        reservaDerecha,
+                    )}
+                >
+                    <span className="codigo-chip">{nodo.codigo}</span>
+                    <StatusDot estado={nodo.estado} />
+                </div>
+
+                <p
+                    className="mt-1.5 break-words text-sm font-medium leading-snug text-text-default"
+                    title={nodo.nombre}
+                >
+                    {nodo.nombre}
+                </p>
+
+                <div className="mt-auto flex items-center justify-between gap-2 pt-2 font-mono text-[11px] text-text-muted">
+                    <span className="shrink-0">
+                        {nodo.anio}° · {nodo.cuatrimestre}°C
+                    </span>
+                    <span className="flex items-center gap-2">
+                        {mostrarNota &&
+                            nodo.estado === 'Completada' &&
+                            nodo.nota != null && (
+                                <span className={claseNota(nodo.nota)}>{nodo.nota}</span>
+                            )}
+                        <span>{nodo.creditos} cr.</span>
+                    </span>
+                </div>
+            </button>
+
+            <div className="absolute right-2 top-2 z-20 flex items-center gap-1">
+                {onFocus && (
+                    <button
+                        type="button"
+                        title={
+                            enfocado
+                                ? 'Quitar focus'
+                                : `Enfocar materias relacionadas con ${nodo.nombre}`
+                        }
+                        aria-label={
+                            enfocado
+                                ? `Quitar focus de ${nodo.nombre}`
+                                : `Enfocar materias relacionadas con ${nodo.nombre}`
+                        }
+                        aria-pressed={enfocado}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onFocus(nodo);
+                        }}
+                        className={cn(
+                            'inline-flex h-6 w-6 items-center justify-center rounded-md border transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                            enfocado
+                                ? 'border-accent-primary bg-accent-primary/20 text-accent-primary'
+                                : 'border-hairline bg-bg-surface-secondary text-text-default hover:border-text-muted/40',
+                        )}
+                    >
+                        <Icon name="focus" className="h-3.5 w-3.5" strokeWidth={2.2} />
+                    </button>
+                )}
+
+                {onEditarProgreso && (
+                    <button
+                        type="button"
+                        title="Editar progreso"
+                        aria-label={`Editar progreso de ${nodo.nombre}`}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onEditarProgreso(nodo);
+                        }}
+                        className="rounded p-1 text-text-muted transition-colors
+                            hover:bg-bg-surface-secondary hover:text-text-default
+                            focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                    >
+                        <Icon name="edit" className="h-3.5 w-3.5" />
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+}

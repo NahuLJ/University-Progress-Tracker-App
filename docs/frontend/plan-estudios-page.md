@@ -7,20 +7,29 @@
 > Las acciones de inscripción/desinscripción/eliminación están en `CarreraDetailPage`.
 > `CarreraDetailPage` muestra el plan vía `usePlanEstudios`. El progreso del usuario (estado, nota, tipo)
 > se mergea por la **inscripción de la carrera que está en la URL**, no por la carrera activa del navbar.
-> Vista árbol/tabla: el toggle está **entre** la card de info de la carrera y la card "Plan de estudios"
-> (alineado a la derecha). En vista árbol, la card "Plan de estudios" tiene en su header los botones
-> **Expandir todo / Contraer todo**. En vista tabla, se muestra como **grid** agrupado por Año → Cuatrimestre,
-> con columnas Nro | Código | Materia | Créditos | Carga Horaria | Estado.
-> El código de materia se muestra como `<Badge variant="info">` (badge info) en ambas vistas.
-> Incluye botón **Volver a carreras** arriba del todo. Abre `MateriaDetailModal` (info + `CorrelativasList`) al click en
-> una materia. **Las correlativas muestran su estado real (Pendiente/En Proceso/Completada) en cards de un grid de 2 columnas**. Sin datos mockeados. Snackbar global para notificaciones de éxito/error.
+> Vistas árbol/tabla/correlativas: el toggle `Vista árbol | Vista tabla | Vista correlativas` está **entre**
+> la card de info de la carrera y la card "Plan de estudios" (alineado a la derecha). En vista árbol, la card
+> "Plan de estudios" tiene en su header los botones **Expandir todo / Contraer todo**. En vista tabla, se
+> muestra como **grid** agrupado por Año → Cuatrimestre, con columnas
+> Nro | Código | Materia | Créditos | Carga Horaria | Estado. En vista correlativas se muestra el grafo
+> horizontal (`MapaCorrelativas`) con todas las materias y flechas entre correlativas; cada card tiene botón
+> **Focus** (materia + vecinos directos) y abre `MateriaDetailModal`.
+> El código de materia se muestra como `<Badge variant="info">` (badge info) en las vistas árbol y tabla.
+> Incluye botón **Volver a carreras** arriba del todo. Abre `MateriaDetailModal` (info + `CorrelativasList`,
+> sin nota ni tipo en el detalle del plan) al click en una materia. **Las correlativas muestran su estado real
+> (Pendiente/En Proceso/Completada) en cards de un grid de 2 columnas**. Sin datos mockeados. Snackbar global para notificaciones de éxito/error.
 
 ## Estructura de Componentes (real)
 
 ```
 pages/
 ├── CarrerasPage.tsx            # delega a components/carrera/CarrerasPage
-└── CarreraDetailPage.tsx       # plan de estudios de una carrera (árbol/tabla)
+└── CarreraDetailPage.tsx       # plan de estudios de una carrera (árbol/tabla/correlativas)
+
+components/correlativas/
+├── MapaCorrelativas.tsx        # grafo horizontal, layout dinámico, Focus y edición
+├── NodoMateriaMapa.tsx         # card de materia (estado, código, nota, botón Focus)
+└── LeyendaMapaCorrelativas.tsx # leyenda de estados y correlativas
 
 components/carrera/
 ├── CarrerasPage.tsx            # lista inscripciones activas/inactivas + disponibles; solo "Ver plan de estudios"
@@ -95,10 +104,11 @@ Ruta /carreras
     │   ├── Si inscripto: "Desinscribirse" + "Eliminar" (abre modales)
     │   ├── Si desinscripto: "Volver a inscribirse" + "Eliminar definitivamente"
     │   └── Si no inscripto: "Inscribirse a esta carrera"
-    ├── Toggle Vista árbol / Vista tabla (entre cards, alineado a la derecha)
+    ├── Toggle Vista árbol / Vista tabla / Vista correlativas (entre cards, alineado a la derecha)
     ├── Plan de estudios (card con título + botones Expandir todo / Contraer todo en el header, solo vista árbol)
     │   ├── Vista árbol: Accordion Año → Cuatrimestre → MateriaRow (con StatusBadge)
-    │   └── Vista tabla: grid agrupado por Año → Cuatrimestre. Columnas: Nro | Código | Materia | Créditos | Carga Horaria | Estado
+    │   ├── Vista tabla: grid agrupado por Año → Cuatrimestre. Columnas: Nro | Código | Materia | Créditos | Carga Horaria | Estado
+    │   └── Vista correlativas: MapaCorrelativas (grafo, Focus por card, modal sin nota)
     ├── InscribirCarreraModal
     ├── DesinscribirCarreraModal (confirmación simple)
     ├── Modal hard delete + Modal reactivar
@@ -193,16 +203,18 @@ y disponibles, y cierra el modal.
 
 | Acción | Comportamiento |
 |---|---|
-| Click en materia (árbol o tabla) | Abre `MateriaDetailModal` con info + correlativas |
+| Click en materia (árbol, tabla o correlativas) | Abre `MateriaDetailModal` con info + correlativas (sin nota) |
 | Click "Inscribirse" | Abre `InscribirCarreraModal` → POST + invalidar queries + snackbar success |
 | Click "Desinscribirse" (detail) | Abre `DesinscribirCarreraModal` (confirmación simple) → DELETE + snackbar + reset store |
 | Click "Eliminar" (detail) | Abre modal de confirmación hard delete → DELETE definitivo + snackbar + reset store |
 | Click "Volver a inscribirse" | Abre modal de confirmación → PATCH reactivar + snackbar |
 | Click arrowLeft | `navigate(-1)` desde CarreraDetailPage (vuelve a la página anterior) |
-| Cambio árbol/tabla | Switch visual (toggle entre cards, a la derecha) |
+| Cambio árbol/tabla/correlativas | Switch visual (toggle entre cards, a la derecha) |
 | Expandir/Contraer todo | Botones en el header de "Plan de estudios" (solo vista árbol) |
 | "Ver más" en CarrerasPage | `fetchNextPage()` de `useInfiniteQuery`, carga siguiente página |
 | Vista tabla | Grid (no `<table>`) agrupado por Año → Cuatrimestre, columnas centradas |
+| Vista correlativas | Grafo horizontal; Focus deja la materia + vecinos directos |
+| Focus en card | Alterna el foco; cards aisladas no muestran el botón |
 
 ### Estados
 

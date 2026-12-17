@@ -69,6 +69,8 @@ export function useProgreso(usuarioCarreraId: number | null, carreraId?: number 
         },
     });
 
+    const progresosTodos = useMemo(() => progresos ?? [], [progresos]);
+
     const progresosFiltrados = useMemo(() => {
         if (!progresos) return [];
         return progresos.filter((p) => {
@@ -89,6 +91,7 @@ export function useProgreso(usuarioCarreraId: number | null, carreraId?: number 
 
     return {
         progresos: progresosFiltrados,
+        progresosTodos,
         totales,
         filtroEstado,
         setFiltroEstado,

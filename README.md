@@ -4,7 +4,7 @@ Sistema de seguimiento de carreras universitarias: gestión de planes de estudio
 
 ## Estado
 
-Backend implementado en `backend/`. Frontend implementado en `frontend/` (estilo Suizo, gráficos recharts en el dashboard). Documentación en [`docs/`](docs/).
+Backend implementado en `backend/`. Frontend implementado en `frontend/` (estilo Suizo, gráficos recharts en el dashboard, vista de correlativas en grafo horizontal con Focus en plan de estudios y progreso). Documentación en [`docs/`](docs/).
 
 ## Stack
 

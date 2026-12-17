@@ -24,6 +24,7 @@ import {
     Eye,
     RefreshCw,
     Filter,
+    Focus,
 } from 'lucide-react';
 
 export const Icons = {
@@ -52,6 +53,7 @@ export const Icons = {
     ver: Eye,
     restore: RefreshCw,
     filter: Filter,
+    focus: Focus,
 } as const;
 
 export type IconName = keyof typeof Icons;
