@@ -1,6 +1,6 @@
 # Progreso del plan desde una planificación de trayectoria — Documento de Implementación
 
-> **Estado:** Implementado (2026-12-17). Backend, frontend y verificación completados. No requiere cambios de base de datos.
+> **Estado:** Implementado (2026-12-17). Backend, frontend, validación de pertenencia y tests automatizados completados. No requiere cambios de base de datos.
 >
 > **Objetivo:** desde una planificación que pertenece a una trayectoria, poder visualizar cómo quedaría el
 > plan de estudios al finalizar esa planificación si se eligiera ese camino. La vista es **solo de lectura**,
@@ -224,6 +224,7 @@ Authorization: Bearer <token>
 |---|---|---|
 | `401` | Sin token válido o usuario inactivo | Manejado por `JwtAuthGuard` global |
 | `404` | No existe el período `:id` | `{ "statusCode": 404, "message": "Planificación no encontrada" }` |
+| `403` | El período pertenece a otro usuario | `{ "statusCode": 403, "message": "No tenés acceso a esta planificación" }` |
 | `400` | El período existe pero `trayectoria_id IS NULL` | `{ "statusCode": 400, "message": "La planificación no pertenece a una trayectoria" }` |
 | `500` | Error de integridad no recuperable | Manejado por el filtro de excepciones de NestJS |
 
@@ -459,8 +460,9 @@ export interface ProgresoPlanificacionResponse {
 
 | Archivo | Cambio |
 |---|---|
-| `backend/src/modules/planificacion/planificacion.controller.ts` | Agregar `@Get('periodos/:id/progreso-plan')` con `ParseIntPipe` |
-| `backend/src/modules/planificacion/planificacion.service.ts` | Agregar `obtenerProgresoPlanificacion(periodoId)` y helpers privados |
+| `backend/src/modules/planificacion/planificacion.controller.ts` | Agregar `@Get('periodos/:id/progreso-plan')` con `ParseIntPipe` y pasar `req.user.usuarioId` |
+| `backend/src/modules/planificacion/planificacion.service.ts` | Agregar `obtenerProgresoPlanificacion(periodoId, usuarioIdAutenticado)` y helpers privados |
+| `backend/src/modules/planificacion/planificacion.service.spec.ts` (nuevo) | Tests unitarios de precedencia, ancestros, resumen, 403, 404 y 400 |
 | `backend/src/modules/planificacion/dto/progreso-planificacion-response.dto.ts` (nuevo, opcional pero recomendado) | Interfaces/DTO de respuesta y Swagger (`ApiProperty`) |
 | `backend/src/modules/planificacion/planificacion.module.ts` | **Sin cambios**: ya registra `PeriodoPlanificacion`, `MateriaPlanificada`, `ProgresoMateria`, `CarreraMateria`, `Trayectoria`, `UsuarioCarrera`, `Materia` y `Correlativa` |
 
@@ -476,9 +478,16 @@ No hay migración ni nueva tabla/columna. Todo se calcula en memoria por request
 })
 @ApiResponse({ status: 200, description: 'Progreso del plan simulado' })
 @ApiResponse({ status: 400, description: 'La planificación no pertenece a una trayectoria' })
+@ApiResponse({ status: 403, description: 'La planificación pertenece a otro usuario' })
 @ApiResponse({ status: 404, description: 'Planificación no encontrada' })
-async obtenerProgresoPlanificacion(@Param('id', ParseIntPipe) id: number) {
-  return this.planificacionService.obtenerProgresoPlanificacion(id);
+async obtenerProgresoPlanificacion(
+  @Param('id', ParseIntPipe) id: number,
+  @Request() req: { user: { usuarioId: number } },
+) {
+  return this.planificacionService.obtenerProgresoPlanificacion(
+    id,
+    req.user.usuarioId,
+  );
 }
 ```
 
@@ -491,7 +500,10 @@ Usar los repositorios ya inyectados (`periodoRepo`, `materiaPlanificadaRepo`, `p
 Pseudocódigo:
 
 ```typescript
-async obtenerProgresoPlanificacion(periodoId: number) {
+async obtenerProgresoPlanificacion(
+  periodoId: number,
+  usuarioIdAutenticado: number,
+) {
   // 1. Período actual + inscripción + usuario + carrera + trayectoria
   const periodo = await this.periodoRepo.findOne({
     where: { periodoId },
@@ -502,6 +514,11 @@ async obtenerProgresoPlanificacion(periodoId: number) {
     },
   });
   if (!periodo) throw new NotFoundException('Planificación no encontrada');
+  if (periodo.usuarioCarrera.usuario.usuarioId !== usuarioIdAutenticado) {
+    throw new ForbiddenException(
+      'No tenés acceso a esta planificación',
+    );
+  }
   if (periodo.trayectoriaId == null || !periodo.trayectoria) {
     throw new BadRequestException(
       'La planificación no pertenece a una trayectoria',
@@ -767,8 +784,9 @@ export function useProgresoPlanificacion(periodoId: number | null) {
 ```
 
 La query es de solo lectura. Si se actualiza el progreso real o se modifica la planificación y se vuelve a
-entrar a la ruta, la query se vuelve a pedir por el montaje de la página (o invalidar
-`['planificacion', 'progreso-plan']` desde mutaciones de progreso/planificación si se detecta caché stale).
+entrar a la ruta, la query se vuelve a pedir por el montaje de la página. Además, las mutaciones de progreso,
+planificación y catálogo ya invalidan la clave padre `['planificacion']`, que cubre la clave anidada
+`['planificacion', 'progreso-plan', periodoId]`.
 
 ### 7.4 Estructura de la página `/planificacion/:id/progreso`
 
@@ -983,6 +1001,7 @@ En `frontend/src/index.css` (capa `components`):
    a `/planificacion/:id/progreso`; una planificación independiente no muestra el botón.
 2. El endpoint `GET /planificacion/periodos/:id/progreso-plan`:
    - devuelve `404` si el período no existe;
+   - devuelve `403` si el período pertenece a otro usuario;
    - devuelve `400` si el período no pertenece a una trayectoria;
    - devuelve el plan completo de la carrera de la inscripción del período;
    - calcula estados solo con los **ancestros** de la cadena, la grilla actual y el progreso real
@@ -1006,8 +1025,9 @@ En `frontend/src/index.css` (capa `components`):
     grafo incluye `Completada en período` en celeste.
 12. El botón Focus del grafo sigue funcionando con la semántica actual (materia + vecinos directos; sin
     botón en aisladas; toggle al pulsar nuevamente).
-13. `frontend`: `npm run lint` y `npm run build` pasan sin errores. `backend`: `npm run build` compila y el
-    endpoint responde según el contrato (probar con Swagger/curl).
+13. `frontend`: `npm run lint` y `npm run build` pasan sin errores. `backend`: `npm run build` compila,
+    `npm test` ejecuta los tests unitarios de la simulación y el endpoint responde según el contrato
+    (probar con Swagger/curl).
 
 ---
 
@@ -1016,6 +1036,7 @@ En `frontend/src/index.css` (capa `components`):
 | Caso | Preparación | Resultado esperado |
 |---|---|---|
 | Planificación sin trayectoria | Llamar el endpoint con un `periodoId` independiente | `400` con mensaje claro |
+| Planificación de otro usuario | Autenticarse con un usuario distinto al dueño de la inscripción | `403` con mensaje claro |
 | Período inexistente | `/planificacion/periodos/999999/progreso-plan` | `404` |
 | Primera planificación de trayectoria | Planificación raíz sin `planificacionOrigenId`; con materias reales completadas y materias en la grilla | Sin `CompletadaEnPeriodo`; estados reales, `En Proceso` para la grilla y `Pendiente` para el resto |
 | Cadena con ancestros | `2025 C1 → 2025 C2 → 2026 Verano`; materias en `2025 C2` y `2026 Verano` | Las de `2025 C2` con `Completada en 2025 C2` celeste; las de `2026 Verano` con `En Proceso` |
@@ -1040,8 +1061,8 @@ En `frontend/src/index.css` (capa `components`):
   `Pendiente`, es una regla a confirmar antes de implementar.
 - En caso de datos legados con la misma materia planificada en varios ancestros, se elige el ancestro más
   antiguo. En datos normales la UI de planificación ya impide volver a planificar una materia de un ancestro.
-- El endpoint no valida que el usuario autenticado sea el dueño de la planificación; mantiene el mismo
-  criterio actual de los endpoints de planificación (protegidos por JWT pero sin chequeo de pertenencia por
-  usuario). Si se quiere endurecer, agregar comparación con `req.user.usuarioId`.
+- El endpoint valida que el usuario autenticado sea el dueño de la planificación comparando
+  `req.user.usuarioId` con `periodo.usuarioCarrera.usuario.usuarioId`; si no coincide devuelve `403`.
+  El resto de los endpoints de planificación conserva el criterio anterior (solo JWT).
 - Las correlativas y `esCorrelativaDe` del detalle simulado se filtran por la carrera de la inscripción,
   igual que `CarrerasService.obtenerPlanEstudios`.

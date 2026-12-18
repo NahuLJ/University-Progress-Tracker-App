@@ -10,6 +10,7 @@ import {
   DefaultValuePipe,
   ParseIntPipe,
   HttpCode,
+  Request,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -124,9 +125,19 @@ export class PlanificacionController {
     status: 400,
     description: 'La planificación no pertenece a una trayectoria',
   })
+  @ApiResponse({
+    status: 403,
+    description: 'La planificación pertenece a otro usuario',
+  })
   @ApiResponse({ status: 404, description: 'Planificación no encontrada' })
-  async obtenerProgresoPlanificacion(@Param('id', ParseIntPipe) id: number) {
-    return this.planificacionService.obtenerProgresoPlanificacion(id);
+  async obtenerProgresoPlanificacion(
+    @Param('id', ParseIntPipe) id: number,
+    @Request() req: { user: { usuarioId: number } },
+  ) {
+    return this.planificacionService.obtenerProgresoPlanificacion(
+      id,
+      req.user.usuarioId,
+    );
   }
 
   @Get('periodos/:id/excepcion')

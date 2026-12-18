@@ -207,6 +207,7 @@ interface ActualizarProgresoDto {
 |--------|------|------|-------|------|------------|
 | `GET` | `/planificacion/periodos` | ✅ Bearer | `usuarioCarreraId`, `independientes` (bool) | — | `200`: Períodos[] (con `independientes=true` solo sin `trayectoriaId`) |
 | `GET` | `/planificacion/periodos-paginado` | ✅ Bearer | `usuarioCarreraId`, `page`, `limit`, `independientes` (bool) | — | `200`: `{ data: [...], total, page, limit, totalPages }` |
+| `GET` | `/planificacion/periodos/:id/progreso-plan` | ✅ Bearer | — | — | `200`: Progreso simulado del plan (solo lectura, sin notas/tipos) · `400`: sin trayectoria · `403`: pertenece a otro usuario · `404`: no encontrada |
 | `POST` | `/planificacion/periodos` | ✅ Bearer | — | `CrearPeriodoDto` | `201`: Creado · `400`: Orden cronológico / origen inválido · `404`: Inscripción/trayectoria no encontrada |
 | `PATCH` | `/planificacion/periodos/:id` | ✅ Bearer | — | `ActualizarPeriodoDto` | `200`: Actualizado · `400`: Validación · `404`: No encontrado |
 | `DELETE` | `/planificacion/periodos/:id` | ✅ Bearer | — | — | `200`: Eliminado (cascade a hijos por FK) · `404`: No encontrado |

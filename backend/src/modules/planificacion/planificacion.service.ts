@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, IsNull } from 'typeorm';
@@ -177,6 +178,7 @@ export class PlanificacionService {
 
   async obtenerProgresoPlanificacion(
     periodoId: number,
+    usuarioIdAutenticado: number,
   ): Promise<ProgresoPlanificacionResponse> {
     const periodo = await this.periodoRepo.findOne({
       where: { periodoId },
@@ -188,6 +190,9 @@ export class PlanificacionService {
     });
     if (!periodo) {
       throw new NotFoundException('Planificación no encontrada');
+    }
+    if (periodo.usuarioCarrera.usuario.usuarioId !== usuarioIdAutenticado) {
+      throw new ForbiddenException('No tenés acceso a esta planificación');
     }
     if (periodo.trayectoriaId == null || !periodo.trayectoria) {
       throw new BadRequestException(
@@ -274,9 +279,7 @@ export class PlanificacionService {
     }
 
     const planificadasActuales = new Set(
-      (periodo.materiasPlanificadas ?? []).map(
-        (mp) => mp.materia.materiaId,
-      ),
+      (periodo.materiasPlanificadas ?? []).map((mp) => mp.materia.materiaId),
     );
 
     const resolverEstado = (
@@ -446,10 +449,7 @@ export class PlanificacionService {
     return 'Verano';
   }
 
-  private formatearEtiquetaPeriodo(
-    anio: number,
-    instancia: string,
-  ): string {
+  private formatearEtiquetaPeriodo(anio: number, instancia: string): string {
     const sufijo = ABREVIATURA_INSTANCIA[instancia] ?? instancia;
     return `${anio} ${sufijo}`;
   }
