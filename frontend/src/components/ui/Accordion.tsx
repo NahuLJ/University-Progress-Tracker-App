@@ -1,4 +1,4 @@
-import { forwardRef, useState, useEffect } from 'react';
+import { forwardRef, useState, useEffect, useId } from 'react';
 import { cn } from '../../utils/cn';
 
 interface AccordionProps {
@@ -13,8 +13,8 @@ interface AccordionProps {
 export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
     ({ title, children, defaultOpen = false, className, open, onOpenChange }, ref) => {
         const [isOpen, setIsOpen] = useState(defaultOpen);
+        const contentId = useId();
 
-        // Controlled mode: sync with external open prop
         useEffect(() => {
             if (open !== undefined) {
                 setIsOpen(open);
@@ -28,37 +28,46 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         };
 
         return (
-        <div ref={ref} className={cn('border border-hairline rounded-md overflow-hidden bg-bg-surface', className)}>
-            <button
-                type="button"
-                onClick={handleToggle}
-                className={cn(
-                    'w-full px-4 py-3 border-b border-hairline',
-                    'flex items-center justify-between',
-                    'hover:bg-bg-surface-secondary transition-colors',
-                    'focus:outline-none focus:ring-1 focus:ring-accent-primary focus:ring-inset'
-                )}
-                aria-expanded={isOpen}
-            >
-                <span className="text-sm font-semibold text-text-default">{title}</span>
-                <svg
+            <div ref={ref} className={cn('border border-hairline rounded-md overflow-hidden bg-bg-surface', className)}>
+                <button
+                    type="button"
+                    onClick={handleToggle}
                     className={cn(
-                        'w-5 h-5 text-text-muted transition-transform',
-                        isOpen && 'rotate-180'
+                        'w-full px-4 py-3 border-b border-hairline',
+                        'flex items-center justify-between',
+                        'hover:bg-bg-surface-secondary transition-colors',
+                        'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary focus-visible:ring-inset',
                     )}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                    aria-expanded={isOpen}
+                    aria-controls={contentId}
                 >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-            </button>
-            <div className={cn('overflow-hidden transition-all duration-300', isOpen ? 'max-h-[3000px] opacity-100' : 'max-h-0 opacity-0')}>
-                <div className="p-4">{children}</div>
+                    <span className="text-sm font-semibold text-text-default">{title}</span>
+                    <svg
+                        className={cn('w-5 h-5 text-text-muted transition-transform', isOpen && 'rotate-180')}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div
+                    id={contentId}
+                    aria-hidden={isOpen ? undefined : true}
+                    inert={isOpen ? undefined : true}
+                    className={cn(
+                        'grid transition-all duration-300',
+                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                    )}
+                >
+                    <div className="min-h-0 overflow-hidden">
+                        <div className="p-4">{children}</div>
+                    </div>
+                </div>
             </div>
-        </div>
         );
-    }
+    },
 );
 
 Accordion.displayName = 'Accordion';

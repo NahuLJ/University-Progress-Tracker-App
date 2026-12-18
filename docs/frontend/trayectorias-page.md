@@ -95,7 +95,7 @@ Al eliminar un período (click en "Eliminar" en `PlanificacionPage`):
    - `invalidateQueries(['trayectorias'])` — refresca contador en lista.
    - `invalidateQueries(['trayectoria-arbol'])` — refresca el árbol de bifurcaciones.
    - `invalidateQueries(['planificacion'])` — refresca queries de planificación.
-   - `navigate(-1)` — vuelve a la página anterior (trayectoria o lista).
+   - `navigate(destinoVolver, { replace: true })` — vuelve a la trayectoria (`/trayectoria/:id`) o a `/planificaciones` según corresponda, sin usar el historial.
 
 Esto funciona sin 404s porque el backend retorna `[]` en vez de error cuando el período no existe.
 

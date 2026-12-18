@@ -85,16 +85,18 @@ frontend/
     │
     ├── components/
     │   ├── ui/                   # atómicos (sin dependencia de rutas)
-    │   │   ├── Button.tsx
+    │   │   ├── Button.tsx          # type="button" por defecto; variantes primary/outline/ghost/danger/warning/success
+    │   │   ├── BackButton.tsx      # link de volver con destino explícito (reemplaza navigate(-1))
     │   │   ├── Card.tsx
-    │   │   ├── Modal.tsx
+    │   │   ├── Modal.tsx           # portal accesible: focus trap, Escape, restauración de foco y bloqueo de scroll de fondo
     │   │   ├── Badge.tsx
 │   │   ├── Select.tsx         # dropdown personalizado (reemplaza <select> nativo)
 │   │   ├── Input.tsx          # soporta textarea auto-creciente + maxLength
     │   │   ├── Alert.tsx
     │   │   ├── ProgressBar.tsx
     │   │   ├── Skeleton.tsx
-    │   │   ├── Accordion.tsx
+    │   │   ├── Accordion.tsx      # altura dinámica con grid, aria-controls/aria-hidden/inert
+    │   │   ├── SegmentedControl.tsx # navegación por flechas/Home/End.
     │   │   ├── PasswordInput.tsx # input con toggle de visibilidad (definido, ver nota abajo)
     │   │   └── Snackbar.tsx      # notificaciones flotantes globales (success/error/info)
     │   │
@@ -126,7 +128,7 @@ frontend/
     │   ├── progreso/
     │   │   ├── ProgresoGrid.tsx
     │   │   ├── MateriaProgresoRow.tsx
-    │   │   ├── Filtros.tsx           # FiltroEstado + FiltroBusqueda (con debounce)
+    │   │   ├── Filtros.tsx           # FiltroEstado (SegmentedControl) + FiltroBusqueda (debounce cancelable + limpiar)
     │   │   ├── CompletarMateriaModal.tsx
     │   │   └── index.tsx             # barrel export
     │   │
@@ -204,7 +206,7 @@ frontend/
         ├── constants.ts         # BLOQUES_HORARIOS, DIAS_SEMANA, ESTADOS
         ├── formato.ts
         ├── fortaleza.ts         # calcularFortaleza (definido, ver nota)
-        └── debounce.ts          # useDebounce hook
+        └── debounce.ts          # useDebounce: { run, cancel }, limpia timeout al desmontar
 ```
 
 ---
@@ -251,9 +253,10 @@ El interceptor de response, ante un `401`, limpia el store y redirige a `/login`
 
 ### 3. Formularios (React Hook Form + Zod)
 
-Se usa RHF + Zod en: `useAuthForm` (login/registro), `MateriaProgresoRow` (estado/nota/tipo),
-`InscribirCarreraModal`, `NuevoPeriodoModal`, `CarreraEditPage`, `MateriaEditPage`.
-El schema de progreso valida que al estar "Completada" existan `nota` (4–10) y
+Se usa RHF + Zod en: `useAuthForm` (login/registro), `CrearCarreraModal`, `CrearMateriaModal`,
+`InscribirCarreraModal`, `NuevoPeriodoModal`, `EditarPeriodoModal`, `CarreraEditPage`,
+`MateriaEditPage`, `TrayectoriasPage` y `TrayectoriaPage`. El schema de progreso en
+`EditarProgresoModal` valida manualmente que al estar "Completada" existan `nota` (4–10) y
 `tipoAprobacion` (Final/Promocion).
 
 **`Input` componente** (`components/ui/Input.tsx`): soporta `textarea` para `<textarea>`
@@ -308,7 +311,7 @@ las especificaciones originales pero **no existen** en `src/`:
 - `components/ui/StatCard.tsx` (genérico) → existe `StatCard` interno en `StatCards.tsx` (dashboard) con las 5 tarjetas nombradas.
 - `components/ui/Tabs.tsx`, `ScrollArea.tsx`, `ConfirmDialog.tsx` → no existen; se usan `Button`/`Modal`/HTML nativo.
 - `components/carrera/CarreraList.tsx`, `PlanEstudiosTable.tsx`, `MateriaBadge.tsx` → no existen; el árbol usa `Accordion` + `Badge`.
-- `components/progreso/ProgresoStatsBar.tsx`, `ConfirmarCambioModal.tsx`, `ProgresoBulkActions.tsx` → no existen.
+- `components/progreso/ConfirmarCambioModal.tsx`, `ProgresoBulkActions.tsx` → no existen; `ProgresoStatsBar` está exportado desde `components/progreso/index.tsx`.
 - `components/planificacion/MateriaDisponibleItem.tsx`, `VistaSemanalHeader.tsx`, `VistaHorariosHeader.tsx` → `VistaSemanalHeader`/`VistaHorariosHeader` fueron eliminados (código muerto); el header está embebido en `CalendarioSemanal` y `Extras.tsx` solo tiene `MateriasDesbloqueablesList`.
 
 ### Notas de implementación actual
@@ -330,7 +333,17 @@ eliminar están en `CarreraDetailPage`. `DesinscribirCarreraModal` es confirmaci
 Toda mutación muestra snackbar de éxito/error y resetea la carrera activa del store si corresponde.
 - **Progreso:** vista lista (`ProgresoTree` + `MateriaProgresoRow` con edición vía `EditarProgresoModal`),
   vista correlativas (`MapaCorrelativas` con edición desde las cards, notas visibles y Focus por card) y
-  `Filtros` (debounce) integrados en `ProgresoPage`; la vista activa se persiste con `useLocalStorage`.
+  `Filtros` (debounce + limpieza) integrados en `ProgresoPage`; la vista activa se persiste con `useLocalStorage`.
+  Los controles van en dos filas: búsqueda + selector de vista, y filtro de estado + **Expandir todo / Contraer todo**
+  (solo vista lista). Si la carrera está inactiva se muestra el aviso y la edición queda deshabilitada (`readOnly`
+  en el árbol y sin `onEditarProgreso` en el grafo), pero las vistas y filtros siguen visibles. El estado vacío
+  filtrado muestra **Limpiar filtros**.
+- **UI reutilizable y accesibilidad:** `BackButton` usa destinos explícitos en lugar de `navigate(-1)`. Los
+  `Cancelar`/`Cerrar` de modales usan `ghost` y las acciones de edición `outline`; la excepción activa conserva
+  un estilo ámbar persistente. `Modal` atrapa el foco, cierra con `Escape`, restaura el foco y bloquea/restaura
+  el scroll vertical y horizontal de la página de fondo (incluye modales anidados). `Accordion` usa altura
+  dinámica y atributos ARIA/inert; `SegmentedControl` se opera con flechas/Home/End; `Card` y
+  `CarrerasResumenList` exponen interacción por teclado. Ver `docs/implementaciones/revision-ui-modales-accesibilidad.md`.
 - **Plan de estudios:** `CarreraDetailPage` ofrece `Vista árbol | Vista tabla | Vista correlativas`.
   La vista correlativas usa `MapaCorrelativas` con cards de altura dinámica, flechas ortogonales
   redondeadas con carriles en huecos variables, Focus por card (materia + vecinos directos) y notas

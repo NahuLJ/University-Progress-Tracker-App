@@ -1,18 +1,23 @@
+import type { HTMLAttributes, ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
-interface CardProps {
-    children: React.ReactNode;
-    className?: string;
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+    children: ReactNode;
     title?: string;
     subtitle?: string;
-    onClick?: () => void;
 }
 
-export function Card({ children, className, title, subtitle, onClick }: CardProps) {
+export function Card({ children, className, title, subtitle, onClick, ...props }: CardProps) {
     return (
         <div
-            className={cn('card flex flex-col', className, onClick && 'cursor-pointer hover:bg-bg-surface-secondary transition-colors')}
+            className={cn(
+                'card flex flex-col',
+                className,
+                onClick &&
+                    'cursor-pointer hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+            )}
             onClick={onClick}
+            {...props}
         >
             {(title || subtitle) && (
                 <div className="px-4 py-3 border-b border-hairline">

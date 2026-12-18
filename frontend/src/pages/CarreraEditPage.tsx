@@ -8,8 +8,8 @@ import { carrerasService } from '../services/carreras.service';
 import { useAdminCarreras } from '../hooks/useAdminCarreras';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { Card } from '../components/ui/Card';
-import { Icon } from '../components/ui/Icon';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 import { CarreraEditTabs, type TabKey } from '../components/admin/CarreraEditTabs';
@@ -81,9 +81,7 @@ export function CarreraEditPage() {
     return (
         <div className="space-y-4">
             <div className="flex items-center gap-3">
-                <button onClick={() => navigate('/admin')} className="text-text-muted hover:text-text-default transition-colors">
-                    <Icon name="arrowLeft" className="w-5 h-5" />
-                </button>
+                <BackButton to="/admin" label="Volver a administración" />
                 <div>
                     <p className="text-sm text-text-muted">Admin &gt; Carreras &gt; {carrera?.nombre} &gt; Editar</p>
                     <h1 className="text-2xl font-bold text-text-default">Editar carrera</h1>

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Modal } from '../components/ui/Modal';
 import { CalendarioSemanal } from '../components/planificacion/CalendarioSemanal';
@@ -76,6 +77,12 @@ export function PlanificacionPage() {
     }, [periodoId, periodos]);
 
     const trayectoria = periodoFull?.trayectoria ?? null;
+    const destinoVolver = trayectoria
+        ? `/trayectoria/${trayectoria.trayectoriaId}`
+        : '/planificaciones';
+    const etiquetaVolver = trayectoria
+        ? 'Volver a la trayectoria'
+        : 'Volver a planificaciones';
 
     useEffect(() => {
         if (!periodosLoading && periodos && periodoId && !isNaN(periodoId) && periodoExiste) {
@@ -191,8 +198,8 @@ export function PlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Button onClick={() => navigate(-1)}>
-                        Volver
+                    <Button onClick={() => navigate('/planificaciones')}>
+                        Volver a planificaciones
                     </Button>
                 }
             />
@@ -203,16 +210,7 @@ export function PlanificacionPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
-                    <button
-                        type="button"
-                        onClick={() => navigate(-1)}
-                        className="p-2 rounded-md text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors"
-                        title="Volver"
-                    >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
+                    <BackButton to={destinoVolver} label={etiquetaVolver} />
                     <div>
                         {trayectoria && (
                             <div className="flex items-center gap-2 text-sm text-text-muted mb-1">
@@ -271,12 +269,16 @@ export function PlanificacionPage() {
                     <Button
                         variant="warning"
                         onClick={() => setMostrarExcepcion(true)}
-                        className="text-sm"
+                        className={
+                            excepcion?.activa
+                                ? 'border-status-warning/40 bg-status-warning/10 text-sm text-status-warning hover:border-status-warning/60 hover:text-status-warning'
+                                : 'text-sm'
+                        }
                     >
                         {excepcion?.activa ? 'Excepción activa' : 'Excepción'}
                     </Button>
                     <Button
-                        variant="warning"
+                        variant="outline"
                         onClick={handleEditar}
                         className="text-sm"
                     >
@@ -346,7 +348,7 @@ export function PlanificacionPage() {
             >
                 <p className="text-text-subtle mb-6">¿Eliminar esta planificación? Los cambios realizados se perderán.</p>
                 <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setMostrarDescarte(false)}>
+                    <Button variant="ghost" onClick={() => setMostrarDescarte(false)}>
                         Cancelar
                     </Button>
                     <Button
@@ -361,7 +363,7 @@ export function PlanificacionPage() {
                                 queryClient.invalidateQueries({ queryKey: ['trayectoria-arbol'] });
                                 queryClient.invalidateQueries({ queryKey: ['planificacion'] });
                                 addNotification('Período eliminado', 'success');
-                                navigate(-1);
+                                navigate(destinoVolver, { replace: true });
                             });
                         }}
                     >
@@ -378,7 +380,7 @@ export function PlanificacionPage() {
             >
                 <p className="text-text-subtle mb-6">¿Descartar cambios sin guardar? Los cambios realizados se perderán.</p>
                 <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setMostrarDescartarCambios(false)}>
+                    <Button variant="ghost" onClick={() => setMostrarDescartarCambios(false)}>
                         Cancelar
                     </Button>
                     <Button

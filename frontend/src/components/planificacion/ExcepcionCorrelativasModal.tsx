@@ -110,7 +110,7 @@ export function ExcepcionCorrelativasModal({
                 )}
 
                 <div className="flex justify-end gap-2 pt-2">
-                    <Button variant="outline" onClick={onClose}>
+                    <Button variant="ghost" onClick={onClose}>
                         {activa ? 'Cerrar' : 'Cancelar'}
                     </Button>
                     {activa ? (

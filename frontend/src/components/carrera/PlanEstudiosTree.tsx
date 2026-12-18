@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Accordion } from '../ui/Accordion';
 import { Badge } from '../ui/Badge';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -110,12 +110,17 @@ interface PlanEstudiosTreeProps {
 export function PlanEstudiosTree({ planEstudios, onMateriaClick, expandirSignal = 0, contraerSignal = 0 }: PlanEstudiosTreeProps) {
     const [aniosOpen, setAniosOpen] = useState<Record<number, boolean>>({});
     const [cuatrimestresOpen, setCuatrimestresOpen] = useState<Record<string, boolean>>({});
+    const aniosRef = useRef(planEstudios.anios);
+
+    useEffect(() => {
+        aniosRef.current = planEstudios.anios;
+    }, [planEstudios.anios]);
 
     useEffect(() => {
         if (expandirSignal > 0) {
             const newAnios: Record<number, boolean> = {};
             const newCuatrimestres: Record<string, boolean> = {};
-            planEstudios.anios.forEach((anio) => {
+            aniosRef.current.forEach((anio) => {
                 newAnios[anio.anio] = true;
                 anio.cuatrimestres.forEach((cuat) => {
                     newCuatrimestres[cuatrimestreKey(anio.anio, cuat.cuatrimestre)] = true;
@@ -124,12 +129,20 @@ export function PlanEstudiosTree({ planEstudios, onMateriaClick, expandirSignal 
             setAniosOpen(newAnios);
             setCuatrimestresOpen(newCuatrimestres);
         }
-    }, [expandirSignal, planEstudios]);
+    }, [expandirSignal]);
 
     useEffect(() => {
         if (contraerSignal > 0) {
-            setAniosOpen({});
-            setCuatrimestresOpen({});
+            const newAnios: Record<number, boolean> = {};
+            const newCuatrimestres: Record<string, boolean> = {};
+            aniosRef.current.forEach((anio) => {
+                newAnios[anio.anio] = false;
+                anio.cuatrimestres.forEach((cuat) => {
+                    newCuatrimestres[cuatrimestreKey(anio.anio, cuat.cuatrimestre)] = false;
+                });
+            });
+            setAniosOpen(newAnios);
+            setCuatrimestresOpen(newCuatrimestres);
         }
     }, [contraerSignal]);
 

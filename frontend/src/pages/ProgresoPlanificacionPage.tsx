@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Alert } from '../components/ui/Alert';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
@@ -114,6 +115,8 @@ export function ProgresoPlanificacionPage() {
     >('planificacion-progreso-vista', 'correlativas');
     const [materiaSeleccionada, setMateriaSeleccionada] =
         useState<MateriaPlanEstudios | null>(null);
+    const [expandirSignal, setExpandirSignal] = useState(0);
+    const [contraerSignal, setContraerSignal] = useState(0);
 
     const materias = useMemo(
         () => (data ? data.materias.map(adaptarMateria) : []),
@@ -202,13 +205,11 @@ export function ProgresoPlanificacionPage() {
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-4">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => navigate(`/planificacion/${periodoId}`)}
-                    >
-                        Volver
-                    </Button>
+                    <BackButton
+                        to={`/planificacion/${periodoId}`}
+                        label="Volver a la planificación"
+                        className="mt-0.5"
+                    />
                     <div>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-1">
                             <button
@@ -337,7 +338,7 @@ export function ProgresoPlanificacionPage() {
             )}
 
             <Card className="relative overflow-hidden">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-hairline">
+                <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-hairline">
                     <div className="flex items-center gap-3">
                         <h3 className="text-sm font-semibold text-text-default">
                             Plan de estudios
@@ -346,6 +347,24 @@ export function ProgresoPlanificacionPage() {
                             {resumen.totalMaterias} materias
                         </span>
                     </div>
+                    {vista === 'arbol' && planEstudios.anios.length > 0 && (
+                        <div className="flex gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setExpandirSignal((prev) => prev + 1)}
+                            >
+                                Expandir todo
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setContraerSignal((prev) => prev + 1)}
+                            >
+                                Contraer todo
+                            </Button>
+                        </div>
+                    )}
                 </div>
 
                 {planEstudios.anios.length === 0 ? (
@@ -364,6 +383,8 @@ export function ProgresoPlanificacionPage() {
                         onMateriaClick={(materia) =>
                             setMateriaSeleccionada(materia)
                         }
+                        expandirSignal={expandirSignal}
+                        contraerSignal={contraerSignal}
                     />
                 ) : vista === 'tabla' ? (
                     <PlanEstudiosTabla

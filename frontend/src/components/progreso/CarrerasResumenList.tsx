@@ -22,18 +22,36 @@ export function CarrerasResumenList({
             {carreras.map((c) => {
                 const activa = c.usuarioCarreraId === usuarioCarreraIdActivo;
                 return (
-                        <Card
-                            key={c.usuarioCarreraId}
-                            className={cn(
-                                onSeleccionar ? 'cursor-pointer hover:bg-bg-surface-secondary transition-colors' : '',
-                                activa ? 'bg-accent-primary/10 border-accent-primary/40' : '',
-                            )}
-                            onClick={onSeleccionar ? () => onSeleccionar(c.usuarioCarreraId) : undefined}
-                        >
-                            <h3 className="text-sm font-semibold text-text-default truncate">{c.carrera.nombre}</h3>
-                            <Badge variant={c.activo ? 'success' : 'default'}>
-                                {c.activo ? 'Activa' : 'Inactiva'}
-                            </Badge>
+                    <Card
+                        key={c.usuarioCarreraId}
+                        role={onSeleccionar ? 'button' : undefined}
+                        tabIndex={onSeleccionar ? 0 : undefined}
+                        aria-pressed={onSeleccionar ? activa : undefined}
+                        aria-label={
+                            onSeleccionar
+                                ? `${c.carrera.nombre}, ${c.activo ? 'activa' : 'inactiva'}, ${c.progresoPorcentaje}% de progreso`
+                                : undefined
+                        }
+                        className={cn(
+                            onSeleccionar ? 'cursor-pointer hover:bg-bg-surface-secondary transition-colors' : '',
+                            activa ? 'bg-accent-primary/10 border-accent-primary/40' : '',
+                        )}
+                        onClick={onSeleccionar ? () => onSeleccionar(c.usuarioCarreraId) : undefined}
+                        onKeyDown={
+                            onSeleccionar
+                                ? (event) => {
+                                      if (event.key === 'Enter' || event.key === ' ') {
+                                          event.preventDefault();
+                                          onSeleccionar(c.usuarioCarreraId);
+                                      }
+                                  }
+                                : undefined
+                        }
+                    >
+                        <h3 className="text-sm font-semibold text-text-default truncate">{c.carrera.nombre}</h3>
+                        <Badge variant={c.activo ? 'success' : 'default'}>
+                            {c.activo ? 'Activa' : 'Inactiva'}
+                        </Badge>
 
                         <div className="mt-3">
                             <div className="flex justify-between text-sm text-text-muted mb-1">

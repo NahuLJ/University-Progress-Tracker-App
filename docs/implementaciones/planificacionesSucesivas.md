@@ -483,11 +483,11 @@ ALTER TABLE periodo_planificacion
 |---|---|---|
 | Filtro de planificaciones independientes | No especificado | `listarPeriodos`/`listarPeriodosPaginado` aceptan `independientes?: boolean`. Usan `IsNull()` de TypeORM (no `null` literal). |
 | Validación de fork | `planificacionOrigenId` debe apuntar al último nodo | Solo verifica que el nuevo período sea posterior al origen. Permite bifurcaciones aunque existan otros períodos en la misma posición cronológica. |
-| Botón volver en PlanificacionPage | Navega a `/planificaciones` o `/trayectoria/:id` | Usa `navigate(-1)` para siempre ir a la página anterior. |
+| Botón volver en PlanificacionPage | Navega a `/planificaciones` o `/trayectoria/:id` | Usa `BackButton` con destino explícito (`destinoVolver`): `/trayectoria/:id` si el período pertenece a una trayectoria, o `/planificaciones` en caso contrario. |
 | Redirect al cambiar carrera en TrayectoriaPage | No especificado | `useEffect` observa `trayectoriasList` y redirige a `/trayectorias` si la trayectoria actual no pertenece a la nueva carrera. |
 | Invalidation de trayectorias al crear período | Solo `['trayectoria', id]` y `['trayectoria-arbol', id]` | También invalida `['trayectorias', usuarioCarreraId]` para refrescar el contador en la lista. |
-| Invalidation de trayectorias al eliminar período | Solo `['planificacion']` | Invalida `['trayectoria']`, `['trayectorias']` y `['planificacion']` antes de `navigate(-1)`. |
-| Navegación post-eliminación | Hard-coded a `/planificaciones` o `/trayectoria/:id` | `navigate(-1)` para volver a la página anterior. |
+| Invalidation de trayectorias al eliminar período | Solo `['planificacion']` | Invalida `['trayectoria']`, `['trayectorias']`, `['trayectoria-arbol']` y `['planificacion']` antes de navegar. |
+| Navegación post-eliminación | Hard-coded a `/planificaciones` o `/trayectoria/:id` | `navigate(destinoVolver, { replace: true })` para volver a la trayectoria o a `/planificaciones` según corresponda. |
 | Backend 404 en materias/materias-desbloqueables | `NotFoundException` | Retorna `[]` si el período no existe, evitando errores por race conditions. |
 | Chips de contador | No especificado | CarrerasPage, CarreraDetailPage (años, cuatrimestres), PlanEstudiosAdmin, MateriaCorrelativasAdmin usan `badge badge-info`. |
 | Estado `Planificado` (id=4) | Se menciona como necesario | No implementado. El cálculo de disponibles trayectoria se hace consultando `materia_planificada` de periodos previos, sin persistir estado adicional. |

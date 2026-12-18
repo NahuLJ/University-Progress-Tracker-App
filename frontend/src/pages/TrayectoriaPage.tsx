@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -171,14 +172,7 @@ export function TrayectoriaPage() {
         <div className="h-screen overflow-hidden flex flex-col gap-6 -ml-4 sm:-ml-6 lg:-ml-8 -mr-4 sm:-mr-6 lg:-mr-8">
             <div className="flex items-center justify-between shrink-0 px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center gap-4">
-                    <button type="button" onClick={() => navigate('/trayectorias')}
-                        className="p-2 rounded-md text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors"
-                        title="Volver a trayectorias"
-                    >
-                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
+                    <BackButton to="/trayectorias" label="Volver a trayectorias" />
                     <div>
                         <h1 className="text-2xl font-bold">{trayectoriaNombre}</h1>
                         <div className="flex items-center gap-3 mt-1">
@@ -194,7 +188,7 @@ export function TrayectoriaPage() {
                 </div>
                 <div className="flex items-center gap-2">
                     <Button
-                        variant="warning"
+                        variant="outline"
                         size="sm"
                         onClick={handleEditar}
                     >
@@ -267,7 +261,7 @@ export function TrayectoriaPage() {
                     ¿Eliminar la trayectoria <strong className="text-text-default">{trayectoriaNombre}</strong>? Se eliminarán también todas sus planificaciones asociadas. Esta acción no se puede deshacer.
                 </p>
                 <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setMostrarEliminar(false)}>
+                    <Button variant="ghost" onClick={() => setMostrarEliminar(false)}>
                         Cancelar
                     </Button>
                     <Button

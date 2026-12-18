@@ -8,8 +8,8 @@
 
 ### Excepción de correlativas
 
-`PlanificacionPage` muestra un botón **Excepción** junto a las acciones del período. Al abrirlo,
-`ExcepcionCorrelativasModal` explica la funcionalidad y lista las materias habilitables (con dos o
+`PlanificacionPage` muestra un botón **Excepción** (`variant="warning"`) junto a las acciones del período; cuando la excepción está activa conserva un estilo ámbar persistente y muestra **Excepción activa**. El botón **Editar período** usa `variant="outline"`. Al abrir la excepción,
+`ExcepcionCorrelativasModal` (con `Cancelar`/`Cerrar` en `variant="ghost"`) explica la funcionalidad y lista las materias habilitables (con dos o
 más correlativas, a las que les falta exactamente una). Al confirmar, se llama `POST /planificacion/periodos/:id/excepcion`
 y se invalidan las queries de disponibles/excepción/períodos. Las materias habilitadas aparecen en
 `MateriaDisponibleList` con el chip `Excepción: falta {materia}`. Si la excepción ya está activa, el

@@ -3,7 +3,7 @@ import { useMateriaDetalle } from '../hooks/useMateriaDetalle';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { Icon } from '../components/ui/Icon';
+import { BackButton } from '../components/ui/BackButton';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 
@@ -69,9 +69,7 @@ export function MateriaDetailPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => navigate('/admin')} className="text-text-muted hover:text-text-default transition-colors">
-                        <Icon name="arrowLeft" className="w-5 h-5" />
-                    </button>
+                    <BackButton to="/admin" label="Volver a administración" />
                     <div>
                         <p className="text-sm text-text-muted">Admin &gt; Materias &gt; {materia.nombre}</p>
                         <h1 className="text-2xl font-bold text-text-default">{materia.nombre}</h1>

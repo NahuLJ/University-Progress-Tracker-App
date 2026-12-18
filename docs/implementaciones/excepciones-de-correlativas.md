@@ -794,9 +794,9 @@ Contenido:
 - Si `estado.activa`:
   - Mensaje: `La excepción está activa en esta planificación.`
   - Advertencia: al desactivarla, se quitarán de la planificación y de la lista de disponibles las materias habilitadas por excepción; las planificaciones futuras de la trayectoria que dependían de ellas también se verán afectadas.
-  - Botones: `Cerrar` y `Desactivar excepción` (`variant="danger"`).
+  - Botones: `Cerrar` (`variant="ghost"`) y `Desactivar excepción` (`variant="danger"`).
 - Si no está activa:
-  - Botones: `Cancelar` y `Activar excepción` (`variant="warning"`). El botón de activación se deshabilita si no hay candidatas.
+  - Botones: `Cancelar` (`variant="ghost"`) y `Activar excepción` (`variant="warning"`). El botón de activación se deshabilita si no hay candidatas.
 
 Reutilizar `Modal` (`frontend/src/components/ui/Modal.tsx`) y `Button` (`frontend/src/components/ui/Button.tsx`).
 
@@ -828,7 +828,11 @@ const [mostrarExcepcion, setMostrarExcepcion] = useState(false);
 <Button
     variant="warning"
     onClick={() => setMostrarExcepcion(true)}
-    className="text-sm"
+    className={
+        excepcion?.activa
+            ? 'border-status-warning/40 bg-status-warning/10 text-sm text-status-warning hover:border-status-warning/60 hover:text-status-warning'
+            : 'text-sm'
+    }
 >
     {excepcion?.activa ? 'Excepción activa' : 'Excepción'}
 </Button>

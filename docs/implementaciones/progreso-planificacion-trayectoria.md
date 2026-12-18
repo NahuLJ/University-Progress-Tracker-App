@@ -794,7 +794,7 @@ planificación y catálogo ya invalidan la clave padre `['planificacion']`, que 
 MainLayout
 └── ProgresoPlanificacionPage
     ├── Header
-    │   ├── Botón volver → navigate(`/planificacion/${periodoId}`)
+    │   ├── BackButton (to={`/planificacion/${periodoId}`}, label="Volver a la planificación")
     │   ├── Breadcrumb: Trayectorias / {trayectoria.nombre} / {planificacion.etiqueta} / Progreso
     │   ├── Título: "Progreso del plan"
     │   ├── Subtítulo: "Al finalizar {planificacion.etiqueta} - {planificacion.nombre}"
@@ -805,7 +805,7 @@ MainLayout
     ├── SegmentedControl (entre cards, alineado a la derecha)
     │   └── Vista árbol | Vista tabla | Vista correlativas
     └── Card "Plan de estudios"
-        ├── Vista árbol: PlanEstudiosTree (solo lectura)
+        ├── Vista árbol: PlanEstudiosTree (solo lectura, con botones Expandir todo / Contraer todo en el header)
         ├── Vista tabla: PlanEstudiosTabla / grid agrupado Año → Cuatrimestre
         └── Vista correlativas: MapaCorrelativas (solo lectura, Focus, sin notas)
     └── MateriaDetailModal (solo si se implementa click en materia; sin nota ni tipo)
@@ -820,6 +820,8 @@ Comportamiento:
 - **Vacío:** si la carrera no tiene materias, mostrar el mismo mensaje que `CarreraDetailPage`.
 - **Persistencia de vista:** `useLocalStorage<'arbol' | 'tabla' | 'correlativas'>('planificacion-progreso-vista', 'correlativas')` (o el valor por defecto que se prefiera; lo importante es que el usuario pueda cambiar entre las tres).
 - **Solo lectura:** no renderizar botones de edición/borrado, no pasar `onEditarProgreso` a `MapaCorrelativas`, no mostrar formularios ni drag & drop.
+- **Botones de árbol:** en vista árbol, el header de la card "Plan de estudios" muestra **Expandir todo / Contraer todo** (`Button variant="outline" size="sm"`) solo si hay años; pasan `expandirSignal`/`contraerSignal` a `PlanEstudiosTree`. El resto de las vistas no los muestra.
+- **Modales:** `MateriaDetailModal` y los modales de confirmación usan el `Modal` accesible compartido (focus trap, `Escape`, restauración de foco y bloqueo/restauración del scroll de fondo).
 - **Focus:** conservar el botón Focus del grafo con la misma semántica actual: materia enfocada + vecinos
   directos (1 salto), sin cierre transitivo, y sin botón en materias aisladas.
 - **Click en materia:** opcional; si se mantiene, abrir `MateriaDetailModal` en modo sin notas/tipo y con

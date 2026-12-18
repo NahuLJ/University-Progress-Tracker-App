@@ -8,8 +8,8 @@ import { materiasAdminService } from '../services/carreras.service';
 import { useAdminMaterias } from '../hooks/useAdminMaterias';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { Card } from '../components/ui/Card';
-import { Icon } from '../components/ui/Icon';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 
@@ -74,9 +74,7 @@ export function MateriaEditPage() {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-3">
-                <button onClick={() => navigate(`/admin/materias/${materiaId}`)} className="text-text-muted hover:text-text-default transition-colors">
-                    <Icon name="arrowLeft" className="w-5 h-5" />
-                </button>
+                <BackButton to={`/admin/materias/${materiaId}`} label="Volver al detalle de la materia" />
                 <div>
                     <p className="text-sm text-text-muted">Admin &gt; Materias &gt; {materia?.nombre} &gt; Editar</p>
                     <h1 className="text-2xl font-bold text-text-default">Editar materia</h1>

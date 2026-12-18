@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MateriaProgresoRow } from './MateriaProgresoRow';
 import { Accordion } from '../ui/Accordion';
+import { Button } from '../ui/Button';
 
 interface ProgresoTreeProps {
     progresos: any[];
@@ -8,9 +9,25 @@ interface ProgresoTreeProps {
     isSaving: boolean;
     carreraId?: number;
     progresoMap?: Record<number, { estado: string; nota: number | null; tipoAprobacion: string | null }>;
+    expandirSignal?: number;
+    contraerSignal?: number;
+    readOnly?: boolean;
+    hayFiltros?: boolean;
+    onLimpiarFiltros?: () => void;
 }
 
-export function ProgresoTree({ progresos, onSave, isSaving, carreraId, progresoMap }: ProgresoTreeProps) {
+export function ProgresoTree({
+    progresos,
+    onSave,
+    isSaving,
+    carreraId,
+    progresoMap,
+    expandirSignal = 0,
+    contraerSignal = 0,
+    readOnly = false,
+    hayFiltros = false,
+    onLimpiarFiltros,
+}: ProgresoTreeProps) {
     const grouped = useMemo(() => {
         const map = new Map<number, Map<number, any[]>>();
         for (const p of progresos) {
@@ -35,51 +52,63 @@ export function ProgresoTree({ progresos, onSave, isSaving, carreraId, progresoM
 
     const [aniosOpen, setAniosOpen] = useState<Record<number, boolean>>({});
     const [cuatrimestresOpen, setCuatrimestresOpen] = useState<Record<string, boolean>>({});
+    const groupedRef = useRef(grouped);
 
-    const expandirTodo = () => {
-        const newAnios: Record<number, boolean> = {};
-        const newCuatrimestres: Record<string, boolean> = {};
-        grouped.forEach((anio) => {
-            newAnios[anio.anio] = true;
-            anio.cuatrimestres.forEach((cuat) => {
-                newCuatrimestres[cuatKey(anio.anio, cuat.cuatrimestre)] = true;
+    useEffect(() => {
+        groupedRef.current = grouped;
+    }, [grouped]);
+
+    useEffect(() => {
+        if (expandirSignal > 0) {
+            const newAnios: Record<number, boolean> = {};
+            const newCuatrimestres: Record<string, boolean> = {};
+            groupedRef.current.forEach((anio) => {
+                newAnios[anio.anio] = true;
+                anio.cuatrimestres.forEach((cuat) => {
+                    newCuatrimestres[cuatKey(anio.anio, cuat.cuatrimestre)] = true;
+                });
             });
-        });
-        setAniosOpen(newAnios);
-        setCuatrimestresOpen(newCuatrimestres);
-    };
+            setAniosOpen(newAnios);
+            setCuatrimestresOpen(newCuatrimestres);
+        }
+    }, [expandirSignal]);
 
-    const contraerTodo = () => {
-        setAniosOpen({});
-        setCuatrimestresOpen({});
-    };
+    useEffect(() => {
+        if (contraerSignal > 0) {
+            const newAnios: Record<number, boolean> = {};
+            const newCuatrimestres: Record<string, boolean> = {};
+            groupedRef.current.forEach((anio) => {
+                newAnios[anio.anio] = false;
+                anio.cuatrimestres.forEach((cuat) => {
+                    newCuatrimestres[cuatKey(anio.anio, cuat.cuatrimestre)] = false;
+                });
+            });
+            setAniosOpen(newAnios);
+            setCuatrimestresOpen(newCuatrimestres);
+        }
+    }, [contraerSignal]);
 
     if (progresos.length === 0) {
         return (
             <div className="text-center py-12 text-text-muted">
-                No hay materias para mostrar
+                {hayFiltros ? (
+                    <>
+                        <p className="mb-4">No hay materias que coincidan con la búsqueda o los filtros aplicados.</p>
+                        {onLimpiarFiltros && (
+                            <Button variant="outline" size="sm" onClick={onLimpiarFiltros}>
+                                Limpiar filtros
+                            </Button>
+                        )}
+                    </>
+                ) : (
+                    'No hay materias para mostrar'
+                )}
             </div>
         );
     }
 
     return (
         <div className="space-y-4">
-            <div className="flex justify-end gap-2 mb-4">
-                <button
-                    type="button"
-                    onClick={expandirTodo}
-                    className="btn-ghost"
-                >
-                    Expandir todo
-                </button>
-                <button
-                    type="button"
-                    onClick={contraerTodo}
-                    className="btn-danger"
-                >
-                    Contraer todo
-                </button>
-            </div>
             {grouped.map((anio) => (
                 <Accordion key={anio.anio} title={`${anio.anio}° Año`} open={aniosOpen[anio.anio] ?? true} onOpenChange={(open) => setAniosOpen((prev) => ({ ...prev, [anio.anio]: open }))}>
                     <div className="space-y-2">
@@ -110,6 +139,7 @@ export function ProgresoTree({ progresos, onSave, isSaving, carreraId, progresoM
                                             isSaving={isSaving}
                                             carreraId={carreraId}
                                             progresoMap={progresoMap}
+                                            readOnly={readOnly}
                                         />
                                     ))}
                                 </div>

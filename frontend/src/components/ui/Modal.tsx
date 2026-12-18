@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import { useEffect, useId, useRef } from 'react';
 import { cn } from '../../utils/cn';
 
 interface ModalProps {
@@ -10,7 +11,154 @@ interface ModalProps {
     className?: string;
 }
 
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
+const openModalIds: string[] = [];
+let savedScrollState: {
+    htmlOverflow: string;
+    bodyOverflow: string;
+    bodyPaddingRight: string;
+    scrollX: number;
+    scrollY: number;
+} | null = null;
+
+function getFocusableElements(root: HTMLElement): HTMLElement[] {
+    return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (element) => element.getClientRects().length > 0 && element.getAttribute('aria-hidden') !== 'true',
+    );
+}
+
+function lockPageScroll() {
+    if (savedScrollState) return;
+
+    const scrollbarWidth = Math.max(0, window.innerWidth - document.documentElement.clientWidth);
+    savedScrollState = {
+        htmlOverflow: document.documentElement.style.overflow,
+        bodyOverflow: document.body.style.overflow,
+        bodyPaddingRight: document.body.style.paddingRight,
+        scrollX: window.scrollX,
+        scrollY: window.scrollY,
+    };
+
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+        const currentPadding = parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+        document.body.style.paddingRight = `${currentPadding + scrollbarWidth}px`;
+    }
+}
+
+function unlockPageScroll() {
+    if (!savedScrollState) return;
+
+    const state = savedScrollState;
+    savedScrollState = null;
+    document.documentElement.style.overflow = state.htmlOverflow;
+    document.body.style.overflow = state.bodyOverflow;
+    document.body.style.paddingRight = state.bodyPaddingRight;
+    window.scrollTo(state.scrollX, state.scrollY);
+}
+
+function registerOpenModal(id: string) {
+    if (!openModalIds.includes(id)) {
+        openModalIds.push(id);
+    }
+    if (openModalIds.length === 1) {
+        lockPageScroll();
+    }
+}
+
+function unregisterOpenModal(id: string) {
+    const index = openModalIds.indexOf(id);
+    if (index !== -1) {
+        openModalIds.splice(index, 1);
+    }
+    if (openModalIds.length === 0) {
+        unlockPageScroll();
+    }
+}
+
 export function Modal({ isOpen, onClose, title, children, size = 'md', className }: ModalProps) {
+    const titleId = useId();
+    const dialogRef = useRef<HTMLDivElement>(null);
+    const onCloseRef = useRef(onClose);
+
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    }, [onClose]);
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+
+        const previouslyFocused =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+        registerOpenModal(titleId);
+
+        if (!dialog.contains(document.activeElement)) {
+            const firstFocusable = getFocusableElements(dialog)[0] ?? dialog;
+            firstFocusable.focus({ preventScroll: true });
+        }
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (openModalIds[openModalIds.length - 1] !== titleId) return;
+
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+                onCloseRef.current();
+                return;
+            }
+
+            if (event.key !== 'Tab') return;
+
+            const focusableElements = getFocusableElements(dialog);
+            if (focusableElements.length === 0) {
+                event.preventDefault();
+                dialog.focus({ preventScroll: true });
+                return;
+            }
+
+            const firstFocusable = focusableElements[0];
+            const lastFocusable = focusableElements[focusableElements.length - 1];
+            const activeElement = document.activeElement;
+
+            if (activeElement === dialog || !dialog.contains(activeElement)) {
+                event.preventDefault();
+                (event.shiftKey ? lastFocusable : firstFocusable).focus();
+                return;
+            }
+
+            if (event.shiftKey && activeElement === firstFocusable) {
+                event.preventDefault();
+                lastFocusable.focus();
+            } else if (!event.shiftKey && activeElement === lastFocusable) {
+                event.preventDefault();
+                firstFocusable.focus();
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown, true);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown, true);
+            unregisterOpenModal(titleId);
+            if (previouslyFocused && document.contains(previouslyFocused)) {
+                previouslyFocused.focus({ preventScroll: true });
+            }
+        };
+    }, [isOpen, titleId]);
+
     if (!isOpen) return null;
 
     const sizes = {
@@ -21,21 +169,29 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
             <div className="flex min-h-full items-center justify-center p-4">
                 <div
                     className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
                     onClick={onClose}
                     aria-hidden="true"
                 />
-                <div className={cn('relative w-full card rounded-card', sizes[size], className)}>
+                <div
+                    ref={dialogRef}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby={titleId}
+                    tabIndex={-1}
+                    className={cn('relative w-full card rounded-card focus:outline-none', sizes[size], className)}
+                >
                     <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
-                        <h2 id="modal-title" className="text-sm font-semibold text-text-default">
+                        <h2 id={titleId} className="text-sm font-semibold text-text-default">
                             {title}
                         </h2>
                         <button
+                            type="button"
                             onClick={onClose}
-                            className="text-text-muted hover:text-text-default transition-colors"
+                            className="rounded-md text-text-muted hover:text-text-default transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                             aria-label="Cerrar modal"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
+import { Modal } from '../ui/Modal';
 import { EditarProgresoModal } from './EditarProgresoModal';
 import { MateriaDetailModal } from '../carrera/MateriaDetailModal';
 import { materiasAdminService } from '../../services/carreras.service';
@@ -13,6 +14,7 @@ interface MateriaProgresoRowProps {
     isSaving: boolean;
     carreraId?: number;
     progresoMap?: Record<number, { estado: string; nota: number | null; tipoAprobacion: string | null }>;
+    readOnly?: boolean;
 }
 
 function chipClass(estado: string) {
@@ -37,7 +39,7 @@ function notaClass(nota: number) {
     return 'nota-chip nota-baja';
 }
 
-export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carreraId, progresoMap }: MateriaProgresoRowProps) {
+export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carreraId, progresoMap, readOnly = false }: MateriaProgresoRowProps) {
     const [modalEdit, setModalEdit] = useState(false);
     const [modalReset, setModalReset] = useState(false);
     const [modalDetalle, setModalDetalle] = useState(false);
@@ -77,7 +79,14 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
     return (
         <div className="grid grid-cols-12 gap-2 items-center p-3 hover:bg-bg-surface-secondary">
             <span className="col-span-1 text-center text-text-muted font-mono text-sm">{progreso.orden}</span>
-            <span className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-primary transition-colors" title={materia.nombre} onClick={() => setModalDetalle(true)}>{materia.nombre}</span>
+            <button
+                type="button"
+                className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-primary transition-colors rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                title={materia.nombre}
+                onClick={() => setModalDetalle(true)}
+            >
+                {materia.nombre}
+            </button>
             <span className="col-span-2 flex items-center justify-center">
                 <span className="codigo-chip">{materia.codigo}</span>
             </span>
@@ -116,23 +125,27 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
             )}
 
             <div className="col-span-1 flex items-center justify-center gap-1">
-                <button
-                    type="button"
-                    onClick={() => setModalEdit(true)}
-                    className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors"
-                    title="Editar progreso"
-                >
-                    <Icon name="edit" className="w-4 h-4 text-text-muted hover:text-text-default" />
-                </button>
-                {puedeResetear && (
-                    <button
-                        type="button"
-                        onClick={() => setModalReset(true)}
-                        className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors"
-                        title="Reiniciar progreso"
-                    >
-                        <Icon name="delete" className="w-4 h-4 text-text-muted hover:text-status-danger" />
-                    </button>
+                {!readOnly && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={() => setModalEdit(true)}
+                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors"
+                            title="Editar progreso"
+                        >
+                            <Icon name="edit" className="w-4 h-4 text-text-muted hover:text-text-default" />
+                        </button>
+                        {puedeResetear && (
+                            <button
+                                type="button"
+                                onClick={() => setModalReset(true)}
+                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors"
+                                title="Reiniciar progreso"
+                            >
+                                <Icon name="delete" className="w-4 h-4 text-text-muted hover:text-status-danger" />
+                            </button>
+                        )}
+                    </>
                 )}
             </div>
 
@@ -153,30 +166,30 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                 isSaving={isSaving}
             />
 
-            {modalReset && (
-                <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={() => setModalReset(false)}>
-                    <div className="card rounded-card max-w-md w-full p-6" onClick={(e) => e.stopPropagation()}>
-                        <h2 className="text-sm font-semibold mb-4">Reiniciar progreso</h2>
-                        <p className="text-text-subtle mb-6">
-                            ¿Reiniciar <strong>{materia.nombre}</strong> a estado Pendiente?
-                            {progreso.estado.nombre === 'Completada' && ' Se eliminará la nota y el tipo de aprobación.'}
-                        </p>
-                        <div className="flex justify-end gap-3">
-                            <Button variant="ghost" onClick={() => setModalReset(false)}>Cancelar</Button>
-                            <Button
-                                variant="danger"
-                                onClick={() => {
-                                    handleSave({ estado: 'Pendiente' });
-                                    setModalReset(false);
-                                }}
-                                loading={isSaving}
-                            >
-                                Confirmar
-                            </Button>
-                        </div>
-                    </div>
+            <Modal
+                isOpen={modalReset}
+                onClose={() => setModalReset(false)}
+                title="Reiniciar progreso"
+                size="sm"
+            >
+                <p className="text-text-subtle mb-6">
+                    ¿Reiniciar <strong>{materia.nombre}</strong> a estado Pendiente?
+                    {progreso.estado.nombre === 'Completada' && ' Se eliminará la nota y el tipo de aprobación.'}
+                </p>
+                <div className="flex justify-end gap-3">
+                    <Button variant="ghost" onClick={() => setModalReset(false)}>Cancelar</Button>
+                    <Button
+                        variant="danger"
+                        onClick={() => {
+                            handleSave({ estado: 'Pendiente' });
+                            setModalReset(false);
+                        }}
+                        loading={isSaving}
+                    >
+                        Confirmar
+                    </Button>
                 </div>
-            )}
+            </Modal>
         </div>
     );
 }

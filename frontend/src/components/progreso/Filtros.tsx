@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDebounce } from '../../utils/debounce';
+import { SegmentedControl } from '../ui/SegmentedControl';
+import { Icon } from '../ui/Icon';
 
 interface FiltroEstadoProps {
     filtroEstado: string;
@@ -15,21 +17,13 @@ export function FiltroEstado({ filtroEstado, setFiltroEstado }: FiltroEstadoProp
     ];
 
     return (
-        <div className="flex flex-wrap gap-2">
-            {estados.map((e) => (
-                <button
-                    key={e.value}
-                    onClick={() => setFiltroEstado(e.value)}
-                    className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
-                        filtroEstado === e.value
-                            ? 'bg-accent-primary/10 text-accent-primary'
-                            : 'bg-transparent border border-hairline text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
-                    }`}
-                >
-                    {e.label}
-                </button>
-            ))}
-        </div>
+        <SegmentedControl
+            ariaLabel="Filtrar por estado"
+            value={filtroEstado}
+            onChange={setFiltroEstado}
+            options={estados}
+            className="flex-wrap"
+        />
     );
 }
 
@@ -40,18 +34,46 @@ interface FiltroBusquedaProps {
 
 export function FiltroBusqueda({ busqueda, setBusqueda }: FiltroBusquedaProps) {
     const [valor, setValor] = useState(busqueda);
-    const debouncedSetBusqueda = useDebounce<string>(300);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const { run: debouncedSetBusqueda, cancel } = useDebounce<string>(300);
+
+    useEffect(() => {
+        setValor(busqueda);
+    }, [busqueda]);
+
+    const handleClear = () => {
+        cancel();
+        setValor('');
+        setBusqueda('');
+        inputRef.current?.focus();
+    };
 
     return (
-        <input
-            type="text"
-            placeholder="Buscar por nombre..."
-            value={valor}
-            onChange={(e) => {
-                setValor(e.target.value);
-                debouncedSetBusqueda(setBusqueda, e.target.value);
-            }}
-            className="input w-full sm:w-64"
-        />
+        <div className="relative w-full sm:w-64">
+            <input
+                ref={inputRef}
+                type="text"
+                aria-label="Buscar materias por nombre"
+                placeholder="Buscar por nombre..."
+                value={valor}
+                onChange={(e) => {
+                    const nextValue = e.target.value;
+                    setValor(nextValue);
+                    debouncedSetBusqueda(setBusqueda, nextValue);
+                }}
+                className="input w-full pr-8"
+            />
+            {valor && (
+                <button
+                    type="button"
+                    onClick={handleClear}
+                    aria-label="Limpiar búsqueda"
+                    title="Limpiar búsqueda"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-text-default hover:bg-bg-surface transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                >
+                    <Icon name="close" className="w-3.5 h-3.5" />
+                </button>
+            )}
+        </div>
     );
 }

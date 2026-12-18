@@ -284,7 +284,10 @@ redirige. Usa el `api` del paso 3.1.
 progreso pertenece a una materia del plan de estudios.
 
 > **Nota:** `ProgresoPage` resuelve la carrera activa con `useCarreraActiva()` (nombre y `usuarioCarreraId`
-> reales; empty state si no hay carreras). Usa `FiltroEstado`/`FiltroBusqueda` (con debounce) y `ProgresoStatsBar`.
+> reales; empty state si no hay carreras). Usa `FiltroEstado` (SegmentedControl) y `FiltroBusqueda` (con
+> debounce cancelable y botón de limpiar). Los controles se organizan en dos filas: búsqueda + selector de
+> vista, y filtro de estado + **Expandir todo / Contraer todo** (solo vista lista). Si la carrera está
+> inactiva, la edición se deshabilita (`readOnly`) sin ocultar las vistas ni los filtros.
 > Al marcar una materia como "Completada" sin nota/tipo, `MateriaProgresoRow` abre `CompletarMateriaModal`
 > para confirmar nota (4–10) y tipo de aprobación antes de guardar.
 

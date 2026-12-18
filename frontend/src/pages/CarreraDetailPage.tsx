@@ -1,9 +1,10 @@
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
+import { BackButton } from '../components/ui/BackButton';
 import { PlanEstudiosTree } from '../components/carrera/PlanEstudiosTree';
 import { PlanEstudiosTabla } from '../components/carrera/PlanEstudiosTabla';
 import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
@@ -18,14 +19,12 @@ import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { Modal } from '../components/ui/Modal';
-import { Icon } from '../components/ui/Icon';
 import { creditosService } from '../services/creditos.service';
 import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard';
 import { useAuthStore } from '../store/auth.store';
 
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const [vistaActiva, setVistaActiva] = useLocalStorage<'arbol' | 'tabla' | 'correlativas'>(
         'carrera-detail-vista',
         'arbol',
@@ -141,14 +140,8 @@ export function CarreraDetailPage() {
 
     return (
         <div className="space-y-6">
-            <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="text-text-muted hover:text-text-default transition-colors"
-            >
-                <Icon name="arrowLeft" className="w-5 h-5" />
-            </button>
-<Card>
+            <BackButton to="/carreras" label="Volver a carreras" />
+            <Card>
                 <div className="flex justify-between items-start mb-4">
                     <div>
                         <h1 className="text-lg font-semibold text-text-default mb-2">{planEstudios.carrera.nombre}</h1>
@@ -259,20 +252,20 @@ export function CarreraDetailPage() {
                     </div>
                     {vistaActiva === 'arbol' && planEstudios.anios.length > 0 && (
                         <div className="flex gap-2">
-                                <button
-                                type="button"
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => setExpandirSignal((prev) => prev + 1)}
-                                className="btn-ghost"
                             >
                                 Expandir todo
-                            </button>
-                            <button
-                                type="button"
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
                                 onClick={() => setContraerSignal((prev) => prev + 1)}
-                                className="btn-danger"
                             >
                                 Contraer todo
-                            </button>
+                            </Button>
                         </div>
                     )}
                 </div>
@@ -328,20 +321,18 @@ export function CarreraDetailPage() {
             Esto eliminará todo tu progreso académico y planificación asociada a esta carrera. <strong>Esta acción no se puede deshacer.</strong>
         </p>
         <div className="flex justify-end gap-2 pt-4">
-            <button
-                type="button"
+            <Button
+                variant="ghost"
                 onClick={() => setConfirmDelete(null)}
-                className="btn-ghost"
             >
                 Cancelar
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="danger"
                 onClick={handleConfirmDelete}
-                className="btn-danger"
             >
                 Eliminar definitivamente
-            </button>
+            </Button>
         </div>
     </div>
 </Modal>
@@ -352,20 +343,18 @@ export function CarreraDetailPage() {
             ¿Estás seguro de que querés volver a inscribirte en <strong>{confirmReactivar?.carreraNombre}</strong>?
         </p>
         <div className="flex justify-end gap-2 pt-4">
-            <button
-                type="button"
+            <Button
+                variant="ghost"
                 onClick={() => setConfirmReactivar(null)}
-                className="btn-ghost"
             >
                 Cancelar
-            </button>
-            <button
-                type="button"
+            </Button>
+            <Button
+                variant="warning"
                 onClick={handleReactivarConfirmed}
-                className="btn-warning"
             >
                 Confirmar
-            </button>
+            </Button>
         </div>
     </div>
 </Modal>

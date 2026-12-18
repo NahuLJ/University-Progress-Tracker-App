@@ -99,7 +99,7 @@ Ruta /carreras
 
  Ruta /carreras/:id
 └── CarreraDetailPage
-    ├── Botón arrowLeft (navigate(-1), sin texto)
+    ├── BackButton (to="/carreras", label="Volver a carreras")
     ├── Header: nombre + descripción + badge Inscripto/Desinscripto
     │   ├── Si inscripto: "Desinscribirse" + "Eliminar" (abre modales)
     │   ├── Si desinscripto: "Volver a inscribirse" + "Eliminar definitivamente"
@@ -208,7 +208,7 @@ y disponibles, y cierra el modal.
 | Click "Desinscribirse" (detail) | Abre `DesinscribirCarreraModal` (confirmación simple) → DELETE + snackbar + reset store |
 | Click "Eliminar" (detail) | Abre modal de confirmación hard delete → DELETE definitivo + snackbar + reset store |
 | Click "Volver a inscribirse" | Abre modal de confirmación → PATCH reactivar + snackbar |
-| Click arrowLeft | `navigate(-1)` desde CarreraDetailPage (vuelve a la página anterior) |
+| Click en BackButton | Navega explícitamente a `/carreras` (no usa `navigate(-1)`) |
 | Cambio árbol/tabla/correlativas | Switch visual (toggle entre cards, a la derecha) |
 | Expandir/Contraer todo | Botones en el header de "Plan de estudios" (solo vista árbol) |
 | "Ver más" en CarrerasPage | `fetchNextPage()` de `useInfiniteQuery`, carga siguiente página |

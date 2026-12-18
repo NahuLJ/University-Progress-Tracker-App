@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { cn } from '../../utils/cn';
 
 interface SegmentedControlProps<T extends string> {
@@ -15,6 +16,35 @@ export function SegmentedControl<T extends string>({
     ariaLabel,
     className,
 }: SegmentedControlProps<T>) {
+    const botonesRef = useRef<(HTMLButtonElement | null)[]>([]);
+
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+        let nextIndex: number | null = null;
+
+        switch (event.key) {
+            case 'ArrowRight':
+            case 'ArrowDown':
+                nextIndex = (index + 1) % options.length;
+                break;
+            case 'ArrowLeft':
+            case 'ArrowUp':
+                nextIndex = (index - 1 + options.length) % options.length;
+                break;
+            case 'Home':
+                nextIndex = 0;
+                break;
+            case 'End':
+                nextIndex = options.length - 1;
+                break;
+        }
+
+        if (nextIndex === null) return;
+
+        event.preventDefault();
+        onChange(options[nextIndex].value);
+        botonesRef.current[nextIndex]?.focus();
+    };
+
     return (
         <div
             role="tablist"
@@ -24,17 +54,23 @@ export function SegmentedControl<T extends string>({
                 className,
             )}
         >
-            {options.map((option) => {
+            {options.map((option, index) => {
                 const activo = option.value === value;
                 return (
                     <button
                         key={option.value}
+                        ref={(el) => {
+                            botonesRef.current[index] = el;
+                        }}
                         type="button"
                         role="tab"
                         aria-selected={activo}
+                        tabIndex={activo ? 0 : -1}
                         onClick={() => onChange(option.value)}
+                        onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
                             'rounded px-3 py-1.5 text-xs font-medium transition-colors',
+                            'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
                             activo
                                 ? 'bg-accent-primary text-accent-foreground'
                                 : 'text-text-muted hover:text-text-default',

@@ -12,6 +12,7 @@ export function Button({
     variant = 'primary',
     size = 'md',
     disabled,
+    type = 'button',
     className,
     ...props
 }: ButtonProps) {
@@ -41,6 +42,7 @@ export function Button({
                 sizes[size],
                 className,
             )}
+            type={type}
             disabled={disabled || loading}
             {...props}
         >
