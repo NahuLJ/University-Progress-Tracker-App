@@ -1,4 +1,5 @@
 import { Select } from './Select';
+import { formatearNumero } from '../../utils/formato';
 
 interface PaginadorProps {
     page: number;
@@ -32,7 +33,7 @@ export function Paginador({ page, limit, total, totalPages, onPageChange, onLimi
     return (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4">
             <p className="text-xs text-text-muted">
-                Mostrando {desde}-{hasta} de {total} resultados
+                Mostrando {formatearNumero(desde)}–{formatearNumero(hasta)} de {formatearNumero(total)} resultados
             </p>
             <div className="flex items-center gap-2">
                 <nav className="flex items-center gap-1" aria-label="Paginación">

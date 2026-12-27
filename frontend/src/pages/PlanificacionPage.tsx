@@ -360,7 +360,7 @@ export function PlanificacionPage() {
                             });
                         }}
                     >
-                        Eliminar
+                        Eliminar período
                     </Button>
                 </div>
             </Modal>

@@ -105,7 +105,7 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                         }}
                         loading={isSaving}
                     >
-                        Confirmar
+                        Reiniciar materia
                     </Button>
                 </div>
             </Modal>

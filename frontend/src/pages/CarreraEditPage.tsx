@@ -97,13 +97,13 @@ export function CarreraEditPage() {
                     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
                         <Input
                             label="Nombre"
-                            placeholder="Ej. Ingeniería en Informática"
+                            placeholder="Ej. Ingeniería en Informática…"
                             error={form.formState.errors.nombre?.message}
                             {...form.register('nombre')}
                         />
                         <Input
                             label="Descripción (opcional, máx. 500 caracteres)"
-                            placeholder="Breve descripción de la carrera"
+                            placeholder="Breve descripción de la carrera…"
                             error={form.formState.errors.descripcion?.message}
                             textarea
                             maxLength={500}

@@ -282,7 +282,7 @@ export function TablaUsuarios() {
                             label="Nombre"
                             name="nombre"
                             autoComplete="off"
-                            placeholder="Nombre completo"
+                            placeholder="Nombre completo…"
                             value={nombreEdit}
                             onChange={(e) => setNombreEdit(e.target.value)}
                             maxLength={150}

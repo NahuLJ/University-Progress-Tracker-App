@@ -247,9 +247,10 @@ export function MainLayout() {
 
             {/* Overlay móvil */}
             {mobileOpen && (
-                <div
-                    className="fixed inset-0 z-40 bg-black/60 md:hidden"
-                    aria-hidden="true"
+                <button
+                    type="button"
+                    className="fixed inset-0 z-40 cursor-pointer bg-black/60 md:hidden"
+                    aria-label="Cerrar menú de navegación"
                     onClick={() => setMobileOpen(false)}
                 />
             )}

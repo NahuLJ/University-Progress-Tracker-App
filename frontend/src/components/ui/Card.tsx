@@ -10,7 +10,7 @@ const PADDING: Record<CardPadding, string> = {
     lg: 'p-6',
 };
 
-interface CardProps extends HTMLAttributes<HTMLDivElement> {
+interface CardProps extends HTMLAttributes<HTMLElement> {
     children: ReactNode;
     title?: string;
     subtitle?: string;
@@ -34,37 +34,43 @@ export function Card({
     const clickable = interactive ?? Boolean(onClick);
     const structured = Boolean(title || subtitle);
 
+    const contenido = structured ? (
+        <>
+            <CardHeader title={title} subtitle={subtitle} />
+            <CardBody padding={padding}>{children}</CardBody>
+        </>
+    ) : padding === 'none' ? (
+        children
+    ) : (
+        <div className={cn('flex-1', PADDING[padding])}>{children}</div>
+    );
+
+    const clases = cn(
+        'card flex flex-col',
+        className,
+        clickable &&
+            'w-full cursor-pointer text-left transition-colors hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+    );
+
+    if (clickable) {
+        return (
+            <button
+                type="button"
+                className={clases}
+                onClick={onClick}
+                onKeyDown={onKeyDown}
+                role={role}
+                tabIndex={tabIndex}
+                {...props}
+            >
+                {contenido}
+            </button>
+        );
+    }
+
     return (
-        <div
-            className={cn(
-                'card flex flex-col',
-                className,
-                clickable &&
-                    'cursor-pointer transition-colors hover:bg-bg-surface-secondary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
-            )}
-            role={role ?? (clickable ? 'button' : undefined)}
-            tabIndex={tabIndex ?? (clickable ? 0 : undefined)}
-            onClick={onClick}
-            onKeyDown={(e) => {
-                onKeyDown?.(e);
-                if (!clickable || e.defaultPrevented) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    e.currentTarget.click();
-                }
-            }}
-            {...props}
-        >
-            {structured ? (
-                <>
-                    <CardHeader title={title} subtitle={subtitle} />
-                    <CardBody padding={padding}>{children}</CardBody>
-                </>
-            ) : padding === 'none' ? (
-                children
-            ) : (
-                <div className={cn('flex-1', PADDING[padding])}>{children}</div>
-            )}
+        <div className={clases} role={role} tabIndex={tabIndex} onKeyDown={onKeyDown} {...props}>
+            {contenido}
         </div>
     );
 }

@@ -27,17 +27,32 @@ const TITULO = 'Progreso académico';
 const DESCRIPCION =
     'Gestioná las materias que estás cursando, en progreso o completadas, y actualizá sus estados y notas.';
 
+type VistaProgreso = 'lista' | 'tabla' | 'correlativas';
+
+function esVistaProgreso(valor: string | null): valor is VistaProgreso {
+    return valor === 'lista' || valor === 'tabla' || valor === 'correlativas';
+}
+
 export function ProgresoPage() {
     const { usuarioCarreraId, isLoading: cargandoCarrera, carreraActiva } = useCarreraActiva();
     const authUsuario = useAuthStore((s) => s.usuario);
     const usuarioId = authUsuario?.id ?? authUsuario?.usuarioId;
     const queryClient = useQueryClient();
-    const [, setSearchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
 
-    const [vista, setVista] = useLocalStorage<'lista' | 'tabla' | 'correlativas'>(
+    const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaProgreso>(
         'progreso-vista',
         'lista',
     );
+    const vistaParam = searchParams.get('vista');
+    const vista: VistaProgreso = esVistaProgreso(vistaParam) ? vistaParam : vistaGuardada;
+    const setVista = (nueva: VistaProgreso) => {
+        setVistaGuardada(nueva);
+        const next = new URLSearchParams(searchParams);
+        if (nueva === 'lista') next.delete('vista');
+        else next.set('vista', nueva);
+        setSearchParams(next, { replace: true });
+    };
     const [materiaDetalle, setMateriaDetalle] = useState<MateriaPlanEstudios | null>(null);
     const [progresoEditar, setProgresoEditar] = useState<Progreso | null>(null);
     const [expandirSignal, setExpandirSignal] = useState(0);

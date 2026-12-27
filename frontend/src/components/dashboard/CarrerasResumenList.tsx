@@ -23,38 +23,8 @@ export function CarrerasResumenList({ carreras, usuarioCarreraIdActivo, onSelecc
             <div className="space-y-3">
                 {carreras.map((carrera) => {
                     const activa = carrera.usuarioCarreraId === usuarioCarreraIdActivo;
-                    return (
-                        <div
-                            key={carrera.usuarioCarreraId}
-                            role={onSeleccionar ? 'button' : undefined}
-                            tabIndex={onSeleccionar ? 0 : undefined}
-                            aria-pressed={onSeleccionar ? activa : undefined}
-                            aria-label={
-                                onSeleccionar
-                                    ? `${carrera.carrera.nombre}, ${carrera.activo ? 'activa' : 'inactiva'}, ${carrera.materiasCompletadas ?? 0} de ${carrera.materiasTotales ?? 0} materias`
-                                    : undefined
-                            }
-                            className={cn(
-                                'flex items-center justify-between p-3 rounded-md border transition-colors',
-                                onSeleccionar
-                                    ? 'cursor-pointer hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text'
-                                    : 'border-hairline',
-                                activa
-                                    ? 'bg-accent-primary/10 border-accent-primary/40'
-                                    : 'border-hairline',
-                            )}
-                            onClick={onSeleccionar ? () => onSeleccionar(carrera.usuarioCarreraId) : undefined}
-                            onKeyDown={
-                                onSeleccionar
-                                    ? (event) => {
-                                          if (event.key === 'Enter' || event.key === ' ') {
-                                              event.preventDefault();
-                                              onSeleccionar(carrera.usuarioCarreraId);
-                                          }
-                                      }
-                                    : undefined
-                            }
-                        >
+                    const contenido = (
+                        <>
                             <div className="min-w-0">
                                 <h3 className="text-sm font-medium truncate">{carrera.carrera.nombre}</h3>
                                 <p className="text-xs text-text-muted">
@@ -72,7 +42,35 @@ export function CarrerasResumenList({ carreras, usuarioCarreraIdActivo, onSelecc
                                     {carrera.materiasCompletadas || 0} / {carrera.materiasTotales || 0} materias
                                 </p>
                             </div>
-                        </div>
+                        </>
+                    );
+                    const clases = cn(
+                        'flex items-center justify-between p-3 rounded-md border transition-colors',
+                        onSeleccionar && 'w-full text-left cursor-pointer hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                        activa
+                            ? 'bg-accent-primary/10 border-accent-primary/40'
+                            : 'border-hairline',
+                    );
+
+                    if (!onSeleccionar) {
+                        return (
+                            <div key={carrera.usuarioCarreraId} className={clases}>
+                                {contenido}
+                            </div>
+                        );
+                    }
+
+                    return (
+                        <button
+                            key={carrera.usuarioCarreraId}
+                            type="button"
+                            aria-pressed={activa}
+                            aria-label={`${carrera.carrera.nombre}, ${carrera.activo ? 'activa' : 'inactiva'}, ${carrera.materiasCompletadas ?? 0} de ${carrera.materiasTotales ?? 0} materias`}
+                            className={clases}
+                            onClick={() => onSeleccionar(carrera.usuarioCarreraId)}
+                        >
+                            {contenido}
+                        </button>
                     );
                 })}
             </div>

@@ -240,7 +240,7 @@ export function TrayectoriaPage() {
                 <form onSubmit={editarForm.handleSubmit(handleGuardarEdicion)} noValidate className="space-y-4">
                     <Input
                         label="Nombre"
-                        placeholder="Ej: Inteligencia Artificial, Redes, etc."
+                        placeholder="Ej: Inteligencia Artificial, Redes…"
                         error={editarForm.formState.errors.nombre?.message}
                         {...editarForm.register('nombre')}
                     />
@@ -273,7 +273,7 @@ export function TrayectoriaPage() {
                         onClick={handleEliminar}
                         loading={eliminarTrayectoria.isPending}
                     >
-                        Eliminar
+                        Eliminar trayectoria
                     </Button>
                 </div>
             </Modal>

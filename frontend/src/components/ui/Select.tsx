@@ -210,17 +210,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         id={listboxId}
                         role="listbox"
                         aria-label={label || ariaLabel || 'Opciones'}
-                        className="absolute z-10 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto scrollbar-none"
+                        className="absolute z-10 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto"
                     >
                         {options.map((option, index) => (
-                            <div
+                            <button
                                 key={option.value + index}
+                                type="button"
                                 id={`${selectId}-opt-${index}`}
                                 role="option"
+                                tabIndex={-1}
                                 aria-selected={option.value === String(value)}
                                 aria-disabled={option.disabled || undefined}
                                 className={cn(
-                                    'px-3 py-2 text-sm cursor-pointer transition-colors',
+                                    'block w-full px-3 py-2 text-left text-sm cursor-pointer transition-colors',
                                     index === activeIndex && 'bg-bg-surface-secondary',
                                     option.value === String(value)
                                         ? 'bg-accent-primary/10 text-accent-text'
@@ -232,7 +234,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                                 onClick={() => !option.disabled && handleSelect(option.value)}
                             >
                                 {option.label}
-                            </div>
+                            </button>
                         ))}
                     </div>
                 )}

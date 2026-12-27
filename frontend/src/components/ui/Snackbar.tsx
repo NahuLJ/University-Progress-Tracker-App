@@ -39,7 +39,7 @@ export function Snackbar() {
         <div
           key={n.id}
           className={`flex items-start gap-3 p-4 rounded-md border bg-bg-surface animate-fade-in ${styles[n.type]}`}
-          role="alert"
+          role={n.type === 'error' ? 'alert' : 'status'}
         >
           <div className="flex-shrink-0">{icons[n.type]}</div>
           <p className="flex-1 text-sm">{n.message}</p>

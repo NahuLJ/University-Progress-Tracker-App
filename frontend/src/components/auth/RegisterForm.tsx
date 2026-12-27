@@ -28,7 +28,7 @@ export function RegisterForm() {
                 id="registro-nombre"
                 label="Nombre completo"
                 autoComplete="name"
-                placeholder="Juan Pérez"
+                placeholder="Juan Pérez…"
                 error={errors.nombre?.message}
                 {...register('nombre')}
             />
@@ -40,8 +40,7 @@ export function RegisterForm() {
                 autoComplete="email"
                 inputMode="email"
                 spellCheck={false}
-                placeholder="tu@email.com"
-                autoFocus
+                placeholder="tu@email.com…"
                 error={errors.email?.message}
                 {...register('email')}
             />
@@ -50,7 +49,7 @@ export function RegisterForm() {
                 id="registro-password"
                 label="Contraseña"
                 autoComplete="new-password"
-                placeholder="••••••••"
+                placeholder="••••••••…"
                 helperText="Mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial."
                 error={errors.password?.message}
                 {...register('password')}
@@ -81,7 +80,7 @@ export function RegisterForm() {
                 id="registro-confirmar-password"
                 label="Confirmar contraseña"
                 autoComplete="new-password"
-                placeholder="••••••••"
+                placeholder="••••••••…"
                 error={errors.confirmarPassword?.message}
                 {...register('confirmarPassword')}
             />

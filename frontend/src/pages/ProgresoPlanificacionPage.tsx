@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { BackButton } from '../components/ui/BackButton';
@@ -105,13 +105,26 @@ export function ProgresoPlanificacionPage() {
     const { id } = useParams<{ id: string }>();
     const periodoId =
         id && !Number.isNaN(Number(id)) ? Number(id) : null;
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const { data, isLoading, error, refetch } =
         useProgresoPlanificacion(periodoId);
 
-    const [vista, setVista] = useLocalStorage<
+    const [vistaGuardada, setVistaGuardada] = useLocalStorage<
         'arbol' | 'tabla' | 'correlativas'
     >('planificacion-progreso-vista', 'correlativas');
+    const vistaParam = searchParams.get('vista');
+    const vista: 'arbol' | 'tabla' | 'correlativas' =
+        vistaParam === 'arbol' || vistaParam === 'tabla' || vistaParam === 'correlativas'
+            ? vistaParam
+            : vistaGuardada;
+    const setVista = (nueva: 'arbol' | 'tabla' | 'correlativas') => {
+        setVistaGuardada(nueva);
+        const next = new URLSearchParams(searchParams);
+        if (nueva === 'correlativas') next.delete('vista');
+        else next.set('vista', nueva);
+        setSearchParams(next, { replace: true });
+    };
     const [materiaSeleccionada, setMateriaSeleccionada] =
         useState<MateriaPlanEstudios | null>(null);
     const [expandirSignal, setExpandirSignal] = useState(0);
@@ -225,7 +238,7 @@ export function ProgresoPlanificacionPage() {
                             </Link>
                             <span aria-hidden="true">/</span>
                             <span>{planificacion.etiqueta}</span>
-                            <span>/</span>
+                            <span aria-hidden="true">/</span>
                             <span className="text-text-default">Progreso</span>
                         </div>
                         <h1 className="text-2xl font-bold text-text-default">

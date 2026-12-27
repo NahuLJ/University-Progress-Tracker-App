@@ -128,7 +128,7 @@ export function TrayectoriasPage() {
                 })} noValidate className="space-y-4">
                     <Input
                         label="Nombre"
-                        placeholder="Ej: Inteligencia Artificial, Redes, etc."
+                        placeholder="Ej: Inteligencia Artificial, Redes…"
                         error={form.formState.errors.nombre?.message}
                         {...form.register('nombre')}
                     />

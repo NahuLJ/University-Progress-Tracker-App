@@ -29,18 +29,12 @@ export function ActividadCreditoRow({ actividad, marcarCompletada, desmarcar }: 
         }
     };
 
-    const handleRowClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        if ((event.target as HTMLElement).closest('input, button, a, label')) return;
-        toggle();
-    };
-
     const etiquetaCheckbox = actividad.completada
         ? `Desmarcar como completada: ${actividad.nombre}`
         : `Marcar como completada: ${actividad.nombre}`;
 
     return (
-        <div
-            onClick={handleRowClick}
+        <label
             className={cn(
                 'flex items-start gap-2.5 rounded-md border px-3 py-2.5 transition-colors',
                 actividad.completada
@@ -151,6 +145,6 @@ export function ActividadCreditoRow({ actividad, marcarCompletada, desmarcar }: 
             >
                 +{actividad.creditos} créd.
             </span>
-        </div>
+        </label>
     );
 }

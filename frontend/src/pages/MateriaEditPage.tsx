@@ -88,7 +88,7 @@ export function MateriaEditPage() {
                     <Input
                         label="Nombre"
                         autoComplete="off"
-                        placeholder="Ej. Álgebra Lineal"
+                        placeholder="Ej. Álgebra Lineal…"
                         error={form.formState.errors.nombre?.message}
                         {...form.register('nombre')}
                     />
@@ -97,13 +97,13 @@ export function MateriaEditPage() {
                         autoComplete="off"
                         autoCapitalize="characters"
                         spellCheck={false}
-                        placeholder="Ej. MAT102"
+                        placeholder="Ej. MAT102…"
                         error={form.formState.errors.codigo?.message}
                         {...form.register('codigo')}
                     />
                     <Input
                         label="Descripción (opcional, máx. 500 caracteres)"
-                        placeholder="Breve descripción de la materia"
+                        placeholder="Breve descripción de la materia…"
                         error={form.formState.errors.descripcion?.message}
                         textarea
                         maxLength={500}

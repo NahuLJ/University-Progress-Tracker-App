@@ -171,9 +171,11 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
     return createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
             <div className="flex min-h-full items-center justify-center p-4">
-                <div
+                <button
+                    type="button"
                     className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
                     onClick={onClose}
+                    tabIndex={-1}
                     aria-hidden="true"
                 />
                 <div

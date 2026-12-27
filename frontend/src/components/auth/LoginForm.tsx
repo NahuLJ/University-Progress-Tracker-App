@@ -22,8 +22,7 @@ export function LoginForm() {
                 autoComplete="email"
                 inputMode="email"
                 spellCheck={false}
-                placeholder="tu@email.com"
-                autoFocus
+                placeholder="tu@email.com…"
                 error={errors.email?.message}
                 {...register('email')}
             />
@@ -32,7 +31,7 @@ export function LoginForm() {
                 id="login-password"
                 label="Contraseña"
                 autoComplete="current-password"
-                placeholder="••••••••"
+                placeholder="••••••••…"
                 error={errors.password?.message}
                 {...register('password')}
             />
