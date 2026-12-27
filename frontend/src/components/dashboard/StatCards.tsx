@@ -39,7 +39,7 @@ export function PromedioCard({ promedio }: PromedioCardProps) {
         <StatCard
             label="Promedio General"
             value={promedio !== null && promedio !== undefined ? formatearPromedio(promedio) : '—'}
-            accentClassName="bg-accent-primary/10 text-accent-primary"
+            accentClassName="bg-accent-primary/10 text-accent-text"
             iconName="chart"
         />
     );
@@ -72,7 +72,7 @@ export function CreditosCard({ obtenidos, totales }: CreditosCardProps) {
     return (
         <Card className="h-full">
             <div className="flex items-start">
-                <div className="p-2 mt-0.5 bg-accent-primary/10 rounded-md text-accent-primary shrink-0">
+                <div className="p-2 mt-0.5 bg-accent-primary/10 rounded-md text-accent-text shrink-0">
                     <Icon name="briefcase" className="w-6 h-6" />
                 </div>
                 <div className="ml-4 min-w-0 w-full">
@@ -115,7 +115,7 @@ export function ProgresoBarCard({ porcentaje, materiasRestantes }: ProgresoBarCa
     return (
         <Card className="h-full">
             <div className="flex items-start">
-                <div className="p-2 mt-0.5 bg-accent-primary/10 rounded-md text-accent-primary shrink-0">
+                <div className="p-2 mt-0.5 bg-accent-primary/10 rounded-md text-accent-text shrink-0">
                     <Icon name="trending" className="w-6 h-6" />
                 </div>
                 <div className="ml-4 min-w-0 w-full">

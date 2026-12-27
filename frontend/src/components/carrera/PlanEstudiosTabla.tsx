@@ -77,7 +77,7 @@ export function PlanEstudiosTabla({
                                                         onClick={() =>
                                                             onMateriaClick(materia)
                                                         }
-                                                        className="text-accent-primary hover:text-accent-primary/80 font-medium"
+                                                        className="text-accent-text hover:text-accent-text/80 font-medium"
                                                     >
                                                         {materia.nombre}
                                                     </button>

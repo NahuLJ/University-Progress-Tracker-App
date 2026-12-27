@@ -69,8 +69,8 @@ export function NodoMateriaMapa({
                 className={cn(
                     'mapa-nodo min-h-[104px] w-full',
                     claseEstado,
-                    enfocado && 'ring-2 ring-accent-primary',
-                    !enfocado && resaltado && 'ring-2 ring-accent-primary/60',
+                    enfocado && 'ring-2 ring-accent-text',
+                    !enfocado && resaltado && 'ring-2 ring-accent-text/60',
                 )}
             >
                 <div
@@ -100,7 +100,7 @@ export function NodoMateriaMapa({
                         </StatusBadge>
                     )}
 
-                <div className="mt-auto flex items-center justify-between gap-2 pt-2 font-mono text-[11px] text-text-muted">
+                <div className="mt-auto flex items-center justify-between gap-2 pt-2 font-mono text-xs text-text-muted">
                     <span className="shrink-0">
                         {nodo.anio}° · {nodo.cuatrimestre}°C
                     </span>
@@ -135,9 +135,9 @@ export function NodoMateriaMapa({
                             onFocus(nodo);
                         }}
                         className={cn(
-                            'inline-flex h-6 w-6 items-center justify-center rounded-md border transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                            'inline-flex h-6 w-6 items-center justify-center rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                             enfocado
-                                ? 'border-accent-primary bg-accent-primary/20 text-accent-primary'
+                                ? 'border-accent-primary bg-accent-primary/20 text-accent-text'
                                 : 'border-hairline bg-bg-surface-secondary text-text-default hover:border-text-muted/40',
                         )}
                     >
@@ -156,7 +156,7 @@ export function NodoMateriaMapa({
                         }}
                         className="rounded p-1 text-text-muted transition-colors
                             hover:bg-bg-surface-secondary hover:text-text-default
-                            focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                            focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     >
                         <Icon name="edit" className="h-3.5 w-3.5" />
                     </button>

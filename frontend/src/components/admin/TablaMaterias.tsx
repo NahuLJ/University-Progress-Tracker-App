@@ -145,7 +145,7 @@ export function TablaMaterias() {
                                     to={`/admin/materias/${materia.materiaId}`}
                                     title="Ver detalle"
                                     aria-label={`Ver detalle de ${materia.nombre}`}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
                                 </Link>
@@ -153,7 +153,7 @@ export function TablaMaterias() {
                                     to={`/admin/materias/${materia.materiaId}/editar`}
                                     title="Editar"
                                     aria-label={`Editar ${materia.nombre}`}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </Link>
@@ -163,7 +163,7 @@ export function TablaMaterias() {
                                         title="Eliminar"
                                         aria-label={`Eliminar ${materia.nombre}`}
                                         onClick={() => setEliminarConfirm(materia)}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
@@ -173,7 +173,7 @@ export function TablaMaterias() {
                                         title="Restaurar"
                                         aria-label={`Restaurar ${materia.nombre}`}
                                         onClick={() => restaurarMateria.mutate(materia.materiaId)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

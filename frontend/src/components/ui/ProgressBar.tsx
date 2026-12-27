@@ -6,13 +6,21 @@ interface ProgressBarProps {
     className?: string;
     showLabel?: boolean;
     color?: 'primary' | 'cyan' | 'success' | 'warning' | 'danger';
+    ariaLabel?: string;
 }
 
-export function ProgressBar({ value, max = 100, className, showLabel = false, color = 'primary' }: ProgressBarProps) {
+export function ProgressBar({
+    value,
+    max = 100,
+    className,
+    showLabel = false,
+    color = 'primary',
+    ariaLabel = 'Progreso',
+}: ProgressBarProps) {
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
     const colors = {
         primary: 'bg-accent-primary',
-        cyan: 'bg-gradient-to-r from-accent-primary to-accent-cyan',
+        cyan: 'bg-gradient-to-r from-accent-primary to-status-celeste',
         success: 'bg-status-success',
         warning: 'bg-status-warning',
         danger: 'bg-status-danger',
@@ -25,6 +33,7 @@ export function ProgressBar({ value, max = 100, className, showLabel = false, co
                     className={cn('h-full transition-[width] duration-500 ease-in-out rounded-full', colors[color])}
                     style={{ width: `${percentage}%` }}
                     role="progressbar"
+                    aria-label={ariaLabel}
                     aria-valuenow={value}
                     aria-valuemin={0}
                     aria-valuemax={max}

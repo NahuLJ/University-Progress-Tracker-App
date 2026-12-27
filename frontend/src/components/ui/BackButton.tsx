@@ -15,9 +15,9 @@ export function BackButton({ to, label = 'Volver', className }: BackButtonProps)
             aria-label={label}
             title={label}
             className={cn(
-                'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md',
+                'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control sm:h-9 sm:w-9',
                 'text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default',
-                'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                 className,
             )}
         >

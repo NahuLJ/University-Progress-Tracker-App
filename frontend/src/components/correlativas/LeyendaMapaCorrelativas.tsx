@@ -35,7 +35,7 @@ export function LeyendaMapaCorrelativas({
                     height="8"
                     viewBox="0 0 22 8"
                     aria-hidden="true"
-                    className="text-accent-primary/70"
+                    className="text-accent-text/70"
                 >
                     <path d="M0 4h16" stroke="currentColor" strokeWidth="1.5" />
                     <path d="M15 1l5 3-5 3z" fill="currentColor" />
@@ -52,7 +52,7 @@ export function LeyendaMapaCorrelativas({
                 </span>
             )}
 
-            <span className="ml-auto font-mono text-[11px] text-text-muted">
+            <span className="ml-auto font-mono text-xs text-text-muted">
                 {enfocando && totalMaterias !== undefined
                     ? `${grafo.nodos.length} de ${totalMaterias} materias`
                     : `${grafo.nodos.length} materias`}{' '}

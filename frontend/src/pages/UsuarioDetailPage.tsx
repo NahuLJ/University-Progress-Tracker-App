@@ -42,7 +42,7 @@ function FilaCarrera({
                         title="Reactivar inscripción"
                         aria-label={`Reactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onReactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     >
                         <Icon name="restore" className="w-4 h-4" />
                     </button>
@@ -53,7 +53,7 @@ function FilaCarrera({
                         title="Desactivar inscripción"
                         aria-label={`Desactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onDesactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-warning hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                        className="p-2 text-text-muted hover:text-status-warning hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     >
                         <Icon name="close" className="w-4 h-4" />
                     </button>
@@ -64,7 +64,7 @@ function FilaCarrera({
                         title="Eliminar definitivamente"
                         aria-label={`Eliminar definitivamente la inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onEliminar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     >
                         <Icon name="delete" className="w-4 h-4" />
                     </button>
@@ -165,11 +165,11 @@ export function UsuarioDetailPage() {
             <Card title="Información general">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                        <span className="text-slate-400">Email:</span>{' '}
+                        <span className="text-text-muted">Email:</span>{' '}
                         <span className="text-text-default">{perfil.data.email}</span>
                     </div>
                     <div>
-                        <span className="text-slate-400">Fecha de registro:</span>{' '}
+                        <span className="text-text-muted">Fecha de registro:</span>{' '}
                         <span className="text-text-default">{formatearFecha(perfil.data.fechaRegistro)}</span>
                     </div>
                 </div>

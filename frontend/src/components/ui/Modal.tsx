@@ -182,16 +182,16 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                     aria-modal="true"
                     aria-labelledby={titleId}
                     tabIndex={-1}
-                    className={cn('relative w-full card rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page', sizes[size], className)}
+                    className={cn('relative w-full card rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page', sizes[size], className)}
                 >
-                    <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
-                        <h2 id={titleId} className="text-sm font-semibold text-text-default">
+                    <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-hairline">
+                        <h2 id={titleId} className="text-base font-semibold text-text-default">
                             {title}
                         </h2>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="rounded-md text-text-muted hover:text-text-default transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                             aria-label="Cerrar modal"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

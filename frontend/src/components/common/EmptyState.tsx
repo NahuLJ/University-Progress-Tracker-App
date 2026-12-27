@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../ui/Icon';
+import { cn } from '../../utils/cn';
 
 interface EmptyStateProps {
     iconName: IconName;
@@ -10,12 +11,12 @@ interface EmptyStateProps {
 
 export function EmptyState({ iconName, title, description, action, className }: EmptyStateProps) {
     return (
-        <div className={`text-center py-12 ${className}`}>
-            <div className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-xl bg-accent-primary/10 text-accent-primary">
-                <Icon name={iconName} className="w-8 h-8" />
+        <div className={cn('flex flex-col items-center px-4 py-12 text-center', className)}>
+            <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-control border border-hairline bg-bg-surface text-text-muted">
+                <Icon name={iconName} className="h-5 w-5" />
             </div>
-            <h2 className="text-lg font-semibold text-text-default mb-2">{title}</h2>
-            <p className="text-text-muted mb-6">{description}</p>
+            <h2 className="text-base font-semibold text-text-default">{title}</h2>
+            <p className="type-body mt-1.5 mb-6 max-w-prose text-text-muted">{description}</p>
             {action && <div>{action}</div>}
         </div>
     );

@@ -67,7 +67,7 @@ export function MateriaDisponibleList({ materias }: MateriaDisponibleListProps) 
                                 usePlanificacionStore.getState().setDraggedMateriaId(null);
                                 usePlanificacionStore.getState().setDraggedFromKey(null);
                             }}
-                            className={`w-full text-left p-3 border rounded-md cursor-grab active:cursor-grabbing select-none transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
+                            className={`w-full text-left p-3 border rounded-md cursor-grab active:cursor-grabbing select-none transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
                                 seleccionada
                                     ? 'border-accent-primary bg-accent-primary/10'
                                     : 'border-hairline hover:bg-bg-surface-secondary'

@@ -128,7 +128,7 @@ export function FiltroBusqueda({ busqueda, setBusqueda }: FiltroBusquedaProps) {
                     onClick={handleClear}
                     aria-label="Limpiar búsqueda"
                     title="Limpiar búsqueda"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-text-default hover:bg-bg-surface transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded text-text-muted hover:text-text-default hover:bg-bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                 >
                     <Icon name="close" className="w-3.5 h-3.5" />
                 </button>

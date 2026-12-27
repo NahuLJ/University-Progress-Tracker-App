@@ -3,6 +3,7 @@ import { Icon } from '../ui/Icon';
 import { useCarreras } from '../../hooks/useCarreras';
 import { useCarreraStore } from '../../store/carrera.store';
 import { usePlanificacionStore } from '../../store/planificacion.store';
+import { cn } from '../../utils/cn';
 
 interface CarreraSelectorProps {
     collapsed?: boolean;
@@ -15,6 +16,8 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
 
     const [abierto, setAbierto] = useState(false);
     const contenedorRef = useRef<HTMLDivElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         if (!abierto) return;
@@ -24,45 +27,103 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
             }
         };
         const alEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setAbierto(false);
+            if (e.key === 'Escape') {
+                setAbierto(false);
+                triggerRef.current?.focus();
+            }
         };
         document.addEventListener('mousedown', alClicExterno);
         document.addEventListener('keydown', alEsc);
+        const items = menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]');
+        const activo = Array.from(items ?? []).find((b) => b.getAttribute('aria-checked') === 'true');
+        activo?.focus();
         return () => {
             document.removeEventListener('mousedown', alClicExterno);
             document.removeEventListener('keydown', alEsc);
         };
     }, [abierto]);
 
+    const alTecladoMenu = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        const items = Array.from(
+            menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]') ?? [],
+        );
+        if (items.length === 0) return;
+        const actual = items.indexOf(document.activeElement as HTMLButtonElement);
+
+        switch (event.key) {
+            case 'ArrowDown':
+                event.preventDefault();
+                items[(actual + 1) % items.length]?.focus();
+                break;
+            case 'ArrowUp':
+                event.preventDefault();
+                items[(actual - 1 + items.length) % items.length]?.focus();
+                break;
+            case 'Home':
+                event.preventDefault();
+                items[0]?.focus();
+                break;
+            case 'End':
+                event.preventDefault();
+                items[items.length - 1]?.focus();
+                break;
+            case 'Escape':
+                event.preventDefault();
+                setAbierto(false);
+                triggerRef.current?.focus();
+                break;
+            case 'Tab':
+                setAbierto(false);
+                break;
+        }
+    };
+
     if (!carreras || carreras.length === 0) return null;
 
     const carreraActiva = carreras.find((c) => c.usuarioCarreraId === usuarioCarreraId);
 
+    const seleccionarCarrera = (usuarioCarreraIdNueva: number) => {
+        if (usuarioCarreraIdNueva === usuarioCarreraId) {
+            setAbierto(false);
+            return;
+        }
+        if (usePlanificacionStore.getState().dirty) {
+            const confirmado = window.confirm(
+                'Hay cambios sin guardar en la planificación. Si cambiás de carrera se descartan. ¿Querés continuar?',
+            );
+            if (!confirmado) return;
+        }
+        setUsuarioCarreraId(usuarioCarreraIdNueva);
+        usePlanificacionStore.getState().limpiarStore();
+        setAbierto(false);
+    };
+
     const opciones = (
         <>
-            <p className="label px-3 py-1.5">Cambiar carrera</p>
+            <p className="label px-3 py-1.5" role="presentation">Cambiar carrera</p>
             {carreras.map((c) => {
                 const activa = c.usuarioCarreraId === usuarioCarreraId;
                 return (
                     <button
                         key={c.usuarioCarreraId}
                         type="button"
-                        onClick={() => {
-                            setUsuarioCarreraId(c.usuarioCarreraId);
-                            usePlanificacionStore.getState().limpiarStore();
-                            setAbierto(false);
-                        }}
-                        className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm text-left transition-colors truncate ${
+                        role="menuitemradio"
+                        aria-checked={activa}
+                        onClick={() => seleccionarCarrera(c.usuarioCarreraId)}
+                        className={cn(
+                            'flex w-full items-center gap-2 truncate rounded-control px-3 py-2 text-left text-sm transition-colors',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                             activa
-                                ? 'bg-accent-primary/10 text-accent-primary'
-                                : 'text-text-default hover:bg-bg-surface-secondary'
-                        }`}
+                                ? 'bg-accent-primary/10 text-accent-text'
+                                : 'text-text-default hover:bg-bg-surface-secondary',
+                        )}
                         title={c.carrera?.nombre ?? ''}
                     >
                         <span
-                            className={`w-2 h-2 rounded-full shrink-0 ${
-                                activa ? 'bg-accent-primary' : 'bg-slate-600'
-                            }`}
+                            className={cn(
+                                'h-2 w-2 shrink-0 rounded-full',
+                                activa ? 'bg-accent-text' : 'bg-status-neutral',
+                            )}
                         />
                         <span className="truncate">{c.carrera?.nombre ?? ''}</span>
                     </button>
@@ -75,16 +136,26 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
         return (
             <div className="relative" ref={contenedorRef}>
                 <button
+                    ref={triggerRef}
                     type="button"
                     onClick={() => setAbierto((v) => !v)}
-                    className="w-full flex items-center justify-center px-2 py-2 rounded-md text-text-muted hover:bg-bg-surface-secondary hover:text-text-default border border-hairline"
+                    aria-haspopup="menu"
+                    aria-expanded={abierto}
+                    aria-label="Cambiar carrera"
+                    className="flex w-full items-center justify-center rounded-control border border-hairline px-2 py-2 text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     title={carreraActiva?.carrera?.nombre ?? 'Seleccionar carrera'}
                 >
-                    <Icon name="school" className="w-5 h-5 text-accent-primary" />
+                    <Icon name="school" className="h-5 w-5 text-accent-text" />
                 </button>
 
                 {abierto && (
-                    <div className="absolute left-full top-0 ml-2 w-60 z-50 card rounded-card p-1.5 space-y-0.5">
+                    <div
+                        ref={menuRef}
+                        role="menu"
+                        aria-label="Carreras"
+                        onKeyDown={alTecladoMenu}
+                        className="absolute left-full top-0 z-50 ml-2 w-60 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
+                    >
                         {opciones}
                     </div>
                 )}
@@ -94,24 +165,34 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
 
     return (
         <div className="relative" ref={contenedorRef}>
+            <p className="label mb-1.5 px-1">Carrera activa</p>
             <button
+                ref={triggerRef}
                 type="button"
                 onClick={() => setAbierto((v) => !v)}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors text-text-muted hover:bg-bg-surface-secondary hover:text-text-default border border-hairline"
+                aria-haspopup="menu"
+                aria-expanded={abierto}
+                className="flex w-full items-center gap-2 rounded-control border border-hairline px-3 py-2 text-left text-sm font-medium text-text-default transition-colors hover:bg-bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                 title={carreraActiva?.carrera?.nombre ?? 'Seleccionar carrera'}
             >
-                <Icon name="school" className="w-4 h-4 text-accent-primary shrink-0" />
-                <span className="flex-1 text-left truncate">
+                <Icon name="school" className="h-4 w-4 shrink-0 text-accent-text" />
+                <span className="flex-1 truncate">
                     {carreraActiva?.carrera?.nombre ?? 'Carrera'}
                 </span>
                 <Icon
                     name="chevron"
-                    className={`w-4 h-4 text-text-muted transition-transform shrink-0 ${abierto ? 'rotate-180' : ''}`}
+                    className={cn('h-4 w-4 shrink-0 text-text-muted transition-transform', abierto && 'rotate-180')}
                 />
             </button>
 
             {abierto && (
-                <div className="absolute left-0 right-0 mt-2 z-50 card rounded-card p-1.5 space-y-0.5">
+                <div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label="Carreras"
+                    onKeyDown={alTecladoMenu}
+                    className="absolute left-0 right-0 z-50 mt-2 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
+                >
                     {opciones}
                 </div>
             )}

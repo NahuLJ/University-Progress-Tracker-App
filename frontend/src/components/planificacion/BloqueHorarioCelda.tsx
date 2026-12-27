@@ -98,7 +98,7 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
             data-dia={dia}
             style={style}
             aria-label={`Bloque ${bloqueId}, ${dia}, vacío`}
-            className={`h-12 p-1 border-2 border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
+            className={`h-12 p-1 border-2 border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
                 isPreview || haySeleccion
                     ? 'border-accent-primary/40 bg-accent-primary/10'
                     : 'border-hairline hover:border-accent-primary/40'

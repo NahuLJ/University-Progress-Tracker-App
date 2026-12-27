@@ -66,9 +66,9 @@ export function Tabs<T extends string>({ tabs, active, onChange, ariaLabel, clas
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
                             'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px rounded-t-sm',
-                            'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                             activo
-                                ? 'border-accent-primary text-accent-primary'
+                                ? 'border-accent-primary text-accent-text'
                                 : 'border-transparent text-text-muted hover:text-text-default',
                         )}
                     >

@@ -6,7 +6,13 @@ type EstadoMateria =
     | 'En Proceso'
     | 'Pendiente';
 
-const ESTILOS: Record<EstadoMateria, { dot: string; badge: string; label: string }> = {
+interface EstiloEstado {
+    dot: string;
+    badge: string;
+    label: string;
+}
+
+const ESTILOS: Record<EstadoMateria, EstiloEstado> = {
     Completada: {
         dot: 'bg-status-success',
         badge: 'badge badge-success',
@@ -23,30 +29,35 @@ const ESTILOS: Record<EstadoMateria, { dot: string; badge: string; label: string
         label: 'En Proceso',
     },
     Pendiente: {
-        dot: 'bg-status-danger',
-        badge: 'badge badge-danger',
+        dot: 'bg-status-neutral',
+        badge: 'badge badge-neutral',
         label: 'Pendiente',
     },
 };
 
-const ESTILOS_FALLBACK = {
-    dot: 'bg-slate-400',
-    badge: 'badge badge-gray',
+const ESTILOS_FALLBACK: EstiloEstado = {
+    dot: 'bg-status-neutral',
+    badge: 'badge badge-neutral',
     label: 'Pendiente',
 };
 
+function obtenerEstilo(estado?: string): EstiloEstado {
+    return (ESTILOS as Record<string, EstiloEstado>)[estado ?? ''] ?? ESTILOS_FALLBACK;
+}
+
 export function StatusDot({ estado, className }: { estado?: string; className?: string }) {
-    const estilo = (ESTILOS as Record<string, typeof ESTILOS_FALLBACK>)[estado ?? ''] ?? ESTILOS_FALLBACK;
+    const estilo = obtenerEstilo(estado);
     return (
         <span
             className={cn('inline-block w-2.5 h-2.5 rounded-full', estilo.dot, className)}
+            role="img"
             aria-label={estilo.label}
         />
     );
 }
 
 export function StatusBadge({ estado, children, className }: { estado?: string; children?: React.ReactNode; className?: string }) {
-    const estilo = (ESTILOS as Record<string, typeof ESTILOS_FALLBACK>)[estado ?? ''] ?? ESTILOS_FALLBACK;
+    const estilo = obtenerEstilo(estado);
     return (
         <span
             className={cn(
@@ -55,7 +66,7 @@ export function StatusBadge({ estado, children, className }: { estado?: string; 
                 className,
             )}
         >
-            <StatusDot estado={estado} />
+            <span className={cn('inline-block w-1.5 h-1.5 rounded-full', estilo.dot)} aria-hidden="true" />
             {children ?? estilo.label}
         </span>
     );

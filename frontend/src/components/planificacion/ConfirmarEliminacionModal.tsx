@@ -39,7 +39,7 @@ export function ConfirmarEliminacionModal({
                                 <span>
                                     <strong>{imp.codigo} - {imp.nombre}</strong>
                                     <span className="text-text-muted"> en </span>
-                                    <span className="text-accent-primary">{imp.periodoNombre}</span>
+                                    <span className="text-accent-text">{imp.periodoNombre}</span>
                                 </span>
                             </li>
                         ))}

@@ -1,23 +1,41 @@
 import { useState, useEffect, useRef } from 'react';
-import { Outlet, NavLink } from 'react-router-dom';
-import { Icon } from '../components/ui/Icon';
+import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Icon, type IconName } from '../components/ui/Icon';
 import { CarreraSelector } from '../components/layout/CarreraSelector';
+import { PageContainer } from '../components/layout/PageContainer';
 import { Snackbar } from '../components/ui/Snackbar';
 import { useAuthStore } from '../store/auth.store';
 import { useSidebarStore } from '../store/sidebar.store';
+import { cn } from '../utils/cn';
 
-const NAV_ITEMS = [
-    { to: '/dashboard', label: 'Dashboard', icon: 'chart' as const },
-    { to: '/carreras', label: 'Carreras', icon: 'school' as const },
-    { to: '/progreso', label: 'Progreso', icon: 'graduation' as const },
-    { to: '/creditos', label: 'Créditos', icon: 'check' as const },
-    { to: '/planificaciones', label: 'Planificación', icon: 'calendar' as const },
-    { to: '/trayectorias', label: 'Trayectorias', icon: 'trending' as const },
-    { to: '/admin', label: 'Admin', icon: 'briefcase' as const },
+interface NavItem {
+    to: string;
+    label: string;
+    icon: IconName;
+    /** Prefijos adicionales que mantienen activo el ítem en rutas de detalle. */
+    match?: string[];
+}
+
+const NAV_PRINCIPAL: NavItem[] = [
+    { to: '/dashboard', label: 'Dashboard', icon: 'chart' },
+    { to: '/carreras', label: 'Carreras', icon: 'school' },
+    { to: '/progreso', label: 'Progreso', icon: 'graduation' },
+    { to: '/creditos', label: 'Créditos', icon: 'check' },
+    {
+        to: '/planificaciones',
+        label: 'Planificación',
+        icon: 'calendar',
+        match: ['/planificacion', '/trayectorias', '/trayectoria'],
+    },
 ];
 
-const FOCUSABLE_SELECTOR =
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const NAV_ADMIN: NavItem = { to: '/admin', label: 'Admin', icon: 'briefcase' };
+
+function esRutaActiva(pathname: string, item: NavItem): boolean {
+    return [item.to, ...(item.match ?? [])].some(
+        (prefijo) => pathname === prefijo || pathname.startsWith(`${prefijo}/`),
+    );
+}
 
 function iniciales(nombre: string): string {
     return nombre
@@ -28,13 +46,21 @@ function iniciales(nombre: string): string {
         .join('');
 }
 
+const FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function MainLayout() {
     const logout = useAuthStore((s) => s.logout);
     const usuario = useAuthStore((s) => s.usuario);
     const { collapsed, toggle } = useSidebarStore();
+    const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
     const mobileAsideRef = useRef<HTMLElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+    const seccionActual =
+        [...NAV_PRINCIPAL, NAV_ADMIN].find((item) => esRutaActiva(location.pathname, item))?.label ??
+        'Seguimiento Universitario';
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -47,7 +73,7 @@ export function MainLayout() {
         const getFocusables = () =>
             aside
                 ? Array.from(aside.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-                      (el) => el.getClientRects().length > 0
+                      (el) => el.getClientRects().length > 0,
                   )
                 : [];
 
@@ -80,66 +106,109 @@ export function MainLayout() {
         };
     }, [mobileOpen]);
 
+    const renderNavLink = (item: NavItem) => {
+        const activo = esRutaActiva(location.pathname, item);
+        return (
+            <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                title={collapsed ? item.label : undefined}
+                aria-label={collapsed ? item.label : undefined}
+                aria-current={activo ? 'page' : undefined}
+                className={cn(
+                    'flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors duration-150',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                    collapsed && 'justify-center px-0',
+                    activo
+                        ? 'bg-accent-primary/15 text-accent-text'
+                        : 'text-text-muted hover:bg-bg-surface-secondary hover:text-text-default',
+                )}
+            >
+                <Icon name={item.icon} className="h-5 w-5 shrink-0" />
+                {!collapsed && <span className="truncate">{item.label}</span>}
+            </Link>
+        );
+    };
+
+    const monograma = (
+        <span
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-primary font-serif text-sm font-semibold text-accent-foreground"
+        >
+            SU
+        </span>
+    );
+
     const sidebarContent = (
         <>
-            <div className="h-16 flex items-center justify-between px-4 border-b border-hairline-subtle">
-                {!collapsed && (
-                    <span className="text-sm font-semibold text-text-default leading-tight">
-                        Seguimiento Universitario
-                    </span>
+            <div
+                className={cn(
+                    'flex h-16 items-center border-b border-hairline-subtle',
+                    collapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4',
+                )}
+            >
+                {collapsed ? (
+                    <Link
+                        to="/dashboard"
+                        aria-label="Seguimiento Universitario — Ir al inicio"
+                        title="Seguimiento Universitario"
+                        onClick={() => setMobileOpen(false)}
+                        className="rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                    >
+                        {monograma}
+                    </Link>
+                ) : (
+                    <Link
+                        to="/dashboard"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                    >
+                        {monograma}
+                        <span className="truncate text-sm font-semibold leading-tight text-text-default">
+                            Seguimiento Universitario
+                        </span>
+                    </Link>
                 )}
                 <button
                     type="button"
                     onClick={toggle}
-                    className="hidden md:inline-flex p-2 rounded-md text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                    className={cn(
+                        'hidden items-center justify-center rounded-control text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default md:inline-flex',
+                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                        collapsed ? 'h-8 w-8' : 'h-9 w-9',
+                    )}
                     title={collapsed ? 'Desplegar' : 'Contraer'}
                     aria-label={collapsed ? 'Desplegar barra lateral' : 'Contraer barra lateral'}
                     aria-expanded={!collapsed}
                 >
-                    <Icon name="collapse" className={`w-5 h-5 transition-transform ${collapsed ? 'rotate-180' : ''}`} />
+                    <Icon name="collapse" className={cn('h-5 w-5 transition-transform', collapsed && 'rotate-180')} />
                 </button>
             </div>
 
-            <div className={`p-3 border-b border-hairline-subtle ${collapsed ? 'flex justify-center' : ''}`}>
+            <div className={cn('border-b border-hairline-subtle p-3', collapsed && 'flex justify-center')}>
                 <CarreraSelector collapsed={collapsed} />
             </div>
 
-            <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto scrollbar-none" aria-label="Navegación principal">
-                {NAV_ITEMS.map((item) => (
-                    <NavLink
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setMobileOpen(false)}
-                        title={collapsed ? item.label : undefined}
-                        aria-label={collapsed ? item.label : undefined}
-                        className={({ isActive }) =>
-                            `flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
-                                collapsed ? 'justify-center' : ''
-                            } ${
-                                isActive
-                                    ? 'text-accent-primary bg-accent-primary/15'
-                                    : 'text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
-                            }`
-                        }
-                    >
-                        <Icon name={item.icon} className="w-5 h-5 shrink-0" />
-                        {!collapsed && <span className="truncate">{item.label}</span>}
-                    </NavLink>
-                ))}
+            <nav className="flex flex-1 flex-col px-3 py-4" aria-label="Navegación principal">
+                <div className="space-y-1">{NAV_PRINCIPAL.map(renderNavLink)}</div>
+                <div className="mt-auto space-y-1 border-t border-hairline-subtle pt-4">
+                    {renderNavLink(NAV_ADMIN)}
+                </div>
             </nav>
 
-            <div className="p-3 border-t border-hairline-subtle">
+            <div className="border-t border-hairline-subtle p-3">
                 {!collapsed && usuario && (
-                    <div className="flex items-center gap-3 mb-3 px-1">
+                    <div className="mb-3 flex items-center gap-3 px-1">
                         <div
-                            className="w-9 h-9 rounded-full bg-accent-primary/15 text-accent-primary flex items-center justify-center font-semibold text-sm shrink-0"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-sm font-semibold text-accent-text"
                             aria-hidden="true"
                         >
                             {iniciales(usuario.nombre)}
                         </div>
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-text-default truncate">{usuario.nombre}</p>
-                            <p className="text-xs text-text-muted truncate">{usuario.email}</p>
+                            <p className="truncate text-sm font-medium text-text-default">{usuario.nombre}</p>
+                            <p className="truncate text-xs text-text-muted">{usuario.email}</p>
                         </div>
                     </div>
                 )}
@@ -150,7 +219,7 @@ export function MainLayout() {
                     aria-label={collapsed ? 'Cerrar sesión' : undefined}
                     className="btn-danger w-full"
                 >
-                    <Icon name="close" className="w-4 h-4 shrink-0" />
+                    <Icon name="close" className="h-4 w-4 shrink-0" />
                     {!collapsed && 'Cerrar sesión'}
                 </button>
             </div>
@@ -158,19 +227,20 @@ export function MainLayout() {
     );
 
     return (
-        <div className="min-h-screen flex">
+        <div className="flex min-h-dvh">
             <a
                 href="#contenido-principal"
-                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-accent-primary focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-accent-foreground"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-control focus:bg-accent-primary focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
             >
                 Saltar al contenido principal
             </a>
 
             {/* Sidebar fijo en md+ */}
             <aside
-                className={`fixed inset-y-0 left-0 z-40 bg-bg-sidebar border-r border-hairline-subtle flex-col hidden md:flex transition-[width] duration-300 ${
-                    collapsed ? 'w-20' : 'w-56'
-                }`}
+                className={cn(
+                    'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-hairline-subtle bg-bg-sidebar transition-[width] duration-300 md:flex',
+                    collapsed ? 'w-20' : 'w-56',
+                )}
             >
                 {sidebarContent}
             </aside>
@@ -190,17 +260,18 @@ export function MainLayout() {
                 id="sidebar-movil"
                 aria-label="Navegación principal"
                 inert={!mobileOpen}
-                className={`fixed inset-y-0 left-0 z-50 bg-bg-sidebar border-r border-hairline-subtle flex flex-col w-56 transition-transform duration-300 overscroll-contain md:hidden ${
-                    mobileOpen ? 'translate-x-0' : '-translate-x-full'
-                }`}
+                className={cn(
+                    'fixed inset-y-0 left-0 z-50 flex w-56 flex-col border-r border-hairline-subtle bg-bg-sidebar transition-transform duration-300 overscroll-contain md:hidden',
+                    mobileOpen ? 'translate-x-0' : '-translate-x-full',
+                )}
                 style={{ paddingLeft: 'env(safe-area-inset-left)' }}
             >
                 {sidebarContent}
             </aside>
 
-            {/* Barra superior móvil */}
+            {/* Barra superior móvil: muestra la sección actual */}
             <div
-                className="md:hidden fixed top-0 inset-x-0 z-30 min-h-14 bg-bg-sidebar border-b border-hairline-subtle flex items-center justify-between gap-2 px-4"
+                className="fixed inset-x-0 top-0 z-30 flex min-h-14 items-center justify-between gap-2 border-b border-hairline-subtle bg-bg-sidebar px-4 md:hidden"
                 style={{
                     paddingTop: 'env(safe-area-inset-top)',
                     paddingLeft: 'max(1rem, env(safe-area-inset-left))',
@@ -211,26 +282,29 @@ export function MainLayout() {
                     ref={menuButtonRef}
                     type="button"
                     onClick={() => setMobileOpen(true)}
-                    className="p-2 rounded-md text-text-muted hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     title="Abrir menú"
                     aria-label="Abrir menú de navegación"
                     aria-expanded={mobileOpen}
                     aria-controls="sidebar-movil"
                 >
-                    <Icon name="menu" className="w-6 h-6" />
+                    <Icon name="menu" className="h-6 w-6" />
                 </button>
-                <span className="text-sm font-semibold text-text-default truncate">Seguimiento Universitario</span>
-                <div className="w-10" />
+                <span className="truncate text-sm font-semibold text-text-default">{seccionActual}</span>
+                <div className="h-10 w-10" aria-hidden="true" />
             </div>
 
             <main
                 id="contenido-principal"
                 tabIndex={-1}
-                className={`flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-8 pt-[calc(5rem+env(safe-area-inset-top))] md:pt-8 transition-[margin] duration-300 md:transition-none focus:outline-none ${
-                    collapsed ? 'md:ml-20' : 'md:ml-56'
-                }`}
+                className={cn(
+                    'min-w-0 flex-1 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] transition-[margin] duration-300 focus:outline-none sm:px-6 md:pt-8 lg:px-8 md:transition-none',
+                    collapsed ? 'md:ml-20' : 'md:ml-56',
+                )}
             >
-                <Outlet />
+                <PageContainer>
+                    <Outlet />
+                </PageContainer>
             </main>
 
             <Snackbar />

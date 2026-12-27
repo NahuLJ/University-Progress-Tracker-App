@@ -3,7 +3,7 @@ import { Card } from '../ui/Card';
 import type { MateriaEnCelda, MateriaDesbloqueable } from '../../types/planificacion.types';
 
 const COLORES = [
-    'bg-accent-primary/15 text-accent-primary',
+    'bg-accent-primary/15 text-accent-text',
     'bg-status-success/15 text-status-success',
     'bg-status-warning/15 text-status-warning',
     'bg-status-danger/15 text-status-danger',

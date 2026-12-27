@@ -162,7 +162,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="p-4 lg:col-span-2">
+            <Card padding="sm" className="lg:col-span-2">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                         <h3 className="text-sm font-semibold text-text-default">Materias en el plan</h3>
@@ -181,7 +181,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                     <div className="space-y-4 max-h-96 overflow-y-auto scrollbar-thin">
                         {plan.data.anios.map((anioData) => (
                             <div key={anioData.anio}>
-                                <h4 className="text-sm font-medium text-accent-primary">Año {anioData.anio}</h4>
+                                <h4 className="text-sm font-medium text-accent-text">Año {anioData.anio}</h4>
                                 {anioData.cuatrimestres.map((cuat) => (
                                     <div key={cuat.cuatrimestre} className="ml-3 mt-1">
                                         <p className="text-xs text-text-muted">Cuatrimestre {cuat.cuatrimestre}</p>
@@ -202,7 +202,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                                                             title="Editar posición"
                                                             aria-label={`Editar posición de ${m.nombre}`}
                                                             onClick={() => { setEditandoMateria(m); setEditForm({ anio: m.anio, cuatrimestre: m.cuatrimestre, orden: m.orden }); }}
-                                                            className="p-1.5 rounded-md text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                            className="p-1.5 rounded-md text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                                         >
                                                             <Icon name="edit" className="w-4 h-4" />
                                                         </button>
@@ -211,7 +211,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                                                             title="Quitar del plan"
                                                             aria-label={`Quitar ${m.nombre} del plan`}
                                                             onClick={() => setQuitarConfirm({ carreraMateriaId: m.carreraMateriaId, nombre: m.nombre, codigo: m.codigo, orden: m.orden })}
-                                                            className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                            className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                                         >
                                                             <Icon name="delete" className="w-4 h-4" />
                                                         </button>

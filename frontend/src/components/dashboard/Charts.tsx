@@ -26,18 +26,18 @@ import type {
 type EstadoMateria = 'Completada' | 'En Proceso' | 'Pendiente';
 
 const COLORES: Record<EstadoMateria, string> = {
-    Completada: '#10b981', // status-success
-    'En Proceso': '#f59e0b', // status-warning
-    Pendiente: '#ef4444', // status-danger
+    Completada: '#34D399', // status-success
+    'En Proceso': '#FBBF24', // status-warning
+    Pendiente: '#8B97A8', // status-neutral
 };
 
 const AXIS_TICK = {
-    fill: '#64748b',
+    fill: '#8492A6',
     fontSize: 12,
-    fontFamily: 'JetBrains Mono, monospace',
+    fontFamily: 'IBM Plex Mono, monospace',
 } as const;
 
-const BAR_ACTIVE_STYLE = { stroke: '#0a0c12', strokeWidth: 2 };
+const BAR_ACTIVE_STYLE = { stroke: '#0B0E14', strokeWidth: 2 };
 
 const COLORES_NOTA: Record<string, string> = {
     '4-5': '#64748b',
@@ -126,7 +126,7 @@ function ActivePieSlice(props: any) {
             startAngle={startAngle}
             endAngle={endAngle}
             fill={fill}
-            stroke="#0a0c12"
+            stroke="#0B0E14"
             strokeWidth={2}
         />
     );
@@ -172,7 +172,7 @@ export function MateriasPorEstadoChart({
                             innerRadius={44}
                             outerRadius={72}
                             paddingAngle={2}
-                            stroke="#0a0c12"
+                            stroke="#0B0E14"
                             activeShape={<ActivePieSlice />}
                             isAnimationActive={!reduceMotion}
                             animationBegin={0}
@@ -313,7 +313,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                     textAnchor="middle"
                     fill="#64748b"
                     fontSize={12}
-                    fontFamily="JetBrains Mono, monospace"
+                    fontFamily="IBM Plex Mono, monospace"
                 >
                     {payload.value}
                 </text>
@@ -325,7 +325,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                         textAnchor="middle"
                         fill="#94a3b8"
                         fontSize={11}
-                        fontFamily="JetBrains Mono, monospace"
+                        fontFamily="IBM Plex Mono, monospace"
                     >
                         {totalDelAnio.completadas + totalDelAnio.enProceso + totalDelAnio.pendientes} materias
                     </text>
@@ -360,7 +360,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                             <Bar
                                 dataKey="completadas"
                                 name="Completadas"
-                                fill="#10b981"
+                                fill="#34D399"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
                                 isAnimationActive={!reduceMotion}
@@ -371,7 +371,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                             <Bar
                                 dataKey="enProceso"
                                 name="En proceso"
-                                fill="#f59e0b"
+                                fill="#FBBF24"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
                                 isAnimationActive={!reduceMotion}
@@ -382,7 +382,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                             <Bar
                                 dataKey="pendientes"
                                 name="Pendientes"
-                                fill="#ef4444"
+                                fill="#8B97A8"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
                                 isAnimationActive={!reduceMotion}

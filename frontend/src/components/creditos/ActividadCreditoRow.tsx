@@ -80,7 +80,7 @@ export function ActividadCreditoRow({ actividad, marcarCompletada, desmarcar }: 
                     className={cn(
                         'shrink-0 w-6 h-6 rounded border transition-colors flex items-center justify-center',
                         actividad.completada
-                            ? 'bg-status-success border-status-success text-white'
+                            ? 'bg-status-success border-status-success text-bg-page'
                             : 'bg-transparent border-hairline text-transparent',
                         !puedeCompletar && 'opacity-40 cursor-not-allowed',
                     )}

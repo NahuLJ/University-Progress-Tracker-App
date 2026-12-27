@@ -140,7 +140,7 @@ export function TablaUsuarios() {
                             className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4 hover:bg-bg-surface-secondary/60 transition-colors"
                         >
                             <div
-                                className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-primary flex items-center justify-center text-sm font-semibold shrink-0"
+                                className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-text flex items-center justify-center text-sm font-semibold shrink-0"
                                 aria-hidden="true"
                             >
                                 {usuario.nombre.charAt(0).toUpperCase()}
@@ -168,7 +168,7 @@ export function TablaUsuarios() {
                                     to={`/admin/usuarios/${usuario.usuarioId}`}
                                     title="Ver detalle"
                                     aria-label={`Ver detalle de ${usuario.nombre}`}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
                                 </Link>
@@ -177,7 +177,7 @@ export function TablaUsuarios() {
                                     title="Editar"
                                     aria-label={`Editar ${usuario.nombre}`}
                                     onClick={() => abrirEdicion(usuario)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </button>
@@ -192,7 +192,7 @@ export function TablaUsuarios() {
                                         }
                                         onClick={() => setEliminarConfirm(usuario)}
                                         disabled={usuario.usuarioId === currentUserId}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
@@ -202,7 +202,7 @@ export function TablaUsuarios() {
                                         title="Restaurar"
                                         aria-label={`Restaurar ${usuario.nombre}`}
                                         onClick={() => restaurarUsuario.mutate(usuario.usuarioId)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

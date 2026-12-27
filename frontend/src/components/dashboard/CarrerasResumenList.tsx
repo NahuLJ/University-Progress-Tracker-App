@@ -37,7 +37,7 @@ export function CarrerasResumenList({ carreras, usuarioCarreraIdActivo, onSelecc
                             className={cn(
                                 'flex items-center justify-between p-3 rounded-md border transition-colors',
                                 onSeleccionar
-                                    ? 'cursor-pointer hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary'
+                                    ? 'cursor-pointer hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text'
                                     : 'border-hairline',
                                 activa
                                     ? 'bg-accent-primary/10 border-accent-primary/40'

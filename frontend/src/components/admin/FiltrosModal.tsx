@@ -70,7 +70,7 @@ export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultVal
                         id="incluirInactivos"
                         checked={incluirInactivos}
                         onChange={(e) => setIncluirInactivos(e.target.checked)}
-                        className="rounded bg-bg-surface-secondary border-hairline text-accent-primary"
+                        className="rounded bg-bg-surface-secondary border-hairline text-accent-text"
                     />
                     <label htmlFor="incluirInactivos" className="text-sm text-text-subtle">
                         {incluirLabel}

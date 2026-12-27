@@ -42,7 +42,7 @@ export function AdminPage() {
             <AdminTabs active={tab} onChange={handleTabChange} />
 
             {tab === 'carreras' && (
-                <Card className="p-6">
+                <Card padding="lg">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-sm font-semibold text-text-default">Carreras</h2>
                         <Button onClick={() => setCarreraModalOpen(true)}>Nueva carrera</Button>
@@ -52,7 +52,7 @@ export function AdminPage() {
             )}
 
             {tab === 'materias' && (
-                <Card className="p-6">
+                <Card padding="lg">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-sm font-semibold text-text-default">Materias</h2>
                         <Button onClick={() => setMateriaModalOpen(true)}>Nueva materia</Button>
@@ -62,13 +62,13 @@ export function AdminPage() {
             )}
 
             {tab === 'creditos' && (
-                <Card className="p-6">
+                <Card padding="lg">
                     <CreditosCatalogoTabs />
                 </Card>
             )}
 
             {tab === 'usuarios' && (
-                <Card className="p-6">
+                <Card padding="lg">
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-sm font-semibold text-text-default">Usuarios</h2>
                     </div>

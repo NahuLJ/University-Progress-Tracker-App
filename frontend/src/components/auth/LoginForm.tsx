@@ -39,7 +39,7 @@ export function LoginForm() {
 
             <p className="text-center text-sm text-text-muted">
                 ¿No tenés cuenta?{' '}
-                <a href="/registro" className="text-accent-primary hover:underline">Registrate</a>
+                <a href="/registro" className="text-accent-text hover:underline">Registrate</a>
             </p>
         </form>
     );

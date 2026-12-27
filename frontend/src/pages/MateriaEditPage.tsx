@@ -81,7 +81,7 @@ export function MateriaEditPage() {
                 </div>
             </div>
 
-            <Card className="p-6 max-w-xl mx-auto">
+            <Card padding="lg" className="mx-auto max-w-xl">
                     <h2 className="text-sm font-semibold text-text-default mb-1 border-l-2 border-accent-primary pl-3">Datos generales</h2>
                     <p className="text-sm text-text-muted mb-4 pl-3">Información de la materia</p>
                 <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -126,7 +126,7 @@ export function MateriaEditPage() {
                     <div className="flex justify-end gap-3 pt-2">
                         <Link
                             to={`/admin/materias/${materiaId}`}
-                            className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                            className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                         >
                             Cancelar
                         </Link>

@@ -15,6 +15,7 @@ import {
     Circle,
     CalendarDays,
     ChevronDown,
+    ChevronRight,
     PanelLeft,
     ChevronsLeft,
     Menu,
@@ -25,6 +26,9 @@ import {
     RefreshCw,
     Filter,
     Focus,
+    MoreHorizontal,
+    Plus,
+    Lock,
 } from 'lucide-react';
 
 export const Icons = {
@@ -44,6 +48,7 @@ export const Icons = {
     circle: Circle,
     calendar: CalendarDays,
     chevron: ChevronDown,
+    chevronRight: ChevronRight,
     panel: PanelLeft,
     collapse: ChevronsLeft,
     menu: Menu,
@@ -54,6 +59,9 @@ export const Icons = {
     restore: RefreshCw,
     filter: Filter,
     focus: Focus,
+    more: MoreHorizontal,
+    plus: Plus,
+    lock: Lock,
 } as const;
 
 export type IconName = keyof typeof Icons;

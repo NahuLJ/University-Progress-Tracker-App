@@ -17,26 +17,27 @@ export function Button({
     ...props
 }: ButtonProps) {
     const variants = {
-        primary: 'bg-accent-primary text-accent-foreground hover:opacity-90',
-        secondary: 'bg-bg-surface-secondary text-text-default hover:bg-bg-surface-secondary/80',
-        outline: 'bg-transparent border border-hairline text-text-muted hover:text-text-default hover:border-text-muted/40',
-        ghost: 'bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary',
-        danger: 'bg-transparent border border-hairline text-text-muted hover:text-status-danger hover:border-status-danger/40',
-        warning: 'bg-transparent border border-hairline text-text-muted hover:text-status-warning hover:border-status-warning/40',
-        success: 'bg-transparent border border-hairline text-text-muted hover:text-status-success hover:border-status-success/40',
+        primary: 'bg-accent-primary text-accent-foreground hover:bg-accent-hover',
+        secondary: 'bg-bg-surface-secondary text-text-default border border-hairline hover:border-text-muted/50',
+        outline: 'bg-transparent border border-hairline text-text-subtle hover:text-text-default hover:border-text-muted/50',
+        ghost: 'bg-transparent text-text-subtle hover:text-text-default hover:bg-bg-surface-secondary',
+        danger: 'bg-transparent border border-hairline text-text-subtle hover:text-status-danger hover:border-status-danger/50',
+        warning: 'bg-transparent border border-hairline text-text-subtle hover:text-status-warning hover:border-status-warning/50',
+        success: 'bg-transparent border border-hairline text-text-subtle hover:text-status-success hover:border-status-success/50',
     };
 
     const sizes = {
-        sm: 'px-3 py-1.5 text-xs',
-        md: 'px-3 py-2 text-xs',
-        lg: 'px-4 py-2.5 text-sm',
+        sm: 'min-h-10 px-3 text-[13px] sm:min-h-0 sm:h-8 sm:px-2.5',
+        md: 'min-h-11 px-4 text-sm sm:min-h-0 sm:h-9 sm:px-3.5',
+        lg: 'h-11 px-4 text-sm',
     };
 
     return (
         <button
             className={cn(
-                'inline-flex items-center justify-center gap-2 font-medium rounded-md',
-                'transition-[background-color,border-color,color,opacity] duration-150 focus:outline-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                'inline-flex items-center justify-center gap-2 font-medium rounded-control',
+                'transition-[background-color,border-color,color,opacity] duration-150',
+                'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                 'disabled:opacity-40 disabled:cursor-not-allowed',
                 variants[variant],
                 sizes[size],

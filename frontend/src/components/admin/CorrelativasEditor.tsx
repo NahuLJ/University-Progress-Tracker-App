@@ -81,7 +81,7 @@ export function CorrelativasEditor({ carreraId }: Props) {
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="p-4 lg:col-span-2">
+            <Card padding="sm" className="lg:col-span-2">
                 <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                         <h3 className="text-sm font-semibold text-text-default">Seleccionar materia</h3>
@@ -123,7 +123,7 @@ export function CorrelativasEditor({ carreraId }: Props) {
                                         title="Eliminar correlativa"
                                         aria-label={`Eliminar correlativa ${c.materiaCorrelativa.nombre}`}
                                         onClick={() => setEliminarConfirm({ correlativaId: c.correlativaId, nombre: c.materiaCorrelativa.nombre, codigo: c.materiaCorrelativa.codigo })}
-                                        className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ml-3"
+                                        className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ml-3"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
@@ -141,7 +141,7 @@ export function CorrelativasEditor({ carreraId }: Props) {
                 size="md"
             >
                 {materiaId === 0 ? (
-                    <p className="text-sm text-slate-400">Seleccioná una materia para gestionar sus correlativas.</p>
+                    <p className="text-sm text-text-muted">Seleccioná una materia para gestionar sus correlativas.</p>
                 ) : (
                     <div className="space-y-4">
                         <div className="p-3 bg-bg-surface-secondary/60 rounded-md border border-hairline">

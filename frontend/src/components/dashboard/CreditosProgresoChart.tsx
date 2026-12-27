@@ -16,12 +16,12 @@ import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import type { CreditosProgreso } from '../../types/creditos.types';
 
 const AXIS_TICK = {
-    fill: '#64748b',
+    fill: '#8492A6',
     fontSize: 12,
-    fontFamily: 'JetBrains Mono, monospace',
+    fontFamily: 'IBM Plex Mono, monospace',
 } as const;
 
-const BAR_ACTIVE_STYLE = { stroke: '#0a0c12', strokeWidth: 2 };
+const BAR_ACTIVE_STYLE = { stroke: '#0B0E14', strokeWidth: 2 };
 
 function tooltipContent(pos: TooltipPosition | null) {
     return (props: any) => <ChartTooltip {...props} x={pos?.x} y={pos?.y} />;
@@ -69,7 +69,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                 textAnchor="middle"
                 fill="#94a3b8"
                 fontSize={11}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily="IBM Plex Mono, monospace"
             >
                 {payload.value}
             </text>
@@ -120,7 +120,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                             animationEasing="ease-out"
                         >
                             {chartData.map((c) => (
-                                <Cell key={c.nombre} fill={c.cumplida ? '#10b981' : '#22d3ee'} />
+                                <Cell key={c.nombre} fill={c.cumplida ? '#34D399' : '#38BDF8'} />
                             ))}
                         </Bar>
                         <Bar
@@ -137,7 +137,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                 </ResponsiveContainer>
                 <div className="flex items-center justify-center gap-6 mt-2 label">
                     <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-[#22d3ee] inline-block" aria-hidden="true" />
+                        <span className="w-3 h-3 rounded-full bg-status-celeste inline-block" aria-hidden="true" />
                         Obtenidos
                     </span>
                     <span className="flex items-center gap-1.5">

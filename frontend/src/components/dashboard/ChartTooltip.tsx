@@ -32,7 +32,7 @@ export function ChartTooltip({ active, payload, x, y }: ChartTooltipProps) {
                 <div key={`${entry.dataKey ?? index}`} className="flex items-center gap-2">
                     <span
                         className="inline-block w-2 h-2 rounded-full shrink-0"
-                        style={{ background: entry.color || entry.fill || '#6366f1' }}
+                        style={{ background: entry.color || entry.fill || '#4F46E5' }}
                     />
                     <span className="text-text-muted">{entry.name}</span>
                     <span className="ml-2 font-mono text-text-default">{entry.value}</span>

@@ -76,7 +76,7 @@ export function TrayectoriasPage() {
                     </div>
                     {carreraActiva?.carrera?.nombre && (
                         <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                            <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                             </svg>
                             <span className="text-sm font-medium text-text-default">{carreraActiva.carrera.nombre}</span>
@@ -151,7 +151,7 @@ function TrayectoriaCard({ trayectoria }: { trayectoria: import('../types/planif
     return (
         <Link
             to={`/trayectoria/${trayectoria.trayectoriaId}`}
-            className="block rounded-card focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+            className="block rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
         >
             <Card className="group h-full cursor-pointer hover:bg-bg-surface-secondary transition-colors">
                 <div className="space-y-3">

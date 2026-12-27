@@ -13,7 +13,7 @@ export function RegisterForm() {
     const fortaleza = calcularFortaleza(passwordValue);
     const nivelFortaleza =
         fortaleza >= 80 ? { label: 'Fuerte', color: 'bg-status-success', text: 'text-status-success' }
-        : fortaleza >= 60 ? { label: 'Buena', color: 'bg-accent-primary', text: 'text-accent-primary' }
+        : fortaleza >= 60 ? { label: 'Buena', color: 'bg-accent-primary', text: 'text-accent-text' }
         : fortaleza >= 40 ? { label: 'Media', color: 'bg-status-warning', text: 'text-status-warning' }
         : { label: 'Débil', color: 'bg-status-danger', text: 'text-status-danger' };
 
@@ -85,7 +85,7 @@ export function RegisterForm() {
 
             <p className="text-center text-sm text-text-muted">
                 ¿Ya tenés cuenta?{' '}
-                <a href="/login" className="text-accent-primary hover:underline">Iniciá sesión</a>
+                <a href="/login" className="text-accent-text hover:underline">Iniciá sesión</a>
             </p>
         </form>
     );

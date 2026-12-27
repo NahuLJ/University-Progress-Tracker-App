@@ -70,7 +70,7 @@ export function SegmentedControl<T extends string>({
                         onKeyDown={(event) => handleKeyDown(event, index)}
                         className={cn(
                             'rounded px-3 py-1.5 text-xs font-medium transition-colors',
-                            'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
+                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                             activo
                                 ? 'bg-accent-primary text-accent-foreground'
                                 : 'text-text-muted hover:text-text-default',

@@ -158,7 +158,7 @@ export function CreditosCatalogoCategoriasTab() {
                                     title="Editar"
                                     aria-label={`Editar ${categoria.nombre}`}
                                     onClick={() => abrirEditar(categoria)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </button>
@@ -168,7 +168,7 @@ export function CreditosCatalogoCategoriasTab() {
                                         title="Eliminar"
                                         aria-label={`Desactivar ${categoria.nombre}`}
                                         onClick={() => setEliminarConfirm(categoria)}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
@@ -178,7 +178,7 @@ export function CreditosCatalogoCategoriasTab() {
                                         title="Restaurar"
                                         aria-label={`Restaurar ${categoria.nombre}`}
                                         onClick={() => abrirRestaurar(categoria)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

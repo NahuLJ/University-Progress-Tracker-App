@@ -216,14 +216,14 @@ export function PlanificacionPage() {
                             <div className="flex items-center gap-2 text-sm text-text-muted mb-1">
                                 <Link
                                     to="/trayectorias"
-                                    className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     Trayectorias
                                 </Link>
                                 <span>/</span>
                                 <Link
                                     to={`/trayectoria/${trayectoria.trayectoriaId}`}
-                                    className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                    className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     {trayectoria.nombre}
                                 </Link>
@@ -234,7 +234,7 @@ export function PlanificacionPage() {
                             {periodoActivo?.nombre && ` - ${periodoActivo.nombre}`}
                         </h1>
                         <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                            <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
                             </svg>
                             <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>
@@ -246,7 +246,7 @@ export function PlanificacionPage() {
                         <>
                             <Link
                                 to={`/planificacion/${periodoId}/progreso`}
-                                className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent border border-hairline text-text-muted hover:text-text-default hover:border-text-muted/40 transition-[background-color,border-color,color,opacity] duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary text-sm"
+                                className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent border border-hairline text-text-muted hover:text-text-default hover:border-text-muted/40 transition-[background-color,border-color,color,opacity] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text text-sm"
                             >
                                 Ver progreso del plan
                             </Link>
@@ -288,7 +288,7 @@ export function PlanificacionPage() {
             </div>
 
             {trayectoria && (
-                <div className="bg-accent-primary/10 border border-accent-primary/30 rounded-md p-3 text-sm text-accent-primary">
+                <div className="bg-accent-primary/10 border border-accent-primary/30 rounded-md p-3 text-sm text-accent-text">
                     Esta planificación pertenece a la trayectoria <strong>{trayectoria.nombre}</strong>.
                     Las materias disponibles incluyen las que se desbloquean según planificaciones anteriores de esta trayectoria.
                 </div>

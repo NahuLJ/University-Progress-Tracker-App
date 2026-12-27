@@ -262,7 +262,7 @@ export function MapaCorrelativas({
                 onPointerDown={handlePointerDown}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                    'relative overflow-auto scrollbar-none touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+                    'relative overflow-auto scrollbar-none touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                     arrastrando ? 'cursor-grabbing' : 'cursor-grab',
                 )}
                 style={{ height: altura }}
@@ -334,7 +334,7 @@ export function MapaCorrelativas({
                             }}
                         >
                             <p className="label">{columna.anio}° Año</p>
-                            <p className="mt-0.5 font-mono text-[11px] text-text-muted">
+                            <p className="mt-0.5 font-mono text-xs text-text-muted">
                                 {columna.cuatrimestre}° Cuatrimestre
                             </p>
                         </div>

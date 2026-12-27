@@ -12,7 +12,7 @@ export function Alert({ children, variant = 'error', className, onClose }: Alert
         error: 'bg-status-danger/10 border-status-danger/40 text-status-danger',
         success: 'bg-status-success/10 border-status-success/40 text-status-success',
         warning: 'bg-status-warning/10 border-status-warning/40 text-status-warning',
-        info: 'bg-accent-primary/10 border-accent-primary/40 text-accent-primary',
+        info: 'bg-accent-primary/10 border-accent-primary/40 text-accent-text',
     };
 
     const icons = {
@@ -53,7 +53,7 @@ export function Alert({ children, variant = 'error', className, onClose }: Alert
                 <button
                     type="button"
                     onClick={onClose}
-                    className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity rounded-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+                    className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
                     aria-label="Cerrar"
                 >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

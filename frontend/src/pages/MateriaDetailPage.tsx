@@ -81,16 +81,16 @@ export function MateriaDetailPage() {
             <Card title="Información general">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                        <span className="text-slate-400">Código:</span>{' '}
+                        <span className="text-text-muted">Código:</span>{' '}
                         <Badge variant="info">{materia.codigo}</Badge>
                     </div>
-                    <div className="col-span-2"><span className="text-slate-400">Descripción:</span> <span className="text-white">{materia.descripcion ?? '-'}</span></div>
+                    <div className="col-span-2"><span className="text-text-muted">Descripción:</span> <span className="text-text-default">{materia.descripcion ?? '-'}</span></div>
                     <div>
-                        <span className="text-slate-400">Carga horaria:</span>{' '}
+                        <span className="text-text-muted">Carga horaria:</span>{' '}
                         <Badge variant="default">{materia.cargaHoraria}h</Badge>
                     </div>
                     <div>
-                        <span className="text-slate-400">Créditos:</span>{' '}
+                        <span className="text-text-muted">Créditos:</span>{' '}
                         <Badge variant="default">{materia.creditos}</Badge>
                     </div>
                 </div>
@@ -111,7 +111,7 @@ export function MateriaDetailPage() {
                             {(materia as any).carreras.map((c: any) => (
                                 <tr key={c.carreraId} className="border-b border-hairline">
                                     <td className="py-2 pr-4">
-                                        <Link to={`/carreras/${c.carreraId}`} className="text-accent-primary hover:underline">
+                                        <Link to={`/carreras/${c.carreraId}`} className="text-accent-text hover:underline">
                                             {c.nombre}
                                         </Link>
                                     </td>
@@ -133,7 +133,7 @@ export function MateriaDetailPage() {
                         <div className="space-y-4">
                             {reqGroups.map((g) => (
                                 <div key={g.carreraNombre}>
-                                    <h4 className="text-sm font-medium text-accent-primary mb-2">{g.carreraNombre}</h4>
+                                    <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
                                             <li key={c.correlativaId} className="flex items-center justify-between bg-bg-surface-secondary/60 rounded-md px-3 py-2">
@@ -143,7 +143,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaCorrelativaId}`}
-                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                                 >
                                                     Ver materia
                                                 </Link>
@@ -163,7 +163,7 @@ export function MateriaDetailPage() {
                         <div className="space-y-4">
                             {escGroups.map((g) => (
                                 <div key={g.carreraNombre}>
-                                    <h4 className="text-sm font-medium text-accent-primary mb-2">{g.carreraNombre}</h4>
+                                    <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
                                             <li key={c.correlativaId} className="flex items-center justify-between bg-bg-surface-secondary/60 rounded-md px-3 py-2">
@@ -173,7 +173,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaId}`}
-                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                                 >
                                                     Ver materia
                                                 </Link>

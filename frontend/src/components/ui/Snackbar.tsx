@@ -21,7 +21,7 @@ const icons: Record<string, React.ReactNode> = {
 const styles: Record<string, string> = {
   success: 'border-status-success/40 text-status-success',
   error: 'border-status-danger/40 text-status-danger',
-  info: 'border-accent-primary/40 text-accent-primary',
+  info: 'border-accent-primary/40 text-accent-text',
 };
 
 export function Snackbar() {
@@ -46,7 +46,7 @@ export function Snackbar() {
           <button
             type="button"
             onClick={() => removeNotification(n.id)}
-            className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity rounded-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-current"
+            className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
             aria-label="Cerrar"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

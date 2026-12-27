@@ -212,14 +212,14 @@ export function ProgresoPlanificacionPage() {
                         <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-1">
                             <Link
                                 to="/trayectorias"
-                                className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                             >
                                 Trayectorias
                             </Link>
                             <span aria-hidden="true">/</span>
                             <Link
                                 to={`/trayectoria/${planificacion.trayectoria.trayectoriaId}`}
-                                className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                             >
                                 {planificacion.trayectoria.nombre}
                             </Link>

@@ -181,7 +181,7 @@ export function TrayectoriaPage() {
                         <h1 className="text-2xl font-bold">{trayectoriaNombre}</h1>
                         <div className="flex items-center gap-3 mt-1">
                             <div className="flex items-center gap-1.5">
-                                <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                                <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
                                 </svg>
                                 <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>

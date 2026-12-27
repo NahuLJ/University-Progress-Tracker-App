@@ -62,8 +62,8 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                 esCompletada
                     ? 'bg-status-success/15 text-status-success border-status-success/30 cursor-default opacity-70'
                     : seleccionada
-                        ? 'bg-accent-primary/25 text-accent-primary border-accent-primary'
-                        : 'bg-accent-primary/15 text-accent-primary border-accent-primary/30'
+                        ? 'bg-accent-primary/25 text-accent-text border-accent-primary'
+                        : 'bg-accent-primary/15 text-accent-text border-accent-primary/30'
             }`}
         >
             <button
@@ -78,14 +78,14 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
                 onClick={handleSeleccionar}
-                className={`flex flex-col justify-center items-center px-1 py-0.5 w-full h-full focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
+                className={`flex flex-col justify-center items-center px-1 py-0.5 w-full h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
                     esCompletada ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
                 }`}
             >
                 <span className="text-xs font-semibold leading-tight text-center truncate w-full">{materia.codigo}</span>
-                <span className="text-[11px] leading-tight text-center truncate w-full">{materia.nombre}</span>
+                <span className="text-xs leading-tight text-center truncate w-full">{materia.nombre}</span>
                 {esCompletada && (
-                    <span className="text-[11px] text-status-success/70 leading-tight">Completada</span>
+                    <span className="text-xs text-status-success/70 leading-tight">Completada</span>
                 )}
             </button>
             {!esCompletada && (
@@ -94,7 +94,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                     onClick={handleQuitarClick}
                     aria-label={`Quitar ${materia.nombre}`}
                     title="Quitar materia"
-                    className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100 hover:text-text-default transition-opacity p-0.5 rounded hover:bg-accent-primary/20 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                    className="absolute top-0.5 right-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 [@media(pointer:coarse)]:opacity-100 hover:text-text-default transition-opacity p-0.5 rounded hover:bg-accent-primary/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                 >
                     <Icon name="close" className="w-3 h-3" />
                 </button>

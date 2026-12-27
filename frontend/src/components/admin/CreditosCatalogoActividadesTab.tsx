@@ -160,7 +160,7 @@ export function CreditosCatalogoActividadesTab() {
                                             title="Editar"
                                             aria-label={`Editar ${actividad.nombre}`}
                                             onClick={() => abrirEditar(actividad)}
-                                            className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                            className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                         >
                                             <Icon name="edit" className="w-4 h-4" />
                                         </button>
@@ -170,7 +170,7 @@ export function CreditosCatalogoActividadesTab() {
                                                 title="Eliminar"
                                                 aria-label={`Desactivar ${actividad.nombre}`}
                                                 onClick={() => setEliminarConfirm(actividad)}
-                                                className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                             >
                                                 <Icon name="delete" className="w-4 h-4" />
                                             </button>
@@ -180,7 +180,7 @@ export function CreditosCatalogoActividadesTab() {
                                                 title="Restaurar"
                                                 aria-label={`Restaurar ${actividad.nombre}`}
                                                 onClick={() => restaurarActividad.mutate(actividad.actividadCreditoId)}
-                                                className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                             >
                                                 <Icon name="restore" className="w-4 h-4" />
                                             </button>

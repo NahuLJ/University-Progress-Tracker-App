@@ -1,0 +1,49 @@
+import type { ReactNode } from 'react';
+import { BackButton } from '../ui/BackButton';
+import { cn } from '../../utils/cn';
+
+interface PageHeaderProps {
+    title: string;
+    description?: string;
+    backTo?: string;
+    backLabel?: string;
+    breadcrumb?: ReactNode;
+    meta?: ReactNode;
+    actions?: ReactNode;
+    className?: string;
+}
+
+export function PageHeader({
+    title,
+    description,
+    backTo,
+    backLabel,
+    breadcrumb,
+    meta,
+    actions,
+    className,
+}: PageHeaderProps) {
+    return (
+        <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', className)}>
+            <div className="min-w-0 flex-1">
+                {breadcrumb ? (
+                    <div className="mb-3">{breadcrumb}</div>
+                ) : backTo ? (
+                    <div className="-ml-2 mb-3">
+                        <BackButton to={backTo} label={backLabel} />
+                    </div>
+                ) : null}
+                <h1 className="type-page-title">{title}</h1>
+                {description && (
+                    <p className="type-body mt-1.5 max-w-prose text-text-muted">{description}</p>
+                )}
+                {meta && <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div>}
+            </div>
+            {actions && (
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+                    {actions}
+                </div>
+            )}
+        </header>
+    );
+}

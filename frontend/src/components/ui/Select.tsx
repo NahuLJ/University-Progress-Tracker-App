@@ -174,7 +174,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     role="combobox"
                     className={cn(
                         'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default transition-colors duration-150 flex items-center justify-between',
-                        'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40 focus:border-accent-primary',
+                        'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus:border-accent-primary',
                         error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
                         disabled && 'opacity-50 cursor-not-allowed',
                         className,
@@ -223,7 +223,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                                     'px-3 py-2 text-sm cursor-pointer transition-colors',
                                     index === activeIndex && 'bg-bg-surface-secondary',
                                     option.value === String(value)
-                                        ? 'bg-accent-primary/10 text-accent-primary'
+                                        ? 'bg-accent-primary/10 text-accent-text'
                                         : 'text-text-default',
                                     option.disabled && 'opacity-40 cursor-not-allowed',
                                 )}

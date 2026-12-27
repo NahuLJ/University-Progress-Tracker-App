@@ -48,9 +48,9 @@ export function Paginador({ page, limit, total, totalPages, onPageChange, onLimi
                                 onClick={() => onPageChange(p)}
                                 aria-current={p === page ? 'page' : undefined}
                                 aria-label={`Página ${p}`}
-                                className={`px-3 py-1 text-xs rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
+                                className={`px-3 py-1 text-xs rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
                                     p === page
-                                        ? 'bg-accent-primary/15 text-accent-primary border border-accent-primary/30'
+                                        ? 'bg-accent-primary/15 text-accent-text border border-accent-primary/30'
                                         : 'text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
                                 }`}
                             >

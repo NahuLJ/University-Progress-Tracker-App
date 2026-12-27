@@ -36,7 +36,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                         'w-full px-4 py-3 border-b border-hairline',
                         'flex items-center justify-between',
                         'hover:bg-bg-surface-secondary transition-colors',
-                        'focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary focus-visible:ring-inset',
+                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-inset',
                     )}
                     aria-expanded={isOpen}
                     aria-controls={contentId}

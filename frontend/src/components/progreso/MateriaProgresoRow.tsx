@@ -24,13 +24,13 @@ function chipClass(estado: string) {
     if (estado === 'En Proceso') {
         return 'badge badge-warning';
     }
-    return 'badge badge-danger';
+    return 'badge badge-neutral';
 }
 
 function dotClass(estado: string) {
     if (estado === 'Completada') return 'bg-status-success';
     if (estado === 'En Proceso') return 'bg-status-warning';
-    return 'bg-status-danger';
+    return 'bg-status-neutral';
 }
 
 function notaClass(nota: number) {
@@ -81,7 +81,7 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
             <span className="col-span-1 text-center text-text-muted font-mono text-sm tabular-nums">{progreso.orden}</span>
             <button
                 type="button"
-                className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-primary transition-colors rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-text transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                 title={materia.nombre}
                 onClick={() => setModalDetalle(true)}
             >
@@ -130,7 +130,7 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                         <button
                             type="button"
                             onClick={() => setModalEdit(true)}
-                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                             title="Editar progreso"
                             aria-label={`Editar progreso de ${materia.nombre}`}
                         >
@@ -140,7 +140,7 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                             <button
                                 type="button"
                                 onClick={() => setModalReset(true)}
-                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 title="Reiniciar progreso"
                                 aria-label={`Reiniciar progreso de ${materia.nombre}`}
                             >
