@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria como timeline y `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. Pendientes **F4–F5**.
+> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. Pendientes **F4–F5**.
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -411,21 +411,21 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - Las categorías cumplidas no consumen el mismo espacio que las pendientes.
 - Los créditos no aparecen en una fila propia dentro de cada actividad.
 
-### 7.7 Hub de Planificación: `PlanificacionesPage` + `TrayectoriasPage`
+### 7.7 Hub de Planificación: `PlanificacionesPage` (con `/trayectorias` redirigido)
 
 **Actual.** Dos páginas casi equivalentes, dos ítems en el sidebar, párrafos largos para explicar la diferencia y cards repetitivas. Las cards de trayectoria son un `Link` que contiene un `<span class="btn-primary">` falso.
 
-**Propuesta.**
+**Propuesta implementada.**
 
 - **Un solo hub «Planificación»** con `SegmentedControl`:
   - **«Período a período»**: lista de planificaciones independientes.
   - **«Trayectoria a largo plazo»**: lista de trayectorias encadenadas.
-- Explicación en una línea debajo del control, no en párrafos: «Organizá un cuatrimestre puntual o encadená varios períodos con correlativas que se desbloquean entre sí».
-- El ítem «Trayectorias» deja de estar en el sidebar. `/trayectorias` redirige al hub en modo trayectorias (`/planificaciones?modo=trayectorias`) o mantiene compatibilidad con la URL y muestra el modo correspondiente.
-- **Card de planificación:** nombre, año/instancia, cantidad de materias, horas semanales si están disponibles, estado «Sin horario» si no tiene bloques, fecha; toda la card es clickeable y sin botón falso; la acción visible es «Abrir».
-- **Card de trayectoria:** nombre, cantidad de planificaciones, rango de períodos, materias cubiertas y fecha; sin `btn-primary` dentro del enlace.
-- CTA principal del hub: «Nueva planificación» o «Nueva trayectoria» según el modo activo.
-- Vacíos distintos por modo con acción concreta.
+- Explicación en una línea debajo del control, a todo el ancho disponible, no en párrafos: «Organizá un cuatrimestre puntual o encadená varios períodos con correlativas que se desbloquean entre sí».
+- El ítem «Trayectorias» deja de estar en el sidebar. `/trayectorias` redirige al hub en modo trayectorias (`/planificaciones?modo=trayectorias`); `TrayectoriasPage` se eliminó.
+- **Card de planificación** (`PlanificacionCard`): nombre, año/instancia, cantidad de materias, horas semanales si están disponibles, estado «Sin horario» si no tiene bloques, fecha; toda la card es clickeable y sin botón falso; la acción visible es «Abrir».
+- **Card de trayectoria** (`TrayectoriaCard`): nombre, cantidad de planificaciones, rango de períodos, materias cubiertas y fecha; sin `btn-primary` dentro del enlace; toda la card es clickeable.
+- CTA principal del hub en el `PageHeader`: «Nueva planificación» o «Nueva trayectoria» según el modo activo.
+- Vacíos distintos por modo; el CTA de creación queda solo en el `PageHeader` para no duplicarse dentro del `EmptyState`.
 
 **Criterios de aceptación.**
 
@@ -446,12 +446,14 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
    - Solo aparece cuando `dirty` es verdadero: barra sticky inferior o superior con «Cambios sin guardar», «Descartar» y «Guardar planificación».
    - Se elimina el banner con `opacity-0` que reserva espacio.
 3. **Espacio de trabajo del calendario:**
-   - Escritorio: panel lateral de materias disponibles de 300–320 px con búsqueda/scroll propio y resumen de carga («18 h asignadas de 22 h planificadas»); calendario a la derecha.
+   - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. Ambos cards comparten una altura máxima de 660 px con scroll interno, de modo que el cronograma y el panel de materias disponibles coinciden en alto aunque los nombres sean largos.
    - Celdas vacías: sin texto «Vacío». Mostrar un `+` tenue al hover o focus, borde punteado suave; al arrastrar, resaltar la celda destino.
+   - Los chips del calendario muestran el **nombre completo** de la materia (sin truncar, las filas crecen) y el código dentro de un tag `codigo-chip`; `MateriaDisponibleList` y `ResumenCarga` también usan el tag de código.
    - Conservar drag & drop, clic para seleccionar materia y luego celda, y añadir ayuda breve de uso una sola vez (no repetida en cada card).
-   - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un sheet/panel con la lista; el calendario se muestra por día (tabs Lunes–Sábado) o con scroll horizontal dentro de su contenedor, nunca comprimiendo las columnas.
+   - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un `Modal` con la lista y el resumen de carga; el calendario se muestra por día (tabs Lunes–Sábado), nunca comprimiendo las columnas.
 4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir cuando una materia tiene bloques pendientes por asignar.
 5. **Quitar materia:** mantener confirmación cuando haya impacto en planificaciones futuras; para quitas simples, mostrar Snackbar con «Deshacer» si se implementa la acción.
+6. **Eliminar período:** el modal de confirmación advierte que, si la planificación pertenece a una trayectoria, también se eliminarán todas las planificaciones que continúan después de esta en la cadena.
 
 **Criterios de aceptación.**
 
@@ -464,22 +466,24 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 **Actual.** Página con `h-screen` y bloqueo de scroll en `body`; árbol horizontal con cards de período que repiten «+ Continuar» en cada nodo y un botón primario «Ver planificación»; complejo en móvil.
 
-**Propuesta.**
+**Propuesta implementada.**
 
-- **Toolbar:** `BackButton`, nombre de la trayectoria, carrera, cantidad de períodos; acción primaria «Nueva planificación» o «Continuar» desde el último nodo; menú con «Editar» y «Eliminar trayectoria». Sin bloqueo de `body`; el canvas scrollea dentro de su contenedor o la página scrollea normalmente con `min-h-dvh`.
+- **Toolbar:** `BackButton`, nombre de la trayectoria, carrera, cantidad de períodos y menú (`DropdownMenu`) con «Editar trayectoria» y «Eliminar trayectoria». No hay botón global «Nueva planificación»: las planificaciones se crean desde los conectores «Continuar desde acá» (y desde el estado vacío «Crear primera planificación»).
+- **Página sin scroll:** el contenedor raíz fija la altura al viewport (descontando el padding del layout), oculta las barras de scroll del documento y bloquea el overflow de `html`/`body` mientras está montada. El árbol ocupa todo el alto restante y es el único que se desplaza, con scroll interno y pan con el mouse en ambos ejes (arrastre con puntero; se suprime el click si hubo movimiento) y barras de scroll ocultas (`scrollbar-none`).
 - **Línea de tiempo:**
-  - Nodos de período alineados por año/cuatrimestre, con nombre, materias planificadas (máximo 3 visibles + «+N»), horas si están disponibles, y estado.
+  - Nodos de período alineados por año/cuatrimestre, con nombre, año/instancia, badge de excepción si aplica, horas si están disponibles, y **todas** las materias planificadas (sin recorte a 3 ni «+N»).
   - El botón **«Continuar desde acá»** vive en el conector entre nodos, no repetido dentro de cada card. La card solo tiene «Abrir» como affordance.
   - Conectores más limpios: líneas finas con un nodo; sin ramas innecesariamente largas.
-  - Cabecera del canvas con leyenda y, si aplica, control de zoom/ajustar.
-- **Móvil:** línea de tiempo vertical con nodos apilados y el conector «Continuar desde acá» entre ellos.
+  - Cabecera del canvas con leyenda y controles de **zoom** (Alejar / porcentaje / Acercar, de 50 % a 200 % en pasos de 25 %) que escalan tanto el árbol horizontal como el vertical.
+- **Móvil:** línea de tiempo vertical con nodos apilados, dentro de un contenedor con scroll interno propio y el conector «Continuar desde acá» entre ellos.
 - Estado vacío: «Crear primera planificación».
 
 **Criterios de aceptación.**
 
-- La página no bloquea el scroll del documento.
+- La página no genera scroll del documento; el único desplazamiento es el del árbol dentro de su lienzo.
 - «Continuar» no se repite dentro de cada card.
 - En móvil la trayectoria se lee como una secuencia vertical.
+- El árbol muestra todas las materias de cada período y permite acercar/alejar.
 
 ### 7.10 Progreso simulado del plan (`ProgresoPlanificacionPage`)
 
@@ -492,6 +496,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - Resumen en franja compacta: completadas, en proceso, pendientes, créditos; sin cuatro cajas idénticas.
 - Camino de planificaciones como timeline horizontal/vertical reutilizando el patrón de trayectoria.
 - Aplicar la misma semántica de estados (completada en período = celeste) y el mismo responsive de tabla.
+  - **Implementación:** `PlanEstudiosTabla` usa grilla semántica desde `xl` con la columna Estado dimensionada según el contenido (`minmax(11rem,max-content)`) para que etiquetas largas como «Completada en 2027 Verano» se lean completas; en móvil cada materia es una ficha apilada con la etiqueta de estado permitiendo envolver el texto.
 
 **Criterios de aceptación.**
 

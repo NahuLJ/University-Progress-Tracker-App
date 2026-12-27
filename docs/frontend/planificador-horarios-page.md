@@ -1,10 +1,12 @@
 # Página Planificador de Horarios — Especificación Técnica (implementada)
 
-> **Estado de implementación:** ✅ Completa. Drag & drop HTML5 nativo. Cada bloque = 2h; las materias
-> se agregan de a un bloque por vez, pudiendo distribuir las horas en distintos días. Los chips
-> del calendario son draggables (mover a otra celda). `NuevoPeriodoModal` crea períodos (RHF + Zod).
-> `Extras.tsx` tiene `MateriasDesbloqueablesList`. Las materias desbloqueables se calculan según la
-> selección actual del calendario (reemplazan las de DB, permitiendo reflejar altas y bajas).
+> **Estado de implementación:** ✅ Completa (UI actualizada en el rediseño F3). Drag & drop HTML5 nativo.
+> Cada bloque = 2h; las materias se agregan de a un bloque por vez, pudiendo distribuir las horas en
+> distintos días. Los chips del calendario son draggables (mover a otra celda). `NuevoPeriodoModal`
+> crea períodos (RHF + Zod). `Extras.tsx` tiene `MateriasDesbloqueablesList`. Las materias desbloqueables
+> se calculan según la selección actual del calendario (reemplazan las de DB, permitiendo reflejar altas
+> y bajas). Ver `docs/implementaciones/rediseno-ui-ux-por-pagina.md` (secciones 7.7 y 7.8) para el detalle
+> de la UI vigente.
 
 ### Excepción de correlativas
 
@@ -22,18 +24,22 @@ lo que recibe. Ver `docs/implementaciones/excepciones-de-correlativas.md`.
 
 ```
 pages/
-├── PlanificacionesPage.tsx      # lista de planificaciones (cards + paginación) + botón "+ Nueva planificación"
+├── PlanificacionesPage.tsx      # hub único (modos período/trayectoria, modo por ?modo=) + paginación
 ├── PlanificacionPage.tsx        # editor de período activo (carrera activa vía useCarreraActiva())
 
 components/planificacion/
-├── CalendarioSemanal.tsx        # flex: sidebar materias disponibles (izq) + grilla horaria (der)
-├── BloqueHorarioCelda.tsx       # celda drop zone (HTML5 drag & drop); muestra chip o zona vacía
-├── MateriaPlanificadaChip.tsx   # chip draggable: código + nombre + botón quitar
-├── MateriaDisponibleList.tsx    # sidebar draggable con materias pendientes (muestra horas restantes)
+├── CalendarioSemanal.tsx        # escritorio: panel 320px + grilla con scroll interno (alto máx. 660px);
+│                                # móvil: tabs por día + modal "Agregar materia"
+├── BloqueHorarioCelda.tsx       # celda drop zone; muestra chip o zona vacía con "+" al hover/focus
+├── MateriaPlanificadaChip.tsx   # chip draggable: tag de código + nombre completo + botón quitar
+├── MateriaDisponibleList.tsx    # panel con búsqueda y materias pendientes (muestra horas restantes)
+├── ResumenCarga.tsx             # horas asignadas/planificadas, progreso y horas faltantes por materia
+├── PlanificacionCard.tsx        # card clickeable del listado de planificaciones
+├── TrayectoriaCard.tsx          # card clickeable del listado de trayectorias
 ├── NuevoPeriodoModal.tsx        # formulario para crear período (año/instancia/nombre)
 ├── EditarPeriodoModal.tsx       # formulario para editar período (año/instancia/nombre) - reutiliza schema
-├── PlanificacionTabs.tsx        # tabs por período + botón "+ Nueva"
-└── Extras.tsx                   # MateriasDesbloqueablesList
+├── PlanificacionTabs.tsx        # legado sin uso en PlanificacionPage (la navegación vuelve al hub)
+└── Extras.tsx                   # MateriasDesbloqueablesList (y LeyendaHorarios sin uso)
 
 components/ui/
 ├── Card.tsx · Modal.tsx · Select.tsx · Button.tsx · Badge.tsx
@@ -50,26 +56,25 @@ store/planificacion.store.ts      # zustand (devtools): período activo, celdas,
                                    # resetCeldas() para descartar sin limpiar materiasDisponibles.
 ```
 
-> **Estado:** `PlanificacionPage` resuelve la carrera activa con `useCarreraActiva()` (empty state si no
-> hay carreras). La página usa `PlanificacionTabs` para los períodos y embebe el header de la grilla en
-> `CalendarioSemanal`. `PeriodoSelector` y los headers `VistaSemanalHeader`/`VistaHorariosHeader` fueron
-> eliminados (código muerto); `Extras.tsx` solo contiene `LeyendaHorarios` y `MateriasDesbloqueablesList`.
+> **Estado (F3):** `PlanificacionPage` resuelve la carrera activa con `useCarreraActiva()` (empty state si no
+> hay carreras). Usa `PageHeader` con breadcrumb si pertenece a una trayectoria, `DropdownMenu` de acciones
+> (editar período, continuar, excepción de correlativas, eliminar período) y barra sticky de guardado que
+> aparece solo con `dirty`. No usa `PlanificacionTabs`: se navega desde el hub `/planificaciones`
+> (modo `?modo=periodos` o `?modo=trayectorias`).
 
 ### Árbol de Composición
 
 ```
 MainLayout
 └── PlanificacionPage
-    ├── Header "Planificación de Horarios" + botón "+ Nueva planificación"
-    ├── PlanificacionTabs (un tab por período + "+ Nueva")
-    ├── Card con acciones: Descartar cambios (modal de confirmación) · Guardar planificación (si dirty)
-    │   └── Banner "Tenés cambios sin guardar" (siempre presente, alterna opacidad)
+    ├── PageHeader (breadcrumb de trayectoria opcional) + "Ver progreso del plan" + DropdownMenu
     ├── CalendarioSemanal
-    │   ├── Sidebar izq: MateriaDisponibleList (draggable, con horas restantes por materia)
-    │   └── Panel der:
-    │       └── Grilla CSS grid 7×6 + time labels
-    │           └── BloqueHorarioCelda (h-12, borde punteado / chip draggable)
-    └── MateriasDesbloqueablesList (grid, según materias seleccionadas actualmente en celdas)
+    │   ├── Panel izq (escritorio): MateriaDisponibleList con búsqueda + ResumenCarga
+    │   ├── Grilla (escritorio): CSS grid 7×6 con time labels; alto máximo 660px y scroll interno
+    │   │   └── BloqueHorarioCelda (min-h-12; chip con nombre completo + tag de código)
+    │   └── Móvil: tabs Lunes–Sábado + botón "Agregar materia" (Modal con lista y resumen)
+    ├── MateriasDesbloqueablesList (grid, según materias seleccionadas actualmente en celdas)
+    └── Barra sticky "Cambios sin guardar" (solo si dirty): Descartar · Guardar cambios
 ```
 
 ---
@@ -147,10 +152,15 @@ que aún no completaron su `cargaHoraria` en el calendario.
 
 ### CalendarioSemanal — Vista Principal
 
-Layout `flex`: sidebar izquierdo con `MateriaDisponibleList` (w-72) y panel derecho con la grilla.
-Grilla CSS `grid-cols-[auto_repeat(6,1fr)]` con 7 bloques (08-10, 10-12, 12-14, 14-16, 16-18, 18-20,
-20-22) × 6 días (Lunes–Sábado). Cada celda tiene `h-12` fijo (48px) para evitar variación entre
-ocupadas y vacías. Los textos de los chips tienen `truncate` para no desbordar.
+- **Escritorio (`lg+`):** grid de dos columnas `320px + resto`. Panel izquierdo con
+  `MateriaDisponibleList` (búsqueda y scroll propio) y `ResumenCarga` al pie; panel derecho con la grilla
+  del cronograma. Ambos cards tienen alto máximo de 660 px con scroll interno para coincidir en altura.
+  Grilla CSS `grid-cols-[56px_repeat(6,minmax(0,1fr))]` con 7 bloques (08-10, 10-12, 12-14, 14-16, 16-18,
+  18-20, 20-22) × 6 días (Lunes–Sábado). Las celdas tienen `min-h-12` (48 px) y crecen si el nombre de la
+  materia es largo: los chips muestran el nombre completo (sin `truncate`) y el código dentro de un tag
+  `codigo-chip`.
+- **Móvil (`< lg`):** sin panel fijo. Tabs de día (Lunes–Sábado), grilla de una columna por día y botón
+  «Agregar materia» que abre un `Modal` con la lista y el resumen de carga.
 
 ### Drag & Drop (HTML5 nativo)
 
@@ -184,10 +194,11 @@ período activo para reflejar los cambios en el header.
 
 ### MateriaDisponibleList
 
-Sidebar (w-72) con las materias que el usuario puede planificar. Muestra nombre, código, créditos,
-carga horaria, horas asignadas y bloques restantes. Ordenada alfabéticamente por `nombre` via
-`useMemo([...materias].sort(...))`. Cada item es draggable: `onDragStart` setea `draggedMateriaId`,
-`onDragEnd` limpia `draggedMateriaId` y `draggedFromKey`.
+Panel (320 px en escritorio; dentro de `Modal` en móvil) con las materias que el usuario puede planificar,
+búsqueda local por nombre o código y scroll propio. Cada item muestra nombre, código como tag
+`codigo-chip`, créditos, carga horaria, horas asignadas y bloques restantes. Ordenada alfabéticamente por
+`nombre` via `useMemo([...materias].sort(...))`. Cada item es draggable y seleccionable por click:
+`onDragStart` setea `draggedMateriaId`, `onDragEnd` limpia `draggedMateriaId` y `draggedFromKey`.
 
 ### MateriasDesbloqueablesList (`Extras.tsx`)
 
@@ -205,7 +216,7 @@ Las correlativas completadas se muestran tachadas y en gris; las pendientes en b
 | Asignación por bloque de 2h | Cada drop asigna 1 bloque (2h). La materia sigue en disponibles hasta completar su `cargaHoraria`. Distribución libre entre días |
 | Reemplazo en celda ocupada | Si se suelta una materia sobre una celda ocupada por otra distinta, la reemplaza (evicción con devolución a disponibles) |
 | Movimiento de chips existentes | Los chips del calendario son draggables; `moverMateria` los reubica entre celdas. Si el origen no existe (stale), se trata como drop nuevo |
-| Cambios sin guardar (`dirty`) | Botones "Descartar"/"Guardar" habilitados; banner de aviso con opacidad (siempre presente, no desplaza layout) |
+| Cambios sin guardar (`dirty`) | La barra sticky inferior «Cambios sin guardar» aparece solo cuando `dirty` es verdadero, con «Descartar» y «Guardar cambios» |
 | **Modales separados** | "Descartar cambios" y "Eliminar período" usan modales **separados** con sus propios estados y mensajes |
 | Guardar secuencial | Primero DELETE de `removidas`, luego POST de nuevas; actualiza `planificacionId` en celdas para evitar re-POST |
 | Validar bloques completos al guardar | Antes de cualquier llamada API, verifica que cada materia en `celdas` tenga `horasAsignadas >= cargaHoraria`. Si falta algún bloque, lanza error con snackbar "Faltan asignar bloques de una materia" |
