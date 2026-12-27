@@ -1,5 +1,8 @@
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
+import { Icon } from '../ui/Icon';
+import { formatearFecha } from '../../utils/formato';
+import { HORAS_POR_BLOQUE } from '../../types/planificacion.types';
 import type { PeriodoPlanificacion } from '../../types/planificacion.types';
 
 interface PlanificacionCardProps {
@@ -8,48 +11,52 @@ interface PlanificacionCardProps {
 }
 
 export function PlanificacionCard({ periodo, onClick }: PlanificacionCardProps) {
-    const materiasUnicas = [...new Set(
-        (periodo.materiasPlanificadas ?? []).map((mp) => mp.materia.nombre),
-    )];
+    const asignaciones = periodo.materiasPlanificadas ?? [];
+    const materiasUnicas = new Set<number>();
+    for (const mp of asignaciones) {
+        if (mp.materia?.materiaId !== undefined) {
+            materiasUnicas.add(mp.materia.materiaId);
+        }
+    }
+    const horasSemanales = asignaciones.length * HORAS_POR_BLOQUE;
+    const cantidadMaterias = materiasUnicas.size;
 
     return (
-        <Card className="hover:bg-bg-surface-secondary transition-colors h-full">
-            <div className="flex flex-col h-full">
-                <div className="flex items-start gap-3 mb-2">
-                    <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-semibold text-text-default truncate">
-                            {periodo.nombre || `${periodo.anio} ${periodo.instancia}`}
-                        </h3>
-                    </div>
-                    <Badge variant="info" size="sm" className="shrink-0 text-xs whitespace-nowrap">
+        <Card interactive onClick={() => onClick(periodo.periodoId)} className="h-full">
+            <div className="flex h-full flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                    <h3 className="type-card-title min-w-0 break-words">
+                        {periodo.nombre || `${periodo.anio} ${periodo.instancia}`}
+                    </h3>
+                    <Badge variant="info" size="sm" className="shrink-0 whitespace-nowrap">
                         {periodo.anio} {periodo.instancia}
                     </Badge>
                 </div>
 
-                <div className="text-sm text-text-subtle pb-6">
-                    <span className="text-text-muted">Materias planificadas:</span>
-                    {materiasUnicas.length > 0 ? (
-                        <ul className="mt-2 space-y-1">
-                            {materiasUnicas.map((nombre) => (
-                                <li key={nombre} className="flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-accent-primary shrink-0" />
-                                    {nombre}
-                                </li>
-                            ))}
-                        </ul>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-text-muted">
+                    <span>
+                        {cantidadMaterias === 0
+                            ? 'Sin materias'
+                            : `${cantidadMaterias} ${cantidadMaterias === 1 ? 'materia' : 'materias'}`}
+                    </span>
+                    {horasSemanales > 0 ? (
+                        <span className="font-mono tabular-nums">{horasSemanales} h/sem</span>
                     ) : (
-                        <p className="text-text-muted mt-1 italic">Sin materias planificadas</p>
+                        <span className="badge badge-neutral">Sin horario</span>
+                    )}
+                    {periodo.excepcionCorrelativas && (
+                        <span className="badge badge-warning">Excepción</span>
                     )}
                 </div>
 
-                <div className="mt-auto pt-6 border-t border-hairline flex gap-2">
-                    <button
-                        type="button"
-                        onClick={() => onClick(periodo.periodoId)}
-                        className="btn-primary flex-1"
-                    >
-                        Ver planificación
-                    </button>
+                <div className="mt-auto flex items-end justify-between gap-3 border-t border-hairline pt-3">
+                    <span className="text-xs text-text-muted">
+                        {formatearFecha(periodo.creadoEn)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-accent-text">
+                        Abrir
+                        <Icon name="chevronRight" className="h-4 w-4" />
+                    </span>
                 </div>
             </div>
         </Card>

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Modal } from '../components/ui/Modal';
+import { Icon } from '../components/ui/Icon';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { DropdownMenu } from '../components/ui/DropdownMenu';
+import { PageHeader } from '../components/layout/PageHeader';
 import { CalendarioSemanal } from '../components/planificacion/CalendarioSemanal';
 import { ConfirmarEliminacionModal } from '../components/planificacion/ConfirmarEliminacionModal';
 import { usePlanificacion } from '../hooks/usePlanificacion';
@@ -17,9 +19,12 @@ import { QueryError } from '../components/common/QueryError';
 import { MateriasDesbloqueablesList } from '../components/planificacion/Extras';
 import { planificacionService } from '../services/planificacion.service';
 import { useNotificationStore } from '../store/notification.store';
+import { useSidebarStore } from '../store/sidebar.store';
 import { EditarPeriodoModal } from '../components/planificacion/EditarPeriodoModal';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
 import { ExcepcionCorrelativasModal } from '../components/planificacion/ExcepcionCorrelativasModal';
+import { cn } from '../utils/cn';
+import type { DropdownMenuItem } from '../components/ui/DropdownMenu';
 import type { MateriaEnCelda, MateriaImpactada } from '../types/planificacion.types';
 
 export function PlanificacionPage() {
@@ -28,6 +33,7 @@ export function PlanificacionPage() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const addNotification = useNotificationStore((s) => s.addNotification);
+    const collapsed = useSidebarStore((s) => s.collapsed);
 
     const { usuarioCarreraId, carreraActiva, isLoading: cargandoCarrera } = useCarreraActiva();
     const carreraId = carreraActiva?.carreraId ?? null;
@@ -83,6 +89,11 @@ export function PlanificacionPage() {
     const etiquetaVolver = trayectoria
         ? 'Volver a la trayectoria'
         : 'Volver a planificaciones';
+
+    const periodoVista = periodoFull ?? periodoActivo;
+    const etiquetaPeriodo = periodoVista
+        ? `${periodoVista.anio} · ${periodoVista.instancia.toLowerCase()}${periodoVista.nombre ? ` · ${periodoVista.nombre}` : ''}`
+        : 'Planificación';
 
     useEffect(() => {
         if (!periodosLoading && periodos && periodoId && !isNaN(periodoId) && periodoExiste) {
@@ -206,123 +217,98 @@ export function PlanificacionPage() {
         );
     }
 
+    const itemsMenu: DropdownMenuItem[] = [
+        { label: 'Editar período', icon: 'edit', onSelect: handleEditar },
+    ];
+    if (trayectoria) {
+        itemsMenu.push({
+            label: 'Continuar desde esta planificación',
+            icon: 'plus',
+            onSelect: () => setMostrarNuevoSucesivo(true),
+        });
+    }
+    itemsMenu.push({
+        label: excepcion?.activa
+            ? 'Excepción de correlativas (activa)'
+            : 'Excepción de correlativas',
+        icon: 'warning',
+        onSelect: () => setMostrarExcepcion(true),
+    });
+    itemsMenu.push({
+        label: 'Eliminar período',
+        icon: 'delete',
+        variant: 'danger',
+        onSelect: () => setMostrarDescarte(true),
+    });
+
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                    <BackButton to={destinoVolver} label={etiquetaVolver} />
-                    <div>
+        <div className={cn('space-y-6', store.dirty && 'pb-20')}>
+            <PageHeader
+                backTo={destinoVolver}
+                backLabel={etiquetaVolver}
+                breadcrumb={
+                    trayectoria ? (
+                        <Breadcrumb
+                            items={[
+                                { label: 'Planificación', to: '/planificaciones?modo=trayectorias' },
+                                {
+                                    label: trayectoria.nombre,
+                                    to: `/trayectoria/${trayectoria.trayectoriaId}`,
+                                },
+                                { label: etiquetaPeriodo },
+                            ]}
+                        />
+                    ) : undefined
+                }
+                title={etiquetaPeriodo}
+                meta={
+                    <>
+                        {carreraActiva?.carrera?.nombre && (
+                            <span className="text-sm text-text-subtle">
+                                {carreraActiva.carrera.nombre}
+                            </span>
+                        )}
                         {trayectoria && (
-                            <div className="flex items-center gap-2 text-sm text-text-muted mb-1">
-                                <Link
-                                    to="/trayectorias"
-                                    className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    Trayectorias
-                                </Link>
-                                <span>/</span>
+                            <span className="text-sm text-text-muted">
+                                Trayectoria:{' '}
                                 <Link
                                     to={`/trayectoria/${trayectoria.trayectoriaId}`}
-                                    className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                    className="rounded-sm text-accent-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     {trayectoria.nombre}
                                 </Link>
-                            </div>
+                            </span>
                         )}
-                        <h1 className="text-2xl font-bold">
-                            {periodoActivo?.anio} {periodoActivo?.instancia}
-                            {periodoActivo?.nombre && ` - ${periodoActivo.nombre}`}
-                        </h1>
-                        <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
-                            </svg>
-                            <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex gap-2">
-                    {trayectoria && (
-                        <>
+                        {excepcion?.activa && (
+                            <span className="badge badge-warning">
+                                Excepción de correlativas activa
+                            </span>
+                        )}
+                    </>
+                }
+                actions={
+                    <>
+                        {trayectoria && (
                             <Link
                                 to={`/planificacion/${periodoId}/progreso`}
-                                className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent border border-hairline text-text-muted hover:text-text-default hover:border-text-muted/40 transition-[background-color,border-color,color,opacity] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text text-sm"
+                                className="btn-ghost"
                             >
                                 Ver progreso del plan
                             </Link>
-                            <Button
-                                variant="outline"
-                                onClick={() => setMostrarNuevoSucesivo(true)}
-                                className="text-sm"
-                            >
-                                + Continuar
-                            </Button>
-                        </>
-                    )}
-                    <Button
-                        variant="warning"
-                        onClick={() => setMostrarExcepcion(true)}
-                        className={
-                            excepcion?.activa
-                                ? 'border-status-warning/40 bg-status-warning/10 text-sm text-status-warning hover:border-status-warning/60 hover:text-status-warning'
-                                : 'text-sm'
-                        }
-                    >
-                        {excepcion?.activa ? 'Excepción activa' : 'Excepción'}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        onClick={handleEditar}
-                        className="text-sm"
-                    >
-                        Editar período
-                    </Button>
-                    <Button
-                        variant="danger"
-                        onClick={() => setMostrarDescarte(true)}
-                        className="text-sm"
-                    >
-                        Eliminar período
-                    </Button>
-                </div>
-            </div>
-
-            {trayectoria && (
-                <div className="bg-accent-primary/10 border border-accent-primary/30 rounded-md p-3 text-sm text-accent-text">
-                    Esta planificación pertenece a la trayectoria <strong>{trayectoria.nombre}</strong>.
-                    Las materias disponibles incluyen las que se desbloquean según planificaciones anteriores de esta trayectoria.
-                </div>
-            )}
-
-            <Card>
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-sm font-semibold">Planificación de horarios</h2>
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                onClick={() => setMostrarDescartarCambios(true)}
-                                disabled={!store.dirty}
-                            >
-                                Descartar cambios
-                            </Button>
-                            <Button
-                                onClick={() => periodoId && guardar.mutate(periodoId)}
-                                loading={guardar.isPending}
-                                disabled={!store.dirty}
-                            >
-                                Guardar planificación
-                            </Button>
-                        </div>
-                    </div>
-
-                    <div className={`bg-status-warning/10 border border-status-warning/40 rounded-md p-3 transition-opacity ${store.dirty ? 'opacity-100' : 'opacity-0'}`}>
-                        <p className="text-sm text-status-warning">
-                            Tenés cambios sin guardar
-                        </p>
-                    </div>
-                </div>
-            </Card>
+                        )}
+                        <DropdownMenu
+                            label="Acciones de la planificación"
+                            triggerContent={
+                                <>
+                                    Acciones
+                                    <Icon name="chevron" className="h-4 w-4" />
+                                </>
+                            }
+                            items={itemsMenu}
+                        />
+                    </>
+                }
+            />
 
             <CalendarioSemanal
                 onBeforeQuitar={handleBeforeQuitar}
@@ -333,13 +319,53 @@ export function PlanificacionPage() {
                 <MateriasDesbloqueablesList materias={materiasDesbloqueables} />
             )}
 
+            {store.dirty && (
+                <div
+                    role="region"
+                    aria-label="Cambios sin guardar"
+                    className={cn(
+                        'fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-bg-surface/95 px-4 py-3 shadow-lg shadow-black/30 backdrop-blur',
+                        collapsed ? 'md:left-20' : 'md:left-56',
+                    )}
+                    style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+                >
+                    <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-status-warning" aria-live="polite">
+                            Cambios sin guardar
+                        </p>
+                        <div className="flex flex-1 items-center justify-end gap-2 sm:flex-none">
+                            <Button
+                                variant="ghost"
+                                onClick={() => setMostrarDescartarCambios(true)}
+                            >
+                                Descartar
+                            </Button>
+                            <Button
+                                onClick={() => periodoId && guardar.mutate(periodoId)}
+                                loading={guardar.isPending}
+                            >
+                                Guardar cambios
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <Modal
                 isOpen={mostrarDescarte}
                 onClose={() => setMostrarDescarte(false)}
                 title="Eliminar período"
                 size="sm"
             >
-                <p className="text-text-subtle mb-6">¿Eliminar esta planificación? Los cambios realizados se perderán.</p>
+                <div className="mb-6 space-y-2 text-text-subtle">
+                    <p>¿Eliminar esta planificación? Los cambios realizados se perderán.</p>
+                    {trayectoria && (
+                        <p className="text-status-danger">
+                            También se eliminarán todas las planificaciones que continúan
+                            después de esta en la cadena.
+                        </p>
+                    )}
+                </div>
                 <div className="flex justify-end gap-2">
                     <Button variant="ghost" onClick={() => setMostrarDescarte(false)}>
                         Cancelar
@@ -371,7 +397,9 @@ export function PlanificacionPage() {
                 title="Descartar cambios"
                 size="sm"
             >
-                <p className="text-text-subtle mb-6">¿Descartar cambios sin guardar? Los cambios realizados se perderán.</p>
+                <p className="text-text-subtle mb-6">
+                    ¿Descartar cambios sin guardar? Los cambios realizados se perderán.
+                </p>
                 <div className="flex justify-end gap-2">
                     <Button variant="ghost" onClick={() => setMostrarDescartarCambios(false)}>
                         Cancelar
@@ -464,7 +492,7 @@ export function PlanificacionPage() {
                 onClose={() => setImpactoState(null)}
                 materiaNombre={impactoState?.materia.nombre ?? ''}
                 materiaCodigo={impactoState?.materia.codigo ?? ''}
-                periodoActualNombre={periodoActivo ? `${periodoActivo.anio} ${periodoActivo.instancia}${periodoActivo.nombre ? ` - ${periodoActivo.nombre}` : ''}` : ''}
+                periodoActualNombre={etiquetaPeriodo}
                 impactadas={impactoState?.impactadas ?? []}
                 onCascade={handleImpactoCascade}
             />
@@ -476,28 +504,22 @@ export default PlanificacionPage;
 
 function PlanificacionSkeleton() {
     return (
-        <div className="space-y-6">
-            <div className="flex items-center gap-4">
-                <Skeleton className="h-9 w-9 rounded-lg" />
-                <div>
-                    <Skeleton className="h-8 w-64" />
-                    <Skeleton className="h-4 w-48 mt-1" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-48" />
+                    <Skeleton className="h-9 w-72 max-w-full" />
+                    <Skeleton className="h-4 w-44" />
+                </div>
+                <div className="flex gap-2">
+                    <Skeleton className="h-10 w-40" />
+                    <Skeleton className="h-10 w-28" />
                 </div>
             </div>
-            <Card>
-                <div className="space-y-4">
-                    <div className="flex justify-between items-center">
-                        <Skeleton className="h-6 w-48" />
-                        <div className="flex gap-2">
-                            <Skeleton className="h-10 w-32" />
-                            <Skeleton className="h-10 w-36" />
-                        </div>
-                    </div>
-                </div>
-            </Card>
-            <Card>
-                <Skeleton className="h-96 w-full" />
-            </Card>
+            <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+                <Skeleton className="hidden h-[560px] w-full lg:block" />
+                <Skeleton className="h-[560px] w-full" />
+            </div>
         </div>
     );
 }

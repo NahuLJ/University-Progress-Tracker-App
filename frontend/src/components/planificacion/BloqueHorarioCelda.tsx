@@ -1,4 +1,5 @@
 import type React from 'react';
+import { Icon } from '../ui/Icon';
 import { usePlanificacionStore } from '../../store/planificacion.store';
 import { MateriaPlanificadaChip } from './MateriaPlanificadaChip';
 import type { CSSProperties } from 'react';
@@ -84,7 +85,7 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
                 onQuitar={handleQuitar}
                 onBeforeQuitar={onBeforeQuitar ? handleBeforeQuitar : undefined}
                 esCompletada={esCompletada}
-                style={{ ...style, gridColumn: undefined, gridRow: undefined }}
+                style={style}
                 bloqueId={bloqueId}
                 dia={dia}
             />
@@ -97,19 +98,28 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
             data-bloque={bloqueId}
             data-dia={dia}
             style={style}
-            aria-label={`Bloque ${bloqueId}, ${dia}, vacío`}
-            className={`h-12 p-1 border-2 border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
-                isPreview || haySeleccion
-                    ? 'border-accent-primary/40 bg-accent-primary/10'
-                    : 'border-hairline hover:border-accent-primary/40'
+            aria-label={`Bloque ${bloqueId}, ${dia}, disponible para asignar`}
+            className={`group min-h-12 h-full p-1 border border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page ${
+                isPreview
+                    ? 'border-accent-primary bg-accent-primary/20'
+                    : haySeleccion
+                        ? 'border-accent-primary/50 bg-accent-primary/10 hover:border-accent-primary hover:bg-accent-primary/20'
+                        : 'border-hairline hover:border-accent-primary/50 hover:bg-bg-surface-secondary/60'
             }`}
             onClick={handleClick}
             onDragEnter={handleDragEnter}
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
         >
-            <span className="h-full flex items-center justify-center text-text-muted text-xs">
-                Vacío
+            <span
+                className={`flex h-full items-center justify-center text-text-muted transition-opacity ${
+                    haySeleccion || isPreview
+                        ? 'opacity-80'
+                        : 'opacity-40 group-hover:opacity-100 group-focus-visible:opacity-100'
+                }`}
+                aria-hidden="true"
+            >
+                <Icon name="plus" className="h-4 w-4" />
             </span>
         </button>
     );

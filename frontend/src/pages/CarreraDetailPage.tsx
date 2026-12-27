@@ -1,19 +1,14 @@
-import { useParams, Link, useSearchParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
 import { BackButton } from '../components/ui/BackButton';
-import { PlanEstudiosTree } from '../components/carrera/PlanEstudiosTree';
-import { PlanEstudiosTabla } from '../components/carrera/PlanEstudiosTabla';
-import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
+import { PlanViewer } from '../components/carrera/PlanViewer';
 import { InscribirCarreraModal } from '../components/carrera/InscribirCarreraModal';
 import { DesinscribirCarreraModal } from '../components/carrera/DesinscribirCarreraModal';
-import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
-import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCarreras, useDesinscribirCarrera, useReactivarCarrera, useEliminarCarreraDefinitivamente } from '../hooks/useCarreras';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
@@ -24,34 +19,11 @@ import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard'
 import { useAuthStore } from '../store/auth.store';
 import { formatearFecha } from '../utils/formato';
 
-type VistaCarrera = 'arbol' | 'tabla' | 'correlativas';
-
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
-    const [searchParams, setSearchParams] = useSearchParams();
-    const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaCarrera>(
-        'carrera-detail-vista',
-        'arbol',
-    );
-    const vistaParam = searchParams.get('vista');
-    const vistaActiva: VistaCarrera =
-        vistaParam === 'tabla' || vistaParam === 'correlativas' || vistaParam === 'arbol'
-            ? vistaParam
-            : vistaGuardada;
-
-    const setVistaActiva = (vista: VistaCarrera) => {
-        setVistaGuardada(vista);
-        const next = new URLSearchParams(searchParams);
-        if (vista === 'arbol') next.delete('vista');
-        else next.set('vista', vista);
-        setSearchParams(next, { replace: true });
-    };
     const [mostrarInscribirModal, setMostrarInscribirModal] = useState(false);
     const [mostrarDesinscribirModal, setMostrarDesinscribirModal] = useState(false);
-    const [materiaSeleccionada, setMateriaSeleccionada] = useState<any>(null);
     const [confirmDelete, setConfirmDelete] = useState<{ usuarioCarreraId: number; carreraNombre: string } | null>(null);
-    const [expandirSignal, setExpandirSignal] = useState(0);
-    const [contraerSignal, setContraerSignal] = useState(0);
     const [confirmReactivar, setConfirmReactivar] = useState<{ usuarioCarreraId: number; carreraNombre: string } | null>(null);
 
     useEffect(() => {
@@ -244,72 +216,12 @@ export function CarreraDetailPage() {
                 <SistemaCreditosCard config={configCreditos} />
             )}
 
-            {planEstudios.materias.length > 0 && (
-                <div className="flex justify-end">
-                    <SegmentedControl
-                        ariaLabel="Vista del plan de estudios"
-                        value={vistaActiva}
-                        onChange={setVistaActiva}
-                        options={[
-                            { value: 'arbol', label: 'Vista árbol' },
-                            { value: 'tabla', label: 'Vista tabla' },
-                            { value: 'correlativas', label: 'Vista correlativas' },
-                        ]}
-                    />
-                </div>
-            )}
-
-            <Card className="relative">
-                <div className="flex items-center justify-between px-4 py-3 border-b border-hairline">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-sm font-semibold text-text-default">Plan de estudios</h3>
-                        <span className="badge badge-info">
-                            {planEstudios.anios.reduce((acc: number, anio: { cuatrimestres: { materias: any[] }[] }) => acc + anio.cuatrimestres.reduce((acc2: number, cuat: { materias: any[] }) => acc2 + cuat.materias.length, 0), 0)} materias
-                        </span>
-                    </div>
-                    {vistaActiva === 'arbol' && planEstudios.anios.length > 0 && (
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setExpandirSignal((prev) => prev + 1)}
-                            >
-                                Expandir todo
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setContraerSignal((prev) => prev + 1)}
-                            >
-                                Contraer todo
-                            </Button>
-                        </div>
-                    )}
-                </div>
-                {planEstudios.anios.length === 0 ? (
-                    <div className="text-center py-12 text-text-muted">
-                        <p className="text-sm mb-2">Esta carrera no tiene plan de estudios cargado</p>
-                        <p className="text-sm">Contactá a un administrador para configurar el plan de estudios.</p>
-                    </div>
-                ) : vistaActiva === 'arbol' ? (
-                    <PlanEstudiosTree
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                        expandirSignal={expandirSignal}
-                        contraerSignal={contraerSignal}
-                    />
-                ) : vistaActiva === 'tabla' ? (
-                    <PlanEstudiosTabla
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                    />
-                ) : (
-                    <MapaCorrelativas
-                        materias={planEstudios.materias}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                    />
-                )}
-            </Card>
+            <PlanViewer
+                planEstudios={planEstudios}
+                storageKey="carrera-detail-vista"
+                vistaPorDefecto="arbol"
+                mostrarNota={false}
+            />
 
 <InscribirCarreraModal
     isOpen={mostrarInscribirModal}
@@ -376,12 +288,6 @@ export function CarreraDetailPage() {
     </div>
 </Modal>
 
-            <MateriaDetailModal
-                isOpen={!!materiaSeleccionada}
-                onClose={() => setMateriaSeleccionada(null)}
-                materia={materiaSeleccionada}
-                mostrarNota={false}
-            />
         </div>
     );
 }

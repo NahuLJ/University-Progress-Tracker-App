@@ -17,7 +17,6 @@ export const ProgresoPlanificacionPage = lazy(() =>
         default: m.ProgresoPlanificacionPage,
     })),
 );
-export const TrayectoriasPage = lazy(() => import('../pages/TrayectoriasPage'));
 export const TrayectoriaPage = lazy(() => import('../pages/TrayectoriaPage'));
 export const AdminPage = lazy(() =>
     import('../pages/AdminPage').then((m) => ({ default: m.AdminPage })),

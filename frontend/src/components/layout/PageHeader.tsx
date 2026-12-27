@@ -26,13 +26,12 @@ export function PageHeader({
     return (
         <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', className)}>
             <div className="min-w-0 flex-1">
-                {breadcrumb ? (
-                    <div className="mb-3">{breadcrumb}</div>
-                ) : backTo ? (
-                    <div className="-ml-2 mb-3">
-                        <BackButton to={backTo} label={backLabel} />
+                {(backTo || breadcrumb) && (
+                    <div className={cn('mb-3 flex flex-wrap items-center gap-2', backTo && '-ml-2')}>
+                        {backTo && <BackButton to={backTo} label={backLabel} />}
+                        {breadcrumb && <div className="min-w-0">{breadcrumb}</div>}
                     </div>
-                ) : null}
+                )}
                 <h1 className="type-page-title">{title}</h1>
                 {description && (
                     <p className="type-body mt-1.5 max-w-prose text-text-muted">{description}</p>

@@ -5,10 +5,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
+import { DropdownMenu } from '../components/ui/DropdownMenu';
+import { Icon } from '../components/ui/Icon';
+import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { useCarreraActiva } from '../hooks/useCarreras';
@@ -20,7 +22,7 @@ import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal
 import type { CrearPeriodoDto } from '../types/planificacion.types';
 
 const editarTrayectoriaSchema = z.object({
-    nombre: z.string().min(1, 'El nombre es obligatorio').max(150),
+    nombre: z.string().trim().min(1, 'El nombre es obligatorio').max(150),
 });
 
 type EditarTrayectoriaFormData = z.infer<typeof editarTrayectoriaSchema>;
@@ -34,11 +36,6 @@ export function TrayectoriaPage() {
     const { usuarioCarreraId, carreraActiva, isLoading: cargandoCarrera } = useCarreraActiva();
     const { eliminarTrayectoria, actualizarTrayectoria } = useTrayectoria(usuarioCarreraId);
 
-    useEffect(() => {
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        return () => { document.body.style.overflow = prev; };
-    }, []);
     const [mostrarNuevoPeriodo, setMostrarNuevoPeriodo] = useState(false);
     const [mostrarEliminar, setMostrarEliminar] = useState(false);
     const [mostrarEditar, setMostrarEditar] = useState(false);
@@ -73,9 +70,26 @@ export function TrayectoriaPage() {
 
     useEffect(() => {
         if (trayectoriasList && trayectoriaId && !trayectoriasList.some((t) => t.trayectoriaId === trayectoriaId)) {
-            navigate('/trayectorias', { replace: true });
+            navigate('/planificaciones?modo=trayectorias', { replace: true });
         }
     }, [trayectoriasList, trayectoriaId, navigate]);
+
+    useEffect(() => {
+        const root = document.documentElement;
+        const body = document.body;
+        const previousRootOverflow = root.style.overflow;
+        const previousBodyOverflow = body.style.overflow;
+        root.classList.add('scrollbar-none');
+        body.classList.add('scrollbar-none');
+        root.style.overflow = 'hidden';
+        body.style.overflow = 'hidden';
+        return () => {
+            root.classList.remove('scrollbar-none');
+            body.classList.remove('scrollbar-none');
+            root.style.overflow = previousRootOverflow;
+            body.style.overflow = previousBodyOverflow;
+        };
+    }, []);
 
     const planificaciones = trayectoria ?? [];
     const sortedPlanificaciones = [...planificaciones].sort((a, b) => {
@@ -83,7 +97,6 @@ export function TrayectoriaPage() {
         if (a.anio !== b.anio) return a.anio - b.anio;
         return (orden[a.instancia] ?? 0) - (orden[b.instancia] ?? 0);
     });
-
     const origenPeriod = origenSeleccionado
         ? sortedPlanificaciones.find((p) => p.periodoId === origenSeleccionado)
         : undefined;
@@ -120,7 +133,7 @@ export function TrayectoriaPage() {
         eliminarTrayectoria.mutate(trayectoriaId, {
             onSuccess: () => {
                 setMostrarEliminar(false);
-                navigate('/trayectorias', { replace: true });
+                navigate('/planificaciones?modo=trayectorias', { replace: true });
             },
         });
     };
@@ -173,63 +186,73 @@ export function TrayectoriaPage() {
     }
 
     return (
-        <div className="h-screen overflow-hidden flex flex-col gap-6 -ml-4 sm:-ml-6 lg:-ml-8 -mr-4 sm:-mr-6 lg:-mr-8">
-            <div className="flex items-center justify-between shrink-0 px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center gap-4">
-                    <BackButton to="/trayectorias" label="Volver a trayectorias" />
-                    <div>
-                        <h1 className="text-2xl font-bold">{trayectoriaNombre}</h1>
-                        <div className="flex items-center gap-3 mt-1">
-                            <div className="flex items-center gap-1.5">
-                                <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
-                                </svg>
-                                <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>
-                            </div>
-                            <span className="text-sm text-text-muted">&middot; {sortedPlanificaciones.length} planificaciones</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleEditar}
-                    >
-                        Editar trayectoria
-                    </Button>
-                    <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => setMostrarEliminar(true)}
-                    >
-                        Eliminar trayectoria
-                    </Button>
-                </div>
-            </div>
+        <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] flex-col gap-6 overflow-hidden md:h-[calc(100dvh-4rem)]">
+            <PageHeader
+                className="shrink-0"
+                backTo="/planificaciones?modo=trayectorias"
+                backLabel="Volver a planificación"
+                title={trayectoriaNombre}
+                meta={
+                    <>
+                        {carreraActiva?.carrera?.nombre && (
+                            <span className="text-sm text-text-subtle">
+                                {carreraActiva.carrera.nombre}
+                            </span>
+                        )}
+                        <span className="text-sm text-text-muted">
+                            {sortedPlanificaciones.length}{' '}
+                            {sortedPlanificaciones.length === 1 ? 'período' : 'períodos'}
+                        </span>
+                    </>
+                }
+                actions={
+                    <DropdownMenu
+                        label="Acciones de la trayectoria"
+                        triggerContent={
+                            <>
+                                Acciones
+                                <Icon name="chevron" className="h-4 w-4" />
+                            </>
+                        }
+                        items={[
+                            {
+                                label: 'Editar trayectoria',
+                                icon: 'edit',
+                                onSelect: handleEditar,
+                            },
+                            {
+                                label: 'Eliminar trayectoria',
+                                icon: 'delete',
+                                variant: 'danger',
+                                onSelect: () => setMostrarEliminar(true),
+                            },
+                        ]}
+                    />
+                }
+            />
 
             {sortedPlanificaciones.length === 0 ? (
-                <div className="px-4 sm:px-6 lg:px-8">
-                    <EmptyState
-                        iconName="calendar"
-                        title="Trayectoria vacía"
-                        description="Agregá planificaciones para comenzar a planificar tus materias sucesivamente."
-                        action={
-                            <Button variant="primary" onClick={() => handleContinuar(undefined)}>
-                                Crear primera planificación
-                            </Button>
-                        }
-                    />
-                </div>
+                <EmptyState
+                    iconName="calendar"
+                    title="Trayectoria vacía"
+                    description="Agregá planificaciones para comenzar a planificar tus materias sucesivamente."
+                    action={
+                        <Button onClick={() => handleContinuar(undefined)}>
+                            Crear primera planificación
+                        </Button>
+                    }
+                />
             ) : arbol && arbol.periodo ? (
-                <div className="flex-1 min-h-0 min-w-0">
+                <div className="min-h-0 flex-1">
                     <ArbolTrayectoria
                         nodo={arbol}
                         onNavigate={(pid) => navigate(`/planificacion/${pid}`)}
                         onContinuar={handleContinuar}
                     />
                 </div>
-            ) : null}
+            ) : (
+                <Skeleton className="h-72 w-full" />
+            )}
 
             <Modal
                 isOpen={mostrarEditar}
@@ -295,25 +318,19 @@ export default TrayectoriaPage;
 
 function TrayectoriaSkeleton() {
     return (
-        <div className="h-screen overflow-hidden flex flex-col gap-6 -ml-4 sm:-ml-6 lg:-ml-8 -mr-4 sm:-mr-6 lg:-mr-8">
-            <div className="flex items-center gap-4 shrink-0 px-4 sm:px-6 lg:px-8">
-                <Skeleton className="h-9 w-9 rounded-lg" />
-                <div>
-                    <Skeleton className="h-8 w-64" />
-                    <Skeleton className="h-4 w-48 mt-1" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-44" />
+                    <Skeleton className="h-9 w-64 max-w-full" />
+                    <Skeleton className="h-4 w-40" />
+                </div>
+                <div className="flex gap-2">
+                    <Skeleton className="h-10 w-44" />
+                    <Skeleton className="h-10 w-28" />
                 </div>
             </div>
-            <div className="flex-1 min-h-0 overflow-hidden flex gap-6 p-1">
-                {[...Array(3)].map((_, i) => (
-                    <div key={i} className="w-72 shrink-0 space-y-4">
-                        <Skeleton className="h-5 w-36" />
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-3/4" />
-                        <Skeleton className="h-9 w-full mt-4" />
-                    </div>
-                ))}
-            </div>
+            <Skeleton className="h-80 w-full" />
         </div>
     );
 }

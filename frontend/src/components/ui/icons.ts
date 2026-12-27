@@ -29,6 +29,8 @@ import {
     MoreHorizontal,
     Plus,
     Lock,
+    ZoomIn,
+    ZoomOut,
 } from 'lucide-react';
 
 export const Icons = {
@@ -62,6 +64,8 @@ export const Icons = {
     more: MoreHorizontal,
     plus: Plus,
     lock: Lock,
+    zoomIn: ZoomIn,
+    zoomOut: ZoomOut,
 } as const;
 
 export type IconName = keyof typeof Icons;

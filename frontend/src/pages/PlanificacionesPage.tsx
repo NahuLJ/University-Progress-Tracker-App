@@ -1,29 +1,62 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card } from '../components/ui/Card';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
+import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
 import { PlanificacionCard } from '../components/planificacion/PlanificacionCard';
-import { Icon } from '../components/ui/Icon';
+import { TrayectoriaCard } from '../components/planificacion/TrayectoriaCard';
 import { useCarreraActiva } from '../hooks/useCarreras';
+import { useTrayectoria } from '../hooks/useTrayectoria';
 import { planificacionService } from '../services/planificacion.service';
 import { useNotificationStore } from '../store/notification.store';
 import type { CrearPeriodoDto } from '../types/planificacion.types';
+
+type ModoPlanificacion = 'periodos' | 'trayectorias';
+
+const nuevaTrayectoriaSchema = z.object({
+    nombre: z.string().trim().min(1, 'El nombre es obligatorio').max(150),
+});
+
+type NuevaTrayectoriaFormData = z.infer<typeof nuevaTrayectoriaSchema>;
 
 export function PlanificacionesPage() {
     const { usuarioCarreraId, carreraActiva, isLoading: cargandoCarrera } = useCarreraActiva();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const addNotification = useNotificationStore((s) => s.addNotification);
+    const [searchParams, setSearchParams] = useSearchParams();
     const [mostrarNuevoPeriodo, setMostrarNuevoPeriodo] = useState(false);
+    const [mostrarNuevaTrayectoria, setMostrarNuevaTrayectoria] = useState(false);
+
+    const modo: ModoPlanificacion =
+        searchParams.get('modo') === 'trayectorias' ? 'trayectorias' : 'periodos';
+
+    const cambiarModo = (nuevo: ModoPlanificacion) => {
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                if (nuevo === 'trayectorias') next.set('modo', 'trayectorias');
+                else next.delete('modo');
+                return next;
+            },
+            { replace: true },
+        );
+    };
 
     const periodosQuery = useInfiniteQuery({
         queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId],
-        queryFn: ({ pageParam }) => planificacionService.listarPeriodosPaginado(usuarioCarreraId!, pageParam, 12, true),
+        queryFn: ({ pageParam }) =>
+            planificacionService.listarPeriodosPaginado(usuarioCarreraId!, pageParam, 12, true),
         initialPageParam: 1,
         getNextPageParam: (lastPage) => {
             if (lastPage.page < lastPage.totalPages) {
@@ -34,16 +67,33 @@ export function PlanificacionesPage() {
         enabled: !!usuarioCarreraId,
     });
 
-    const periodos = periodosQuery.data?.pages.flatMap(p => p.data) ?? [];
-    const total = periodosQuery.data?.pages[0]?.total ?? 0;
-    const isLoading = cargandoCarrera || periodosQuery.isLoading;
-    const error = periodosQuery.error;
+    const {
+        trayectorias,
+        trayectoriasLoading,
+        trayectoriasError,
+        crearTrayectoria,
+    } = useTrayectoria(usuarioCarreraId);
+
+    const formTrayectoria = useForm<NuevaTrayectoriaFormData>({
+        resolver: zodResolver(nuevaTrayectoriaSchema),
+        defaultValues: { nombre: '' },
+    });
+
+    const periodos = periodosQuery.data?.pages.flatMap((p) => p.data) ?? [];
+    const isLoading =
+        cargandoCarrera ||
+        (modo === 'periodos' ? periodosQuery.isLoading : trayectoriasLoading);
+    const error = modo === 'periodos' ? periodosQuery.error : trayectoriasError;
 
     const crearPeriodo = useMutation({
         mutationFn: (data: CrearPeriodoDto) => planificacionService.crearPeriodo(data),
         onSuccess: (nuevoPeriodo) => {
-            queryClient.invalidateQueries({ queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId] });
-            queryClient.invalidateQueries({ queryKey: ['planificacion', 'periodos', usuarioCarreraId] });
+            queryClient.invalidateQueries({
+                queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ['planificacion', 'periodos', usuarioCarreraId],
+            });
             addNotification('Planificación creada', 'success');
             navigate(`/planificacion/${nuevoPeriodo.periodoId}`);
         },
@@ -51,6 +101,11 @@ export function PlanificacionesPage() {
             addNotification('Error al crear la planificación', 'error');
         },
     });
+
+    const cerrarModalTrayectoria = () => {
+        setMostrarNuevaTrayectoria(false);
+        formTrayectoria.reset();
+    };
 
     if (isLoading) {
         return <PlanificacionesSkeleton />;
@@ -60,7 +115,15 @@ export function PlanificacionesPage() {
         return (
             <QueryError
                 error={error}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId] })}
+                onRetry={() => {
+                    if (modo === 'periodos') {
+                        queryClient.invalidateQueries({
+                            queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId],
+                        });
+                    } else {
+                        queryClient.invalidateQueries({ queryKey: ['trayectorias', usuarioCarreraId] });
+                    }
+                }}
             />
         );
     }
@@ -82,74 +145,93 @@ export function PlanificacionesPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <div>
-                    <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-bold">Planificaciones</h1>
-                        {total > 0 && (
-                            <span className="badge badge-info">
-                                {total}
-                            </span>
-                        )}
-                    </div>
-                    {carreraActiva?.carrera?.nombre && (
-                        <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-text" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                            </svg>
-                            <span className="text-sm font-medium text-text-default">{carreraActiva.carrera.nombre}</span>
-                        </div>
-                    )}
-                    <p className="text-sm text-text-muted mt-1">
-                        Planificaciones independientes para organizar horarios período por período.
-                        Si querés planificar varios cuatrimestres consecutivos con materias que se desbloquean entre sí, usá{' '}
-                        <Link to="/trayectorias" className="text-accent-text hover:underline">
-                            Trayectorias
-                        </Link>.
-                    </p>
-                </div>
-                <Button variant="primary" onClick={() => setMostrarNuevoPeriodo(true)}>
-                    + Nueva planificación
-                </Button>
+            <PageHeader
+                title="Planificación"
+                meta={
+                    carreraActiva?.carrera?.nombre && (
+                        <span className="text-sm text-text-subtle">
+                            {carreraActiva.carrera.nombre}
+                        </span>
+                    )
+                }
+                actions={
+                    modo === 'periodos' ? (
+                        <Button onClick={() => setMostrarNuevoPeriodo(true)}>
+                            Nueva planificación
+                        </Button>
+                    ) : (
+                        <Button onClick={() => setMostrarNuevaTrayectoria(true)}>
+                            Nueva trayectoria
+                        </Button>
+                    )
+                }
+            />
+
+            <div className="space-y-2">
+                <SegmentedControl
+                    ariaLabel="Modo de planificación"
+                    value={modo}
+                    onChange={cambiarModo}
+                    options={[
+                        { value: 'periodos', label: 'Período a período' },
+                        { value: 'trayectorias', label: 'Trayectoria a largo plazo' },
+                    ]}
+                />
+                <p className="text-sm text-text-muted">
+                    Organizá un cuatrimestre puntual o encadená varios períodos con correlativas
+                    que se desbloquean entre sí.
+                </p>
             </div>
 
-            {periodos.length === 0 ? (
+            {modo === 'periodos' ? (
+                periodos.length === 0 ? (
+                    <EmptyState
+                        iconName="calendar"
+                        title="No hay planificaciones"
+                        description="Usá «Nueva planificación» para organizar los horarios de tu cuatrimestre."
+                    />
+                ) : (
+                    <>
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                            {periodos.map((periodo) => (
+                                <PlanificacionCard
+                                    key={periodo.periodoId}
+                                    periodo={periodo}
+                                    onClick={(periodoId) => navigate(`/planificacion/${periodoId}`)}
+                                />
+                            ))}
+                        </div>
+                        {periodosQuery.hasNextPage && (
+                            <div className="flex justify-center">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => periodosQuery.fetchNextPage()}
+                                    loading={periodosQuery.isFetchingNextPage}
+                                >
+                                    Ver más
+                                </Button>
+                            </div>
+                        )}
+                    </>
+                )
+            ) : trayectorias.length === 0 ? (
                 <EmptyState
                     iconName="calendar"
-                    title="No hay planificaciones"
-                    description="Creá una planificación para comenzar a organizar tus horarios de clase."
+                    title="No hay trayectorias"
+                    description="Usá «Nueva trayectoria» para encadenar planificaciones a largo plazo."
                 />
             ) : (
-                <>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {periodos.map((periodo) => (
-                            <PlanificacionCard
-                                key={periodo.periodoId}
-                                periodo={periodo}
-                                onClick={(periodoId) => navigate(`/planificacion/${periodoId}`)}
-                            />
-                        ))}
-                    </div>
-                    {periodosQuery.hasNextPage && (
-                        <div className="flex justify-center">
-                            <button
-                                type="button"
-                                onClick={() => periodosQuery.fetchNextPage()}
-                                disabled={periodosQuery.isFetchingNextPage}
-                                className="btn-ghost disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                            >
-                                {periodosQuery.isFetchingNextPage ? (
-                                    <>
-                                        <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                        Cargando…
-                                    </>
-                                ) : (
-                                    'Ver más'
-                                )}
-                            </button>
-                        </div>
-                    )}
-                </>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    {trayectorias.map((trayectoria) => (
+                        <TrayectoriaCard
+                            key={trayectoria.trayectoriaId}
+                            trayectoria={trayectoria}
+                            onClick={(trayectoriaId) =>
+                                navigate(`/trayectoria/${trayectoriaId}`)
+                            }
+                        />
+                    ))}
+                </div>
             )}
 
             <NuevoPeriodoModal
@@ -165,6 +247,39 @@ export function PlanificacionesPage() {
                     });
                 }}
             />
+
+            <Modal
+                isOpen={mostrarNuevaTrayectoria}
+                onClose={cerrarModalTrayectoria}
+                title="Nueva trayectoria"
+                size="sm"
+            >
+                <form
+                    onSubmit={formTrayectoria.handleSubmit((data) => {
+                        crearTrayectoria.mutate(
+                            { usuarioCarreraId: usuarioCarreraId!, nombre: data.nombre },
+                            { onSuccess: cerrarModalTrayectoria },
+                        );
+                    })}
+                    noValidate
+                    className="space-y-4"
+                >
+                    <Input
+                        label="Nombre"
+                        placeholder="Ej: Inteligencia Artificial, Redes…"
+                        error={formTrayectoria.formState.errors.nombre?.message}
+                        {...formTrayectoria.register('nombre')}
+                    />
+                    <div className="flex justify-end gap-3 pt-4">
+                        <Button type="button" variant="ghost" onClick={cerrarModalTrayectoria}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" loading={crearTrayectoria.isPending}>
+                            Crear trayectoria
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
         </div>
     );
 }
@@ -173,31 +288,32 @@ export default PlanificacionesPage;
 
 function PlanificacionesSkeleton() {
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-center">
-                <div>
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-64 mt-1" />
-                </div>
-                <Skeleton className="h-10 w-40" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="space-y-2">
+                <Skeleton className="h-9 w-48 max-w-full" />
+                <Skeleton className="h-4 w-44" />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="space-y-2">
+                <Skeleton className="h-11 w-80 max-w-full" />
+                <Skeleton className="h-4 w-full max-w-lg" />
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {[...Array(3)].map((_, i) => (
-                    <Card key={i}>
+                    <div
+                        key={i}
+                        className="rounded-card border border-hairline bg-bg-surface p-5"
+                    >
                         <div className="space-y-4">
-                            <Skeleton className="h-5 w-36" />
-                            <Skeleton className="h-7 w-48" />
-                            <div className="space-y-2 pt-4">
-                                <div className="flex justify-between">
-                                    <Skeleton className="h-4 w-32" />
-                                    <Skeleton className="h-4 w-8" />
-                                </div>
+                            <div className="flex items-start justify-between gap-3">
+                                <Skeleton className="h-5 w-36" />
+                                <Skeleton className="h-5 w-24" />
                             </div>
-                            <div className="pt-4 border-t">
-                                <Skeleton className="h-9 w-full" />
+                            <Skeleton className="h-4 w-44" />
+                            <div className="border-t border-hairline pt-3">
+                                <Skeleton className="h-4 w-full" />
                             </div>
                         </div>
-                    </Card>
+                    </div>
                 ))}
             </div>
         </div>

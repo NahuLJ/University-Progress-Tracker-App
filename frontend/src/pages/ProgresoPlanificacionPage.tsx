@@ -1,19 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
+import { useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Skeleton } from '../components/ui/Skeleton';
-import { Alert } from '../components/ui/Alert';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { Metric } from '../components/ui/Metric';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
+import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
-import { PlanEstudiosTree } from '../components/carrera/PlanEstudiosTree';
-import { PlanEstudiosTabla } from '../components/carrera/PlanEstudiosTabla';
-import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
-import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
+import { PlanViewer } from '../components/carrera/PlanViewer';
+import { CaminoPlanificaciones } from '../components/planificacion/CaminoPlanificaciones';
 import { useProgresoPlanificacion } from '../hooks/useProgresoPlanificacion';
-import { useLocalStorage } from '../hooks/useLocalStorage';
+import { cn } from '../utils/cn';
 import type {
     MateriaPlanEstudios,
     PlanEstudios,
@@ -101,34 +97,21 @@ function adaptarPlanEstudios(
     };
 }
 
+const METRICA_CLASES = [
+    'pb-4 pr-4 sm:pb-0',
+    'border-l border-hairline pb-4 pl-4 sm:pb-0 sm:pr-4',
+    'border-t border-hairline pr-4 pt-4 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-4 sm:pr-4',
+    'border-l border-t border-hairline pl-4 pt-4 sm:border-t-0 sm:pt-0 sm:pr-4',
+    'border-t border-hairline pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0',
+];
+
 export function ProgresoPlanificacionPage() {
     const { id } = useParams<{ id: string }>();
     const periodoId =
         id && !Number.isNaN(Number(id)) ? Number(id) : null;
-    const [searchParams, setSearchParams] = useSearchParams();
 
     const { data, isLoading, error, refetch } =
         useProgresoPlanificacion(periodoId);
-
-    const [vistaGuardada, setVistaGuardada] = useLocalStorage<
-        'arbol' | 'tabla' | 'correlativas'
-    >('planificacion-progreso-vista', 'correlativas');
-    const vistaParam = searchParams.get('vista');
-    const vista: 'arbol' | 'tabla' | 'correlativas' =
-        vistaParam === 'arbol' || vistaParam === 'tabla' || vistaParam === 'correlativas'
-            ? vistaParam
-            : vistaGuardada;
-    const setVista = (nueva: 'arbol' | 'tabla' | 'correlativas') => {
-        setVistaGuardada(nueva);
-        const next = new URLSearchParams(searchParams);
-        if (nueva === 'correlativas') next.delete('vista');
-        else next.set('vista', nueva);
-        setSearchParams(next, { replace: true });
-    };
-    const [materiaSeleccionada, setMateriaSeleccionada] =
-        useState<MateriaPlanEstudios | null>(null);
-    const [expandirSignal, setExpandirSignal] = useState(0);
-    const [contraerSignal, setContraerSignal] = useState(0);
 
     const materias = useMemo(
         () => (data ? data.materias.map(adaptarMateria) : []),
@@ -212,206 +195,102 @@ export function ProgresoPlanificacionPage() {
 
     const { planificacion, camino, resumen } = data;
 
+    const creditosTotales = materias.reduce(
+        (total, materia) => total + materia.creditos,
+        0,
+    );
+    const creditosCompletados = materias
+        .filter(
+            (materia) =>
+                materia.estadoSimulado === 'Completada' ||
+                materia.estadoSimulado === 'CompletadaEnPeriodo',
+        )
+        .reduce((total, materia) => total + materia.creditos, 0);
+
+    const metricas = [
+        {
+            label: 'Completadas',
+            value: String(resumen.completadas),
+            valueClassName: 'text-status-success',
+        },
+        {
+            label: 'En trayectoria',
+            value: String(resumen.completadasEnPeriodo),
+            valueClassName: 'text-status-celeste',
+        },
+        {
+            label: 'En proceso',
+            value: String(resumen.enProceso),
+            valueClassName: 'text-status-warning',
+        },
+        {
+            label: 'Pendientes',
+            value: String(resumen.pendientes),
+            valueClassName: 'text-text-subtle',
+        },
+        {
+            label: 'Créditos',
+            value: `${creditosCompletados}/${creditosTotales}`,
+            hint: 'al finalizar el período',
+        },
+    ];
+
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex items-start gap-4">
-                    <BackButton
-                        to={`/planificacion/${periodoId}`}
-                        label="Volver a la planificación"
-                        className="mt-0.5"
-                    />
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-1">
-                            <Link
-                                to="/trayectorias"
-                                className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                            >
-                                Trayectorias
-                            </Link>
-                            <span aria-hidden="true">/</span>
-                            <Link
-                                to={`/trayectoria/${planificacion.trayectoria.trayectoriaId}`}
-                                className="rounded hover:text-accent-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                            >
-                                {planificacion.trayectoria.nombre}
-                            </Link>
-                            <span aria-hidden="true">/</span>
-                            <span>{planificacion.etiqueta}</span>
-                            <span aria-hidden="true">/</span>
-                            <span className="text-text-default">Progreso</span>
-                        </div>
-                        <h1 className="text-2xl font-bold text-text-default">
-                            Progreso del plan
-                        </h1>
-                        <p className="text-sm text-text-muted mt-1">
-                            Al finalizar {planificacion.etiqueta} -{' '}
-                            {planificacion.nombre}
-                        </p>
-                    </div>
-                </div>
-                <span className="badge badge-info self-start">
-                    Simulación de trayectoria
-                </span>
-            </div>
-
-            <Alert variant="info">
-                <strong>Simulación de trayectoria.</strong> Esta vista no
-                modifica tu progreso real ni guarda cambios.
-            </Alert>
-
-            <Card>
-                <div className="space-y-5">
-                    <div>
-                        <h2 className="text-sm font-semibold text-text-default mb-2">
-                            Camino de planificaciones
-                        </h2>
-                        <div className="flex flex-wrap items-center gap-2">
-                            {camino.map((periodo, indice) => (
-                                <div
-                                    key={periodo.periodoId}
-                                    className="flex items-center gap-2"
-                                >
-                                    {indice > 0 && (
-                                        <span className="text-text-muted">→</span>
-                                    )}
-                                    <span
-                                        className={
-                                            periodo.esActual
-                                                ? 'badge badge-info'
-                                                : 'badge badge-gray'
-                                        }
-                                        title={periodo.nombre}
-                                    >
-                                        {periodo.etiqueta}
-                                    </span>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        <div className="rounded-md border border-hairline bg-bg-surface-secondary/60 p-3">
-                            <p className="font-mono text-xl font-semibold text-status-success">
-                                {resumen.completadas}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                                Completadas
-                            </p>
-                        </div>
-                        <div className="rounded-md border border-hairline bg-bg-surface-secondary/60 p-3">
-                            <p className="font-mono text-xl font-semibold text-status-celeste">
-                                {resumen.completadasEnPeriodo}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                                Completadas en trayectoria
-                            </p>
-                        </div>
-                        <div className="rounded-md border border-hairline bg-bg-surface-secondary/60 p-3">
-                            <p className="font-mono text-xl font-semibold text-status-warning">
-                                {resumen.enProceso}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                                En proceso
-                            </p>
-                        </div>
-                        <div className="rounded-md border border-hairline bg-bg-surface-secondary/60 p-3">
-                            <p className="font-mono text-xl font-semibold text-status-danger">
-                                {resumen.pendientes}
-                            </p>
-                            <p className="text-xs text-text-muted">
-                                Pendientes
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </Card>
-
-            {planEstudios.materias.length > 0 && (
-                <div className="flex justify-end">
-                    <SegmentedControl
-                        ariaLabel="Vista del progreso simulado del plan"
-                        value={vista}
-                        onChange={setVista}
-                        options={[
-                            { value: 'arbol', label: 'Vista árbol' },
-                            { value: 'tabla', label: 'Vista tabla' },
-                            { value: 'correlativas', label: 'Vista correlativas' },
+            <PageHeader
+                backTo={`/planificacion/${periodoId}`}
+                backLabel="Volver a la planificación"
+                breadcrumb={
+                    <Breadcrumb
+                        items={[
+                            { label: 'Planificación', to: '/planificaciones?modo=trayectorias' },
+                            {
+                                label: planificacion.trayectoria.nombre,
+                                to: `/trayectoria/${planificacion.trayectoria.trayectoriaId}`,
+                            },
+                            { label: planificacion.etiqueta },
+                            { label: 'Progreso' },
                         ]}
                     />
-                </div>
-            )}
-
-            <Card className="relative overflow-hidden">
-                <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-hairline">
-                    <div className="flex items-center gap-3">
-                        <h3 className="text-sm font-semibold text-text-default">
-                            Plan de estudios
-                        </h3>
-                        <span className="badge badge-info">
-                            {resumen.totalMaterias} materias
+                }
+                title="Progreso del plan"
+                description={`Al finalizar ${planificacion.etiqueta} · ${planificacion.nombre}`}
+                meta={
+                    <>
+                        <span className="badge badge-info">Progreso simulado</span>
+                        <span className="text-sm text-text-muted">
+                            No modifica tu progreso real ni guarda cambios.
                         </span>
-                    </div>
-                    {vista === 'arbol' && planEstudios.anios.length > 0 && (
-                        <div className="flex gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setExpandirSignal((prev) => prev + 1)}
-                            >
-                                Expandir todo
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setContraerSignal((prev) => prev + 1)}
-                            >
-                                Contraer todo
-                            </Button>
-                        </div>
-                    )}
+                    </>
+                }
+            />
+
+            <section
+                aria-label="Camino y resumen de la simulación"
+                className="rounded-card border border-hairline bg-bg-surface"
+            >
+                <div className="border-b border-hairline px-4 py-4 sm:px-5">
+                    <h2 className="label mb-3">Camino de planificaciones</h2>
+                    <CaminoPlanificaciones camino={camino} />
                 </div>
+                <dl className="grid grid-cols-2 px-4 py-4 sm:grid-cols-5 sm:px-5">
+                    {metricas.map((metrica, index) => (
+                        <Metric
+                            key={metrica.label}
+                            label={metrica.label}
+                            value={metrica.value}
+                            hint={metrica.hint}
+                            valueClassName={cn(metrica.valueClassName)}
+                            className={cn(METRICA_CLASES[index])}
+                        />
+                    ))}
+                </dl>
+            </section>
 
-                {planEstudios.anios.length === 0 ? (
-                    <div className="text-center py-12 text-text-muted">
-                        <p className="text-sm mb-2">
-                            Esta carrera no tiene plan de estudios cargado
-                        </p>
-                        <p className="text-sm">
-                            Contactá a un administrador para configurar el plan
-                            de estudios.
-                        </p>
-                    </div>
-                ) : vista === 'arbol' ? (
-                    <PlanEstudiosTree
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) =>
-                            setMateriaSeleccionada(materia)
-                        }
-                        expandirSignal={expandirSignal}
-                        contraerSignal={contraerSignal}
-                    />
-                ) : vista === 'tabla' ? (
-                    <PlanEstudiosTabla
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) =>
-                            setMateriaSeleccionada(materia)
-                        }
-                    />
-                ) : (
-                    <MapaCorrelativas
-                        materias={planEstudios.materias}
-                        onMateriaClick={(materia) =>
-                            setMateriaSeleccionada(materia)
-                        }
-                    />
-                )}
-            </Card>
-
-            <MateriaDetailModal
-                isOpen={!!materiaSeleccionada}
-                onClose={() => setMateriaSeleccionada(null)}
-                materia={materiaSeleccionada}
+            <PlanViewer
+                planEstudios={planEstudios}
+                storageKey="planificacion-progreso-vista"
+                vistaPorDefecto="correlativas"
                 mostrarNota={false}
                 mostrarTipoAprobacion={false}
             />
@@ -423,37 +302,21 @@ export default ProgresoPlanificacionPage;
 
 function ProgresoPlanificacionSkeleton() {
     return (
-        <div className="space-y-6">
-            <div className="flex items-start gap-4">
-                <Skeleton className="h-8 w-20" />
-                <div className="space-y-2">
-                    <Skeleton className="h-4 w-64" />
-                    <Skeleton className="h-8 w-56" />
-                    <Skeleton className="h-4 w-48" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-64 max-w-full" />
+                <Skeleton className="h-9 w-56 max-w-full" />
+                <Skeleton className="h-4 w-72 max-w-full" />
+                <div className="flex items-center gap-2 pt-2">
+                    <Skeleton className="h-6 w-32" />
+                    <Skeleton className="h-4 w-60 max-w-full" />
                 </div>
             </div>
-            <Skeleton className="h-16 w-full rounded-md" />
-            <Card>
-                <div className="space-y-4">
-                    <Skeleton className="h-4 w-48" />
-                    <div className="flex gap-2">
-                        <Skeleton className="h-6 w-20" />
-                        <Skeleton className="h-6 w-20" />
-                        <Skeleton className="h-6 w-20" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                        {[...Array(4)].map((_, i) => (
-                            <Skeleton key={i} className="h-20 w-full" />
-                        ))}
-                    </div>
-                </div>
-            </Card>
+            <Skeleton className="h-44 w-full rounded-card" />
             <div className="flex justify-end">
-                <Skeleton className="h-9 w-80" />
+                <Skeleton className="h-9 w-80 max-w-full" />
             </div>
-            <Card>
-                <Skeleton className="h-96 w-full" />
-            </Card>
+            <Skeleton className="h-96 w-full rounded-card" />
         </div>
     );
 }

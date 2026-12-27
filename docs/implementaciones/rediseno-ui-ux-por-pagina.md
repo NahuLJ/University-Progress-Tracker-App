@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes) y **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) implementadas. Pendientes **F3–F5**.
+> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria como timeline y `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. Pendientes **F4–F5**.
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -588,7 +588,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 | **F0. Documento y base visual** | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>` | S–M | — |
 | **F1. Shell y componentes** | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar | M | F0 |
 | **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
-| **F3. Planificación** | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
+| **F3. Planificación** ✅ | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
 | **F4. Catálogo y admin** | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición, 404 | L | F1 |
 | **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual | M | F2–F4 |
 

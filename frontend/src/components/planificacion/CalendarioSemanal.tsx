@@ -1,7 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { Fragment, useMemo, useState } from 'react';
 import { usePlanificacionStore } from '../../store/planificacion.store';
 import { BloqueHorarioCelda } from './BloqueHorarioCelda';
 import { MateriaDisponibleList } from './MateriaDisponibleList';
+import { ResumenCarga } from './ResumenCarga';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { Icon } from '../ui/Icon';
+import { Modal } from '../ui/Modal';
+import { cn } from '../../utils/cn';
 import { horasAsignadas } from '../../types/planificacion.types';
 import type { MateriaEnCelda } from '../../types/planificacion.types';
 
@@ -32,10 +38,24 @@ const BLOQUES = [
 export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: CalendarioSemanalProps) {
     const celdas = usePlanificacionStore((s) => s.celdas);
     const materiasDisponibles = usePlanificacionStore((s) => s.materiasDisponibles);
+    const draggedMateriaId = usePlanificacionStore((s) => s.draggedMateriaId);
+    const draggedFromKey = usePlanificacionStore((s) => s.draggedFromKey);
+
+    const [diaMovil, setDiaMovil] = useState<string>('Lunes');
+    const [mostrarPanel, setMostrarPanel] = useState(false);
 
     const materiasDisponiblesFiltradas = useMemo(() => {
-        return materiasDisponibles.filter((m) => horasAsignadas(m.materiaId, celdas) < m.cargaHoraria);
+        return materiasDisponibles.filter(
+            (m) => horasAsignadas(m.materiaId, celdas) < m.cargaHoraria,
+        );
     }, [materiasDisponibles, celdas]);
+
+    const materiaSeleccionada = useMemo(() => {
+        if (draggedMateriaId === null || draggedFromKey !== null) return null;
+        return materiasDisponibles.find((m) => m.materiaId === draggedMateriaId) ?? null;
+    }, [draggedMateriaId, draggedFromKey, materiasDisponibles]);
+
+    const diaActual = DIAS.find((d) => d.id === diaMovil) ?? DIAS[0];
 
     const handleDrop = (bloqueId: number, dia: string, materiaId: number) => {
         usePlanificacionStore.getState().asignarMateria(bloqueId, dia, materiaId);
@@ -53,66 +73,185 @@ export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: Calendario
         }
     };
 
-    const gridItems: React.ReactNode[] = [];
-
-    gridItems.push(
-        <div key="header-time" className="font-semibold p-2 text-sm bg-bg-surface-secondary text-text-subtle" style={{ gridColumn: 1, gridRow: 1 }}>
-            Horario
-        </div>,
-    );
-
-    DIAS.forEach((dia, i) => {
-        gridItems.push(
-            <div key={`header-${dia.id}`} className="font-semibold p-2 text-sm text-center bg-bg-surface-secondary text-text-subtle" style={{ gridColumn: i + 2, gridRow: 1 }}>
-                {dia.corto}
-            </div>,
-        );
-    });
-
-    BLOQUES.forEach((bloque) => {
-        gridItems.push(
-            <div key={`time-${bloque.id}`} className="px-2 h-12 text-sm text-text-muted font-medium flex items-center" style={{ gridColumn: 1, gridRow: bloque.id + 1 }}>
-                {bloque.label}
-            </div>,
-        );
-
-        DIAS.forEach((dia, i) => {
-            const key = `${bloque.id}-${dia.id}`;
-            const materia = celdas[key] ?? null;
-
-            gridItems.push(
-                <BloqueHorarioCelda
-                    key={key}
-                    bloqueId={bloque.id}
-                    dia={dia.id}
-                    materia={materia}
-                    onDrop={handleDrop}
-                    onMoveDrop={handleMoveDrop}
-                    onBeforeQuitar={onBeforeQuitar}
-                    idsCompletadas={idsCompletadas}
-                    style={{ gridColumn: i + 2, gridRow: bloque.id + 1 }}
-                />,
-            );
-        });
-    });
+    const cancelarSeleccion = () => {
+        const state = usePlanificacionStore.getState();
+        state.setDraggedMateriaId(null);
+        state.setDraggedFromKey(null);
+    };
 
     return (
-        <div className="flex gap-4 items-stretch">
-            <div className="w-72 flex-shrink-0">
+        <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+            <Card
+                padding="none"
+                className="hidden max-h-[660px] min-h-0 flex-col overflow-hidden lg:flex"
+            >
                 <MateriaDisponibleList materias={materiasDisponiblesFiltradas} />
-            </div>
+                <div className="shrink-0 border-t border-hairline p-4">
+                    <ResumenCarga />
+                </div>
+            </Card>
 
-            <div className="flex-1 min-w-0 flex flex-col">
-                <div className="flex-1 overflow-x-auto">
+            <Card
+                padding="none"
+                className="flex min-w-0 flex-col overflow-hidden lg:max-h-[660px]"
+            >
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
+                    {materiaSeleccionada ? (
+                        <p className="text-xs text-accent-text" role="status">
+                            {materiaSeleccionada.codigo} · {materiaSeleccionada.nombre}: tocá un
+                            bloque para ubicarla.
+                        </p>
+                    ) : (
+                        <p className="text-xs text-text-muted">
+                            Elegí una materia y hacé clic en un bloque, o arrastrala al
+                            calendario.
+                        </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                        {materiaSeleccionada && (
+                            <Button variant="ghost" size="sm" onClick={cancelarSeleccion}>
+                                Cancelar selección
+                            </Button>
+                        )}
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="lg:hidden"
+                            onClick={() => setMostrarPanel(true)}
+                        >
+                            <Icon name="plus" className="h-4 w-4" />
+                            Agregar materia
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="space-y-3 p-3 lg:hidden">
+                    <div className="grid grid-cols-6 gap-1" role="group" aria-label="Elegir día">
+                        {DIAS.map((dia) => {
+                            const activo = dia.id === diaActual.id;
+                            return (
+                                <button
+                                    key={dia.id}
+                                    type="button"
+                                    aria-pressed={activo}
+                                    aria-label={dia.id}
+                                    onClick={() => setDiaMovil(dia.id)}
+                                    className={cn(
+                                        'min-h-11 rounded-control border text-xs font-medium transition-colors',
+                                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+                                        activo
+                                            ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
+                                            : 'border-hairline text-text-muted hover:text-text-default',
+                                    )}
+                                >
+                                    {dia.corto}
+                                </button>
+                            );
+                        })}
+                    </div>
+
                     <div
-                        className="grid grid-cols-[auto_repeat(6,1fr)] gap-1 min-w-[600px]"
+                        className="grid grid-cols-[52px_minmax(0,1fr)] gap-1"
                         onDragLeave={handleGridDragLeave}
                         onDrop={handleGridDragLeave}
                     >
-                        {gridItems}
+                        <div className="px-1 pb-1 text-xs text-text-muted">Hora</div>
+                        <div className="px-1 pb-1 text-xs font-medium text-text-subtle">
+                            {diaActual.id}
+                        </div>
+                        {BLOQUES.map((bloque) => {
+                            const key = `${bloque.id}-${diaActual.id}`;
+                            const materia = celdas[key] ?? null;
+                            return (
+                                <Fragment key={bloque.id}>
+                                    <div className="flex min-h-12 items-center font-mono text-xs tabular-nums text-text-muted">
+                                        {bloque.label}
+                                    </div>
+                                    <BloqueHorarioCelda
+                                        key={key}
+                                        bloqueId={bloque.id}
+                                        dia={diaActual.id}
+                                        materia={materia}
+                                        onDrop={handleDrop}
+                                        onMoveDrop={handleMoveDrop}
+                                        onBeforeQuitar={onBeforeQuitar}
+                                        idsCompletadas={idsCompletadas}
+                                    />
+                                </Fragment>
+                            );
+                        })}
                     </div>
                 </div>
-            </div>
+
+                <div className="hidden min-h-0 flex-1 overflow-auto p-3 lg:block">
+                    <div
+                        className="grid min-w-[680px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
+                        onDragLeave={handleGridDragLeave}
+                        onDrop={handleGridDragLeave}
+                    >
+                        <div
+                            className="rounded-control bg-bg-surface-secondary p-2 text-xs font-medium text-text-subtle"
+                            style={{ gridColumn: 1, gridRow: 1 }}
+                        >
+                            Horario
+                        </div>
+                        {DIAS.map((dia, i) => (
+                            <div
+                                key={`header-${dia.id}`}
+                                className="rounded-control bg-bg-surface-secondary p-2 text-center text-xs font-medium text-text-subtle"
+                                style={{ gridColumn: i + 2, gridRow: 1 }}
+                            >
+                                {dia.corto}
+                            </div>
+                        ))}
+                        {BLOQUES.map((bloque) => (
+                            <Fragment key={bloque.id}>
+                                <div
+                                    className="flex min-h-12 items-center font-mono text-xs tabular-nums text-text-muted"
+                                    style={{ gridColumn: 1, gridRow: bloque.id + 1 }}
+                                >
+                                    {bloque.label}
+                                </div>
+                                {DIAS.map((dia, i) => {
+                                    const key = `${bloque.id}-${dia.id}`;
+                                    const materia = celdas[key] ?? null;
+                                    return (
+                                        <BloqueHorarioCelda
+                                            key={key}
+                                            bloqueId={bloque.id}
+                                            dia={dia.id}
+                                            materia={materia}
+                                            onDrop={handleDrop}
+                                            onMoveDrop={handleMoveDrop}
+                                            onBeforeQuitar={onBeforeQuitar}
+                                            idsCompletadas={idsCompletadas}
+                                            style={{ gridColumn: i + 2, gridRow: bloque.id + 1 }}
+                                        />
+                                    );
+                                })}
+                            </Fragment>
+                        ))}
+                    </div>
+                </div>
+            </Card>
+
+            <Modal
+                isOpen={mostrarPanel}
+                onClose={() => setMostrarPanel(false)}
+                title="Agregar materia"
+                size="lg"
+            >
+                <div className="flex max-h-[70vh] flex-col gap-4">
+                    <MateriaDisponibleList
+                        materias={materiasDisponiblesFiltradas}
+                        onSeleccionar={() => setMostrarPanel(false)}
+                        mostrarTitulo={false}
+                    />
+                    <div className="shrink-0 border-t border-hairline pt-4">
+                        <ResumenCarga />
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 }
