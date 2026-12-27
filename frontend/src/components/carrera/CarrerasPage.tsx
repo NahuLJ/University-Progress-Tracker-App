@@ -1,16 +1,23 @@
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { carrerasService } from '../../services/carreras.service';
 import { useAuthStore } from '../../store/auth.store';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import { Card } from '../ui/Card';
 import { Skeleton } from '../ui/Skeleton';
 import { QueryError } from '../common/QueryError';
 import { CarreraCard } from './CarreraCard';
 import { Icon } from '../ui/Icon';
+import { useState } from 'react';
 
 export function CarrerasPage() {
     const usuario = useAuthStore((s) => s.usuario);
     const usuarioId = usuario?.id ?? usuario?.usuarioId;
     const queryClient = useQueryClient();
+
+    const [tab, setTab] = useState<'mis-carreras' | 'explorar'>('mis-carreras');
+
+    // Estado local para búsqueda en modo Explorar
+    const [search, setSearch] = useState('');
 
     const activas = useInfiniteQuery({
         queryKey: ['carreras', 'activas', usuarioId],
@@ -67,10 +74,20 @@ export function CarrerasPage() {
 
     const activasList = activas.data?.pages.flatMap(p => p.data) ?? [];
     const totalActivas = activas.data?.pages[0]?.total ?? 0;
-    const inactivasList = inactivas.data?.pages.flatMap(p => p.data) ?? [];
-    const totalInactivas = inactivas.data?.pages[0]?.total ?? 0;
     const restantes = disponibles.data?.pages.flatMap(p => p.data) ?? [];
     const totalDisponibles = disponibles.data?.pages[0]?.total ?? 0;
+
+    // Filtrar carreras disponibles en modo explorar
+    const filtradas = totalDisponibles > 0
+        ? restantes.filter((c: any) =>
+            c.nombre.toLowerCase().includes(search.toLowerCase()) ||
+            (c.codigo && c.codigo.toLowerCase().includes(search.toLowerCase()))
+          )
+        : [];
+
+    // Para el modo "Mis carreras", filtrar de la lista completa
+    const activasDelUsuario = activasList.filter((insc: any) => insc.activo !== false);
+    const inactivasDelUsuario = activasList.filter((insc: any) => insc.activo === false);
 
     return (
         <div className="space-y-10">
@@ -79,115 +96,112 @@ export function CarrerasPage() {
                 <p className="text-sm text-text-muted">Gestioná tus inscripciones y explorá el catálogo.</p>
             </div>
 
-            <section>
-                <h2 className="text-sm font-semibold text-text-default mb-3 flex items-center gap-2">
-                    Mis carreras
-                    <span className="badge badge-info">{totalActivas + totalInactivas}</span>
-                </h2>
+            <SegmentedControl
+                value={tab}
+                onChange={setTab}
+                options={[
+                    { value: 'mis-carreras', label: 'Mis carreras' },
+                    { value: 'explorar', label: 'Explorar' },
+                ]}
+                ariaLabel="Vista de carreras"
+            />
 
-                {activasList.length > 0 && (
-                    <div className="mb-6">
-                        <div className="flex items-center gap-2 mb-3">
-                            <h3 className="label">Activas</h3>
-                            <span className="badge badge-info">{totalActivas}</span>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {activasList.map((insc: any) => (
-                                <CarreraCard
-                                    key={insc.usuarioCarreraId}
-                                    carrera={insc.carrera}
-                                    inscripto
-                                    fechaInicio={insc.fechaInicio}
-                                />
-                            ))}
-                        </div>
-                        {activas.hasNextPage && (
-                            <div className="flex justify-center mt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => activas.fetchNextPage()}
-                                    disabled={activas.isFetchingNextPage}
-                                    className="btn-ghost flex items-center gap-2"
-                                >
-                                    {activas.isFetchingNextPage ? (
-                                        <>
-                                            <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                            Cargando…
-                                        </>
-                                    ) : (
-                                        'Ver más activas'
-                                    )}
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
+            {tab === 'mis-carreras' && (
+                <section>
+                    <h2 className="text-sm font-semibold text-text-default mb-3 flex items-center gap-2">
+                        Mis carreras
+                        <span className="badge badge-info">{activasDelUsuario.length + inactivasDelUsuario.length}</span>
+                    </h2>
 
-                {inactivasList.length > 0 && (
-                    <div>
-                    <div className="flex items-center gap-2 mb-3">
-                        <h3 className="label">Desinscriptas</h3>
-                        <span className="badge badge-info">{totalInactivas}</span>
-                    </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {inactivasList.map((insc: any) => (
-                                <CarreraCard
-                                    key={insc.usuarioCarreraId}
-                                    carrera={insc.carrera}
-                                    desinscripto
-                                    fechaInicio={insc.fechaInicio}
-                                />
-                            ))}
-                        </div>
-                        {inactivas.hasNextPage && (
-                            <div className="flex justify-center mt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => inactivas.fetchNextPage()}
-                                    disabled={inactivas.isFetchingNextPage}
-                                    className="btn-ghost flex items-center gap-2"
-                                >
-                                    {inactivas.isFetchingNextPage ? (
-                                        <>
-                                            <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                            Cargando…
-                                        </>
-                                    ) : (
-                                        'Ver más desinscriptas'
-                                    )}
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {activasList.length === 0 && inactivasList.length === 0 && (
-                    <Card>
-                        <p className="text-text-muted text-center py-6">
-                            Aún no estás inscripto en ninguna carrera.
-                        </p>
-                    </Card>
-                )}
-            </section>
-
-            <section>
-                <h2 className="text-sm font-semibold text-text-default mb-3 flex items-center gap-2">
-                    Carreras disponibles
-                    <span className="badge badge-info">{totalDisponibles}</span>
-                </h2>
-                {restantes.length === 0 && !disponibles.isFetching ? (
-                    <Card>
-                        <p className="text-text-muted text-center py-6">
-                            No hay más carreras disponibles para inscribirte.
-                        </p>
-                    </Card>
-                ) : (
                     <div className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {restantes.map((carrera: any) => (
-                                <CarreraCard key={carrera.carreraId} carrera={carrera} />
-                            ))}
+                        {activasDelUsuario.length > 0 && (
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <h3 className="label">Activas</h3>
+                                    <span className="badge badge-info">{totalActivas}</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {activasDelUsuario.map((insc: any) => (
+                                        <CarreraCard
+                                            key={insc.usuarioCarreraId}
+                                            carrera={insc.carrera}
+                                            inscripto
+                                            fechaInicio={insc.fechaInicio}
+                                            mostrarProgreso
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {inactivasDelUsuario.length > 0 && (
+                            <div>
+                                <div className="flex items-center gap-2 mb-3">
+                                    <h3 className="label">Desinscriptas</h3>
+                                    <span className="badge badge-info">{inactivasDelUsuario.length}</span>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {inactivasDelUsuario.map((insc: any) => (
+                                        <CarreraCard
+                                            key={insc.usuarioCarreraId}
+                                            carrera={insc.carrera}
+                                            desinscripto
+                                            fechaInicio={insc.fechaInicio}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {activasDelUsuario.length === 0 && inactivasDelUsuario.length === 0 && (
+                            <Card>
+                                <p className="text-text-muted text-center py-6">
+                                    Aún no estás inscripto en ninguna carrera.
+                                </p>
+                            </Card>
+                        )}
+                    </div>
+                </section>
+            )}
+
+            {tab === 'explorar' && (
+                <section>
+                    <h2 className="text-sm font-semibold text-text-default mb-3 flex items-center gap-2">
+                        Carreras disponibles
+                        <span className="badge badge-info">{totalDisponibles}</span>
+                    </h2>
+
+                    <div className="space-y-6">
+                        {/* Campo de búsqueda solo en modo explorar */}
+                        <div className="relative">
+                            <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                            <input
+                                type="search"
+                                aria-label="Buscar carreras por nombre o código"
+                                name="buscar-carreras"
+                                autoComplete="off"
+                                spellCheck={false}
+                                placeholder="Buscar carreras por nombre o código…"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                className="input pl-10"
+                            />
                         </div>
+
+                        {filtradas.length === 0 && !disponibles.isFetching ? (
+                            <Card>
+                                <p className="text-text-muted text-center py-6">
+                                    No hay carreras disponibles que coincidan con tu búsqueda.
+                                </p>
+                            </Card>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {filtradas.map((carrera: any) => (
+                                    <CarreraCard key={carrera.carreraId} carrera={carrera} />
+                                ))}
+                            </div>
+                        )}
+
                         {disponibles.hasNextPage && (
                             <div className="flex justify-center">
                                 <button
@@ -208,8 +222,8 @@ export function CarrerasPage() {
                             </div>
                         )}
                     </div>
-                )}
-            </section>
+                </section>
+            )}
         </div>
     );
 }
