@@ -285,7 +285,7 @@ export function MainLayout() {
                     ref={menuButtonRef}
                     type="button"
                     onClick={() => setMobileOpen(true)}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                     title="Abrir menú"
                     aria-label="Abrir menú de navegación"
                     aria-expanded={mobileOpen}

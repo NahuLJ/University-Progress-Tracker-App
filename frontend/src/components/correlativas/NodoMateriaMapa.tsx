@@ -135,7 +135,7 @@ export function NodoMateriaMapa({
                             onFocus(nodo);
                         }}
                         className={cn(
-                            'inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-8 sm:w-8',
+                            'inline-flex h-11 w-11 items-center justify-center rounded-md border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10',
                             enfocado
                                 ? 'border-accent-primary bg-accent-primary/20 text-accent-text'
                                 : 'border-hairline bg-bg-surface-secondary text-text-default hover:border-text-muted/40',
@@ -154,9 +154,9 @@ export function NodoMateriaMapa({
                             event.stopPropagation();
                             onEditarProgreso(nodo);
                         }}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-control text-text-muted transition-colors sm:h-10 sm:w-10
                             hover:bg-bg-surface-secondary hover:text-text-default
-                            focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-8 sm:w-8"
+                            focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                     >
                         <Icon name="edit" className="h-3.5 w-3.5" />
                     </button>

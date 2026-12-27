@@ -55,7 +55,7 @@ function TipoValor({
 }
 
 const ICON_BUTTON_BASE =
-    'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control transition-colors ' +
+    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control transition-colors sm:h-10 sm:w-10 ' +
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-bg-surface disabled:opacity-40 disabled:cursor-not-allowed';
 

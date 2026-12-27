@@ -8,6 +8,7 @@ import { Modal } from '../ui/Modal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
 import { CreditoActividadModal } from './CreditoActividadModal';
+import { DropdownMenu } from '../ui/DropdownMenu';
 import type { ActividadCredito } from '../../types/creditos.types';
 
 type ActividadModalState = { modo: 'crear' } | { modo: 'editar'; actividad: ActividadCredito } | null;
@@ -154,37 +155,16 @@ export function CreditosCatalogoActividadesTab() {
                                         </Badge>
                                     </div>
 
-                                    <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
-                                        <button
-                                            type="button"
-                                            title="Editar"
-                                            aria-label={`Editar ${actividad.nombre}`}
-                                            onClick={() => abrirEditar(actividad)}
-                                            className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                        >
-                                            <Icon name="edit" className="w-4 h-4" />
-                                        </button>
-                                        {actividad.activo ? (
-                                            <button
-                                                type="button"
-                                                title="Eliminar"
-                                                aria-label={`Desactivar ${actividad.nombre}`}
-                                                onClick={() => setEliminarConfirm(actividad)}
-                                                className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                            >
-                                                <Icon name="delete" className="w-4 h-4" />
-                                            </button>
-                                        ) : (
-                                            <button
-                                                type="button"
-                                                title="Restaurar"
-                                                aria-label={`Restaurar ${actividad.nombre}`}
-                                                onClick={() => restaurarActividad.mutate(actividad.actividadCreditoId)}
-                                                className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                            >
-                                                <Icon name="restore" className="w-4 h-4" />
-                                            </button>
-                                        )}
+                                    <div className="flex items-center shrink-0 border-l border-hairline pl-3">
+                                        <DropdownMenu
+                                            triggerLabel={`Acciones para ${actividad.nombre}`}
+                                            items={[
+                                                { label: 'Editar actividad', icon: 'edit', onSelect: () => abrirEditar(actividad) },
+                                                actividad.activo
+                                                    ? { label: 'Desactivar actividad', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(actividad) }
+                                                    : { label: 'Restaurar actividad', icon: 'restore', onSelect: () => restaurarActividad.mutate(actividad.actividadCreditoId) },
+                                            ]}
+                                        />
                                     </div>
                                 </div>
                             ))}

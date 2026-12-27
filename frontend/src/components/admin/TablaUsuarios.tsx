@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useAdminUsuarios } from '../../hooks/useAdminUsuarios';
 import { useAuthStore } from '../../store/auth.store';
 import { Icon } from '../ui/Icon';
@@ -12,6 +12,7 @@ import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
 import { formatearFecha } from '../../utils/formato';
+import { DropdownMenu } from '../ui/DropdownMenu';
 import type { UsuarioAdminRow } from '../../types/usuario.types';
 
 const SORT_OPTIONS = [
@@ -163,50 +164,18 @@ export function TablaUsuarios() {
                                 )}
                             </div>
 
-                            <div className="flex min-h-11 items-center justify-end gap-1 border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                <Link
-                                    to={`/admin/usuarios/${usuario.usuarioId}`}
-                                    title="Ver detalle"
-                                    aria-label={`Ver detalle de ${usuario.nombre}`}
-                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    <Icon name="ver" className="w-4 h-4" />
-                                </Link>
-                                <button
-                                    type="button"
-                                    title="Editar"
-                                    aria-label={`Editar ${usuario.nombre}`}
-                                    onClick={() => abrirEdicion(usuario)}
-                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    <Icon name="edit" className="w-4 h-4" />
-                                </button>
-                                {usuario.activo ? (
-                                    <button
-                                        type="button"
-                                        title={usuario.usuarioId === currentUserId ? 'No podés desactivar tu propia cuenta' : 'Desactivar'}
-                                        aria-label={
-                                            usuario.usuarioId === currentUserId
-                                                ? 'No podés desactivar tu propia cuenta'
-                                                : `Desactivar ${usuario.nombre}`
-                                        }
-                                        onClick={() => setEliminarConfirm(usuario)}
-                                        disabled={usuario.usuarioId === currentUserId}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
-                                    >
-                                        <Icon name="delete" className="w-4 h-4" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        title="Restaurar"
-                                        aria-label={`Restaurar ${usuario.nombre}`}
-                                        onClick={() => restaurarUsuario.mutate(usuario.usuarioId)}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                    >
-                                        <Icon name="restore" className="w-4 h-4" />
-                                    </button>
-                                )}
+                            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                                <DropdownMenu
+                                    triggerLabel={`Acciones para ${usuario.nombre}`}
+                                    items={[
+                                        { label: 'Ver detalle', to: `/admin/usuarios/${usuario.usuarioId}`, icon: 'ver' },
+                                        { label: 'Editar nombre', icon: 'edit', onSelect: () => abrirEdicion(usuario) },
+                                        usuario.activo ? (usuario.usuarioId === currentUserId
+                                            ? { label: 'No podés desactivar tu propia cuenta', icon: 'delete', tone: 'danger', disabled: true }
+                                            : { label: 'Desactivar usuario', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(usuario) })
+                                            : { label: 'Restaurar usuario', icon: 'restore', onSelect: () => restaurarUsuario.mutate(usuario.usuarioId) },
+                                    ]}
+                                />
                             </div>
                         </div>
                     ))}

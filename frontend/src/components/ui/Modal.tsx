@@ -193,7 +193,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                         <button
                             type="button"
                             onClick={onClose}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
+                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                             aria-label="Cerrar modal"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

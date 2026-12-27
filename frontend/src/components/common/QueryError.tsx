@@ -18,7 +18,7 @@ export function QueryError({ error, onRetry }: QueryErrorProps) {
                 {onRetry && (
                     <button
                         onClick={onRetry}
-                        className="text-sm font-medium underline hover:no-underline"
+                        className="h-11 rounded-control px-3 text-sm font-medium underline underline-offset-4 hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
                     >
                         Reintentar
                     </button>

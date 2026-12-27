@@ -102,7 +102,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                     onClick={handleQuitarClick}
                     aria-label={`Quitar ${materia.nombre}`}
                     title="Quitar materia"
-                    className="absolute right-0.5 top-0.5 inline-flex h-10 w-10 items-center justify-center rounded opacity-100 transition-opacity hover:bg-accent-primary/20 hover:text-text-default focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent-text sm:h-7 sm:w-7 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+                    className="absolute right-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded opacity-100 transition-opacity hover:bg-accent-primary/20 hover:text-text-default focus:outline-none focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
                 >
                     <Icon name="close" className="h-3.5 w-3.5" />
                 </button>

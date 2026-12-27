@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useAdminMaterias } from '../../hooks/useAdminMaterias';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
@@ -9,6 +9,7 @@ import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { Modal } from '../ui/Modal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
+import { DropdownMenu } from '../ui/DropdownMenu';
 import type { MateriaAdminRow } from '../../types/materia.types';
 
 const SORT_OPTIONS = [
@@ -140,44 +141,17 @@ export function TablaMaterias() {
                                 )}
                             </div>
 
-                            <div className="flex min-h-11 items-center justify-end gap-1 border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                <Link
-                                    to={`/admin/materias/${materia.materiaId}`}
-                                    title="Ver detalle"
-                                    aria-label={`Ver detalle de ${materia.nombre}`}
-                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    <Icon name="ver" className="w-4 h-4" />
-                                </Link>
-                                <Link
-                                    to={`/admin/materias/${materia.materiaId}/editar`}
-                                    title="Editar"
-                                    aria-label={`Editar ${materia.nombre}`}
-                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    <Icon name="edit" className="w-4 h-4" />
-                                </Link>
-                                {materia.activo ? (
-                                    <button
-                                        type="button"
-                                        title="Eliminar"
-                                        aria-label={`Eliminar ${materia.nombre}`}
-                                        onClick={() => setEliminarConfirm(materia)}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                    >
-                                        <Icon name="delete" className="w-4 h-4" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        title="Restaurar"
-                                        aria-label={`Restaurar ${materia.nombre}`}
-                                        onClick={() => restaurarMateria.mutate(materia.materiaId)}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                    >
-                                        <Icon name="restore" className="w-4 h-4" />
-                                    </button>
-                                )}
+                            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                                <DropdownMenu
+                                    triggerLabel={`Acciones para ${materia.nombre}`}
+                                    items={[
+                                        { label: 'Ver detalle', to: `/admin/materias/${materia.materiaId}`, icon: 'ver' },
+                                        { label: 'Editar materia', to: `/admin/materias/${materia.materiaId}/editar`, icon: 'edit' },
+                                        materia.activo
+                                            ? { label: 'Desactivar materia', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(materia) }
+                                            : { label: 'Restaurar materia', icon: 'restore', onSelect: () => restaurarMateria.mutate(materia.materiaId) },
+                                    ]}
+                                />
                             </div>
                         </div>
                     ))}

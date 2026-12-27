@@ -108,7 +108,7 @@ function BotonContinuar({
             type="button"
             onClick={onClick}
             aria-label={`Continuar desde ${nombre}`}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-dashed border-accent-primary/50 bg-bg-surface px-3 py-1.5 text-xs font-medium text-accent-text transition-colors hover:border-accent-primary hover:bg-accent-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-control border border-dashed border-accent-primary/50 bg-bg-surface px-3 text-xs font-medium text-accent-text transition-colors hover:border-accent-primary hover:bg-accent-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:h-10"
         >
             <Icon name="plus" className="h-3.5 w-3.5" />
             Continuar desde acá
@@ -382,7 +382,7 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
                             disabled={zoom <= ZOOM_MIN}
                             aria-label="Alejar árbol"
                             title="Alejar"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-hairline text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-hairline text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Icon name="zoomOut" className="h-4 w-4" />
                         </button>
@@ -398,7 +398,7 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
                             disabled={zoom >= ZOOM_MAX}
                             aria-label="Acercar árbol"
                             title="Acercar"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-hairline text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-hairline text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <Icon name="zoomIn" className="h-4 w-4" />
                         </button>
@@ -429,7 +429,7 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
                                     botones[siguienteSeguro]?.focus();
                                 }}
                                 className={cn(
-                                    'inline-flex min-h-10 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                    'inline-flex h-11 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors sm:h-10',
                                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                                     mostrandoCompleto
                                         ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
@@ -457,7 +457,7 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
                                         botones[siguiente]?.focus();
                                     }}
                                     className={cn(
-                                        'inline-flex min-h-10 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                        'inline-flex h-11 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors sm:h-10',
                                         'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                                         !mostrandoCompleto && indiceSeguro === indice
                                             ? 'border-accent-primary bg-accent-primary/15 text-accent-text'

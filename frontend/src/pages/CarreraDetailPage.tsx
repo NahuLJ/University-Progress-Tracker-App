@@ -186,7 +186,7 @@ export function CarreraDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-5 flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0 flex-1 text-sm leading-relaxed text-text-subtle">
                         {planEstudios.anios.length} años de estudios
                         • {planEstudios.anios.reduce((acc: number, anio: { cuatrimestres: any[] }) => acc + anio.cuatrimestres.reduce((acc2: number, cuat: { materias: any[] }) => acc2 + cuat.materias.length, 0), 0)} materias totales

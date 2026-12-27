@@ -42,7 +42,7 @@ function FilaCarrera({
                         title="Reactivar inscripción"
                         aria-label={`Reactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onReactivar(inscripcion)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                     >
                         <Icon name="restore" className="w-4 h-4" />
                     </button>
@@ -53,7 +53,7 @@ function FilaCarrera({
                         title="Desactivar inscripción"
                         aria-label={`Desactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onDesactivar(inscripcion)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                     >
                         <Icon name="close" className="w-4 h-4" />
                     </button>
@@ -64,7 +64,7 @@ function FilaCarrera({
                         title="Eliminar definitivamente"
                         aria-label={`Eliminar definitivamente la inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onEliminar(inscripcion)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
                     >
                         <Icon name="delete" className="w-4 h-4" />
                     </button>

@@ -7,6 +7,7 @@ import { Modal } from '../ui/Modal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
 import { CreditoCategoriaModal } from './CreditoCategoriaModal';
+import { DropdownMenu } from '../ui/DropdownMenu';
 import type { CategoriaCredito } from '../../types/creditos.types';
 
 type CategoriaModalState = { modo: 'crear' } | { modo: 'editar'; categoria: CategoriaCredito } | null;
@@ -152,37 +153,16 @@ export function CreditosCatalogoCategoriasTab() {
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
-                                <button
-                                    type="button"
-                                    title="Editar"
-                                    aria-label={`Editar ${categoria.nombre}`}
-                                    onClick={() => abrirEditar(categoria)}
-                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                >
-                                    <Icon name="edit" className="w-4 h-4" />
-                                </button>
-                                {categoria.activo ? (
-                                    <button
-                                        type="button"
-                                        title="Eliminar"
-                                        aria-label={`Desactivar ${categoria.nombre}`}
-                                        onClick={() => setEliminarConfirm(categoria)}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                    >
-                                        <Icon name="delete" className="w-4 h-4" />
-                                    </button>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        title="Restaurar"
-                                        aria-label={`Restaurar ${categoria.nombre}`}
-                                        onClick={() => abrirRestaurar(categoria)}
-                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                    >
-                                        <Icon name="restore" className="w-4 h-4" />
-                                    </button>
-                                )}
+                            <div className="flex items-center shrink-0 border-l border-hairline pl-3">
+                                <DropdownMenu
+                                    triggerLabel={`Acciones para ${categoria.nombre}`}
+                                    items={[
+                                        { label: 'Editar categoría', icon: 'edit', onSelect: () => abrirEditar(categoria) },
+                                        categoria.activo
+                                            ? { label: 'Desactivar categoría', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(categoria) }
+                                            : { label: 'Restaurar categoría', icon: 'restore', onSelect: () => abrirRestaurar(categoria) },
+                                    ]}
+                                />
                             </div>
                         </div>
                     );

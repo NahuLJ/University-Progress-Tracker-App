@@ -141,7 +141,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaCorrelativaId}`}
-                                                    className="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default"
+                                                    className="inline-flex h-11 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
                                                 >
                                                     Ver materia
                                                 </Link>
@@ -171,7 +171,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaId}`}
-                                                    className="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default"
+                                                    className="inline-flex h-11 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
                                                 >
                                                     Ver materia
                                                 </Link>
