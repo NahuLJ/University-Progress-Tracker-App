@@ -45,10 +45,13 @@ export function DropdownMenu({
     const menuId = useId();
     const containerRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
-    const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const itemRefs = useRef<(HTMLButtonElement | HTMLAnchorElement | null)[]>([]);
 
     const enfocables = () =>
-        itemRefs.current.filter((el): el is HTMLButtonElement => Boolean(el) && !el?.disabled);
+        itemRefs.current.filter(
+            (el): el is HTMLButtonElement | HTMLAnchorElement =>
+                Boolean(el) && !(el instanceof HTMLButtonElement && el.disabled),
+        );
 
     const cerrar = (devolverFoco = false) => {
         setOpen(false);

@@ -19,6 +19,7 @@ import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
 import { useProgreso } from '../hooks/useProgreso';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useCarreraActiva } from '../hooks/useCarreras';
 import { useAuthStore } from '../store/auth.store';
 import type { ActualizarProgresoDto, Progreso } from '../types/progreso.types';
@@ -40,13 +41,24 @@ export function ProgresoPage() {
     const usuarioId = authUsuario?.id ?? authUsuario?.usuarioId;
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
+    const isMobile = useIsMobile();
 
     const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaProgreso>(
         'progreso-vista',
         'lista',
     );
     const vistaParam = searchParams.get('vista');
-    const vista: VistaProgreso = esVistaProgreso(vistaParam) ? vistaParam : vistaGuardada;
+    const vistaSeleccionada: VistaProgreso = esVistaProgreso(vistaParam)
+        ? vistaParam
+        : vistaGuardada;
+    const vista: VistaProgreso = isMobile && vistaSeleccionada === 'correlativas'
+        ? 'lista'
+        : vistaSeleccionada;
+    const opcionesVista = [
+        { value: 'lista' as const, label: 'Lista' },
+        { value: 'tabla' as const, label: 'Tabla' },
+        ...(!isMobile ? [{ value: 'correlativas' as const, label: 'Correlativas' }] : []),
+    ];
     const setVista = (nueva: VistaProgreso) => {
         setVistaGuardada(nueva);
         const next = new URLSearchParams(searchParams);
@@ -198,11 +210,7 @@ export function ProgresoPage() {
                         ariaLabel="Vista del progreso"
                         value={vista}
                         onChange={setVista}
-                        options={[
-                            { value: 'lista', label: 'Lista' },
-                            { value: 'tabla', label: 'Tabla' },
-                            { value: 'correlativas', label: 'Correlativas' },
-                        ]}
+                        options={opcionesVista}
                         className="self-start sm:self-auto"
                     />
                 </div>

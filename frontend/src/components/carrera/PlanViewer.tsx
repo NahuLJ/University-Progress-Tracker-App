@@ -9,6 +9,7 @@ import { PlanEstudiosTabla } from './PlanEstudiosTabla';
 import { MateriaDetailModal } from './MateriaDetailModal';
 import { MapaCorrelativas } from '../correlativas/MapaCorrelativas';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { useIsMobile } from '../../hooks/useIsMobile';
 import type { MateriaPlanEstudios, PlanEstudios } from '../../types/carrera.types';
 
 export type VistaPlan = 'arbol' | 'tabla' | 'correlativas';
@@ -45,13 +46,23 @@ export function PlanViewer({
     className,
 }: PlanViewerProps) {
     const [searchParams, setSearchParams] = useSearchParams();
+    const isMobile = useIsMobile();
     const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaPlan>(storageKey, vistaPorDefecto);
     const vistaParam = searchParams.get('vista');
-    const vistaActiva: VistaPlan = esVistaPlan(vistaParam)
+    const vistaSeleccionada: VistaPlan = esVistaPlan(vistaParam)
         ? vistaParam
         : VISTAS_VALIDAS.includes(vistaGuardada)
             ? vistaGuardada
             : vistaPorDefecto;
+    const vistaAlternativa = vistaPorDefecto === 'correlativas' ? 'arbol' : vistaPorDefecto;
+    const vistaActiva = isMobile && vistaSeleccionada === 'correlativas'
+        ? vistaAlternativa
+        : vistaSeleccionada;
+    const opcionesVista = [
+        { value: 'arbol' as const, label: 'Vista árbol' },
+        { value: 'tabla' as const, label: 'Vista tabla' },
+        ...(!isMobile ? [{ value: 'correlativas' as const, label: 'Vista correlativas' }] : []),
+    ];
 
     const [materiaSeleccionada, setMateriaSeleccionada] =
         useState<MateriaPlanEstudios | null>(null);
@@ -86,11 +97,7 @@ export function PlanViewer({
                         ariaLabel="Vista del plan de estudios"
                         value={vistaActiva}
                         onChange={cambiarVista}
-                        options={[
-                            { value: 'arbol', label: 'Vista árbol' },
-                            { value: 'tabla', label: 'Vista tabla' },
-                            { value: 'correlativas', label: 'Vista correlativas' },
-                        ]}
+                        options={opcionesVista}
                     />
                 </div>
             )}
