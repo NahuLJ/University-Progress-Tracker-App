@@ -1,37 +1,40 @@
 import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
+import { Alert } from '../components/ui/Alert';
+import { Button } from '../components/ui/Button';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
-import { Link } from 'react-router-dom';
-import { FiltroEstado, FiltroBusqueda, ProgresoStatsBar, CarrerasResumenList } from '../components/progreso';
+import { FiltroBusqueda, ResumenProgreso } from '../components/progreso';
 import { ProgresoTree } from '../components/progreso/ProgresoTree';
+import { ProgresoTable } from '../components/progreso/ProgresoTable';
 import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
 import { EditarProgresoModal } from '../components/progreso/EditarProgresoModal';
 import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
-import { SegmentedControl } from '../components/ui/SegmentedControl';
-import { Button } from '../components/ui/Button';
 import { useProgreso } from '../hooks/useProgreso';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useCarreraActiva } from '../hooks/useCarreras';
-import { useCarrerasResumen } from '../hooks/useCarrerasResumen';
-import { useCarreraStore } from '../store/carrera.store';
 import { useAuthStore } from '../store/auth.store';
-import { useQueryClient } from '@tanstack/react-query';
-import { Icon } from '../components/ui/Icon';
 import type { ActualizarProgresoDto, Progreso } from '../types/progreso.types';
 import type { MateriaPlanEstudios } from '../types/carrera.types';
 
+const TITULO = 'Progreso académico';
+const DESCRIPCION =
+    'Gestioná las materias que estás cursando, en progreso o completadas, y actualizá sus estados y notas.';
+
 export function ProgresoPage() {
-    const setUsuarioCarreraId = useCarreraStore((s) => s.setUsuarioCarreraId);
     const { usuarioCarreraId, isLoading: cargandoCarrera, carreraActiva } = useCarreraActiva();
-    const { data: resumenCarreras } = useCarrerasResumen();
     const authUsuario = useAuthStore((s) => s.usuario);
     const usuarioId = authUsuario?.id ?? authUsuario?.usuarioId;
     const queryClient = useQueryClient();
+    const [, setSearchParams] = useSearchParams();
 
-    const [vista, setVista] = useLocalStorage<'lista' | 'correlativas'>(
+    const [vista, setVista] = useLocalStorage<'lista' | 'tabla' | 'correlativas'>(
         'progreso-vista',
         'lista',
     );
@@ -68,7 +71,7 @@ export function ProgresoPage() {
     const progresoPorMateria = useMemo(
         () =>
             new Map<number, Progreso>(
-                progresosTodos.map((p: Progreso) => [p.materia.materiaId, p] as const),
+                (progresosTodos as Progreso[]).map((p) => [p.materia.materiaId, p] as const),
             ),
         [progresosTodos],
     );
@@ -79,108 +82,143 @@ export function ProgresoPage() {
 
     if (error) {
         return (
-            <QueryError
-                error={error}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['progreso', usuarioCarreraId] })}
-            />
+            <div className="space-y-6">
+                <PageHeader title={TITULO} description={DESCRIPCION} />
+                <QueryError
+                    error={error}
+                    onRetry={() =>
+                        queryClient.invalidateQueries({ queryKey: ['progreso', usuarioCarreraId] })
+                    }
+                />
+            </div>
         );
     }
 
     if (!usuarioCarreraId) {
-        return <EmptyState
-                iconName="books"
-            title="No tenés carreras registradas"
-            description="Inscribite a una carrera para registrar tu progreso académico."
-            action={<Link to="/carreras" className="btn-primary">Ver carreras</Link>}
-        />;
+        return (
+            <div className="space-y-6">
+                <PageHeader title={TITULO} description={DESCRIPCION} />
+                <EmptyState
+                    iconName="books"
+                    title="No tenés carreras registradas"
+                    description="Inscribite a una carrera para registrar tu progreso académico."
+                    action={
+                        <Link to="/carreras" className="btn-primary">
+                            Ver carreras
+                        </Link>
+                    }
+                />
+            </div>
+        );
     }
 
-    const carreraInactiva = carreraActiva && !carreraActiva.activo;
+    const carreraInactiva = Boolean(carreraActiva && !carreraActiva.activo);
+    const totalFiltrado = progresos.length;
+    const totalGeneral = progresosTodos.length;
+
+    const limpiarFiltros = () => {
+        setBusqueda('');
+        setFiltroEstado('todas');
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                next.delete('q');
+                next.delete('estado');
+                return next;
+            },
+            { replace: true },
+        );
+    };
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold text-text-default">Progreso Académico</h1>
-                <p className="text-sm text-text-muted mt-1">
-                    Gestioná las materias que estás cursando, en progreso o completadas, y actualizá sus estados y notas.
-                </p>
-            </div>
+            <PageHeader
+                title={TITULO}
+                description={DESCRIPCION}
+                meta={
+                    <>
+                        {carreraActiva?.carrera?.nombre && (
+                            <span className="text-sm text-text-subtle">
+                                {carreraActiva.carrera.nombre}
+                            </span>
+                        )}
+                        {carreraInactiva && (
+                            <span className="badge badge-warning">Solo lectura</span>
+                        )}
+                    </>
+                }
+            />
 
-            {resumenCarreras && resumenCarreras.length > 0 && (
-                <CarrerasResumenList
-                    carreras={resumenCarreras}
-                    usuarioCarreraIdActivo={usuarioCarreraId}
-                    onSeleccionar={setUsuarioCarreraId}
-                />
+            {carreraInactiva && (
+                <Alert variant="warning">
+                    <strong className="font-semibold">Carrera inactiva.</strong> No se pueden
+                    realizar modificaciones en el progreso de una carrera inactiva. Reactivala
+                    desde{' '}
+                    <Link
+                        to="/carreras"
+                        className="font-medium underline underline-offset-2 hover:no-underline"
+                    >
+                        Carreras
+                    </Link>{' '}
+                    para volver a editar tu progreso.
+                </Alert>
             )}
 
-            <Card>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <h2 className="text-sm font-semibold text-text-default">Distribución de Estados</h2>
-                    <ProgresoStatsBar totales={totales} />
-                </div>
-            </Card>
+            <ResumenProgreso
+                totales={totales}
+                filtroEstado={filtroEstado}
+                setFiltroEstado={setFiltroEstado}
+                mostrarFiltro={vista !== 'correlativas'}
+            />
 
             <div className="space-y-3">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    {vista === 'lista' ? (
-                        <div className="w-full sm:max-w-xs">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <div className="min-w-0 sm:max-w-xs sm:flex-1">
+                        {vista !== 'correlativas' && (
                             <FiltroBusqueda busqueda={busqueda} setBusqueda={setBusqueda} />
-                        </div>
-                    ) : (
-                        <div className="hidden sm:block" />
-                    )}
+                        )}
+                    </div>
                     <SegmentedControl
                         ariaLabel="Vista del progreso"
                         value={vista}
                         onChange={setVista}
                         options={[
-                            { value: 'lista', label: 'Vista lista' },
-                            { value: 'correlativas', label: 'Vista correlativas' },
+                            { value: 'lista', label: 'Lista' },
+                            { value: 'tabla', label: 'Tabla' },
+                            { value: 'correlativas', label: 'Correlativas' },
                         ]}
                         className="self-start sm:self-auto"
                     />
                 </div>
 
-                {vista === 'lista' && (
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <FiltroEstado filtroEstado={filtroEstado} setFiltroEstado={setFiltroEstado} />
-                        <div className="flex items-center gap-2">
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setExpandirSignal((prev) => prev + 1)}
-                            >
-                                Expandir todo
-                            </Button>
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setContraerSignal((prev) => prev + 1)}
-                            >
-                                Contraer todo
-                            </Button>
-                        </div>
+                {vista !== 'correlativas' && (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-xs text-text-muted" aria-live="polite">
+                            {totalFiltrado === totalGeneral
+                                ? `${totalGeneral} ${totalGeneral === 1 ? 'materia' : 'materias'}`
+                                : `${totalFiltrado} de ${totalGeneral} materias`}
+                        </p>
+                        {vista === 'lista' && (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setExpandirSignal((prev) => prev + 1)}
+                                >
+                                    Expandir todo
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setContraerSignal((prev) => prev + 1)}
+                                >
+                                    Contraer todo
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 )}
             </div>
-
-            {carreraInactiva && (
-                <Card className="border-status-danger/30 bg-status-danger/5">
-                    <div className="flex items-center gap-3 p-4">
-                        <div className="w-10 h-10 rounded-md bg-status-danger/20 flex items-center justify-center flex-shrink-0">
-                            <Icon name="warning" className="w-5 h-5 text-status-danger" />
-                        </div>
-                        <div>
-                            <h3 className="text-sm font-semibold text-status-danger">Carrera inactiva</h3>
-                            <p className="text-text-subtle mt-1">
-                                No se pueden realizar modificaciones en el progreso de carreras inactivas.
-                                Reactivá la carrera desde la sección de Carreras para volver a editar tu progreso.
-                            </p>
-                        </div>
-                    </div>
-                </Card>
-            )}
 
             {vista === 'lista' ? (
                 <ProgresoTree
@@ -191,20 +229,41 @@ export function ProgresoPage() {
                     progresoMap={Object.fromEntries(
                         (progresosTodos as Progreso[]).map((p) => [
                             p.materia.materiaId,
-                            { estado: p.estado.nombre, nota: p.nota, tipoAprobacion: p.tipoAprobacion },
+                            {
+                                estado: p.estado.nombre,
+                                nota: p.nota,
+                                tipoAprobacion: p.tipoAprobacion,
+                            },
                         ]),
                     )}
                     expandirSignal={expandirSignal}
                     contraerSignal={contraerSignal}
-                    readOnly={!!carreraInactiva}
+                    readOnly={carreraInactiva}
                     hayFiltros={busqueda.trim().length > 0 || filtroEstado !== 'todas'}
-                    onLimpiarFiltros={() => {
-                        setBusqueda('');
-                        setFiltroEstado('todas');
-                    }}
+                    onLimpiarFiltros={limpiarFiltros}
+                />
+            ) : vista === 'tabla' ? (
+                <ProgresoTable
+                    progresos={progresos}
+                    onSave={actualizar}
+                    isSaving={isSaving}
+                    carreraId={carreraActiva?.carrera?.carreraId}
+                    progresoMap={Object.fromEntries(
+                        (progresosTodos as Progreso[]).map((p) => [
+                            p.materia.materiaId,
+                            {
+                                estado: p.estado.nombre,
+                                nota: p.nota,
+                                tipoAprobacion: p.tipoAprobacion,
+                            },
+                        ]),
+                    )}
+                    readOnly={carreraInactiva}
+                    hayFiltros={busqueda.trim().length > 0 || filtroEstado !== 'todas'}
+                    onLimpiarFiltros={limpiarFiltros}
                 />
             ) : (
-                <Card className="overflow-hidden">
+                <Card padding="none" className="overflow-hidden">
                     {cargandoPlan ? (
                         <div className="space-y-3 p-6">
                             <Skeleton className="h-8 w-48" />
@@ -267,44 +326,44 @@ export default ProgresoPage;
 
 function ProgresoSkeleton() {
     return (
-        <div className="space-y-6">
-            <Skeleton className="h-8 w-64" />
-            <Card>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <Skeleton className="h-6 w-48" />
-                    <div className="flex gap-2">
-                        <Skeleton className="h-6 w-24" />
-                        <Skeleton className="h-6 w-24" />
-                        <Skeleton className="h-6 w-24" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="space-y-2">
+                <Skeleton className="h-9 w-64 max-w-full" />
+                <Skeleton className="h-4 w-full max-w-lg" />
+                <Skeleton className="h-4 w-40" />
+            </div>
+
+            <div className="rounded-card border border-hairline bg-bg-surface p-4">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="w-full space-y-2 lg:max-w-md">
+                        <Skeleton className="h-4 w-36" />
+                        <Skeleton className="h-1.5 w-full" />
                     </div>
-                </div>
-            </Card>
-            <div className="space-y-3">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Skeleton className="h-10 w-full sm:w-72" />
-                    <Skeleton className="h-8 w-64" />
-                </div>
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <Skeleton className="h-8 w-80 max-w-full" />
-                    <div className="flex gap-2">
-                        <Skeleton className="h-8 w-28" />
-                        <Skeleton className="h-8 w-28" />
-                    </div>
+                    <Skeleton className="h-11 w-full max-w-md sm:w-80" />
                 </div>
             </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <Skeleton className="h-11 w-full sm:h-10 sm:w-64" />
+                <Skeleton className="h-11 w-56 sm:h-9" />
+            </div>
+
             <div className="space-y-4">
-                {[...Array(10)].map((_, i) => (
-                    <Card key={i}>
-                        <div className="flex items-center space-x-4">
-                            <Skeleton className="h-6 w-6 rounded-full" />
-                            <Skeleton className="h-6 w-48" />
-                            <Skeleton className="h-6 w-20" />
-                            <Skeleton className="h-6 w-16" />
-                            <Skeleton className="h-6 w-20" />
-                            <Skeleton className="h-6 w-20" />
-                            <Skeleton className="h-8 w-16" />
+                {[...Array(3)].map((_, i) => (
+                    <div
+                        key={i}
+                        className="rounded-card border border-hairline bg-bg-surface p-4"
+                    >
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                            <Skeleton className="h-5 w-40" />
+                            <Skeleton className="h-4 w-28" />
                         </div>
-                    </Card>
+                        <div className="mt-4 space-y-2">
+                            {[...Array(3)].map((_, j) => (
+                                <Skeleton key={j} className="h-14 w-full" />
+                            ))}
+                        </div>
+                    </div>
                 ))}
             </div>
         </div>

@@ -2,15 +2,14 @@ import { RegisterForm } from '../components/auth/RegisterForm';
 
 export function RegisterPage() {
     return (
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div className="text-center">
-                    <h1 className="text-xl font-semibold text-text-default">Seguimiento Universitario</h1>
-                    <p className="mt-2 text-sm text-text-muted">Crea tu cuenta para continuar</p>
-                </div>
-                <div className="card p-8">
-                    <RegisterForm />
-                </div>
+        <div>
+            <h1 className="type-page-title">Crear cuenta</h1>
+            <p className="type-body mt-1.5 max-w-prose text-text-muted">
+                Empezá a organizar tu plan, tus correlativas, tus planificaciones de cuatrimestres
+                y tus créditos.
+            </p>
+            <div className="mt-8">
+                <RegisterForm />
             </div>
         </div>
     );

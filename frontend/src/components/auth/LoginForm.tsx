@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useLoginForm } from '../../hooks/useAuthForm';
 import { Input } from '../ui/Input';
 import { PasswordInput } from '../ui/PasswordInput';
@@ -15,17 +16,20 @@ export function LoginForm() {
             )}
 
             <Input
+                id="login-email"
                 label="Email"
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 spellCheck={false}
                 placeholder="tu@email.com"
+                autoFocus
                 error={errors.email?.message}
                 {...register('email')}
             />
 
             <PasswordInput
+                id="login-password"
                 label="Contraseña"
                 autoComplete="current-password"
                 placeholder="••••••••"
@@ -33,13 +37,18 @@ export function LoginForm() {
                 {...register('password')}
             />
 
-            <Button type="submit" loading={mutation.isPending} className="w-full">
-                Iniciar Sesión
+            <Button type="submit" size="lg" loading={mutation.isPending} className="w-full">
+                Iniciar sesión
             </Button>
 
             <p className="text-center text-sm text-text-muted">
                 ¿No tenés cuenta?{' '}
-                <a href="/registro" className="text-accent-text hover:underline">Registrate</a>
+                <Link
+                    to="/registro"
+                    className="font-medium text-accent-text underline-offset-2 hover:underline"
+                >
+                    Registrate
+                </Link>
             </p>
         </form>
     );

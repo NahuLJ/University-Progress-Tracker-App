@@ -16,7 +16,10 @@ import type { CSSProperties } from 'react';
 import { ChartTooltip } from './ChartTooltip';
 import { useTooltipPosition, type TooltipPosition } from '../../hooks/useTooltipPosition';
 import { usePieTooltip } from '../../hooks/usePieTooltip';
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import {
+    CHART_ANIMATION_DURATION,
+    useChartAnimation,
+} from '../../hooks/useChartAnimation';
 import { formatearPromedio } from '../../utils/formato';
 import type {
     NotasDistribucion,
@@ -40,13 +43,15 @@ const AXIS_TICK = {
 const BAR_ACTIVE_STYLE = { stroke: '#0B0E14', strokeWidth: 2 };
 
 const COLORES_NOTA: Record<string, string> = {
-    '4-5': '#64748b',
-    '6': '#8b5cf6',
-    '7': '#3b82f6',
-    '8': '#22d3ee',
-    '9': '#34d399',
-    '10': '#10b981',
+    '4-5': '#8B97A8', // status-neutral
+    '6': '#FBBF24', // status-warning
+    '7': '#38BDF8', // status-celeste
+    '8': '#A5B4FC', // accent-text
+    '9': '#34D399', // status-success
+    '10': '#34D399', // status-success
 };
+
+const ANIMATION_DURATION = CHART_ANIMATION_DURATION;
 
 function tooltipContent(pos: TooltipPosition | null) {
     return (props: any) => <ChartTooltip {...props} x={pos?.x} y={pos?.y} />;
@@ -60,7 +65,7 @@ function tooltipWrapperStyle(pos: TooltipPosition | null): CSSProperties | undef
 
 function ChartEmpty({ message }: { message: string }) {
     return (
-        <div className="h-[200px] flex items-center justify-center text-text-muted">
+        <div className="flex h-[200px] items-center justify-center text-text-muted">
             {message}
         </div>
     );
@@ -132,13 +137,18 @@ function ActivePieSlice(props: any) {
     );
 }
 
+interface ChartProps {
+    animacionKey?: string | number;
+}
+
 export function MateriasPorEstadoChart({
     data,
+    animacionKey = 'default',
 }: {
     data: Array<{ estado: EstadoMateria; cantidad: number }>;
-}) {
+} & ChartProps) {
     const { containerRef, hovered, onMouseMove, onMouseLeave } = usePieTooltip(data, 44, 72);
-    const reduceMotion = usePrefersReducedMotion();
+    const animar = useChartAnimation(`estado-${animacionKey}`);
 
     if (!data || data.length === 0) {
         return (
@@ -151,13 +161,8 @@ export function MateriasPorEstadoChart({
     const total = data.reduce((s, d) => s + d.cantidad, 0);
 
     return (
-        <Card
-            title="Distribución de materias"
-            subtitle="Materias según su estado de avance"
-            className="transition-colors hover:bg-bg-surface-secondary"
-        >
+        <Card title="Distribución de materias" subtitle="Materias según su estado de avance">
             <div
-                className="animate-fade-in"
                 ref={containerRef}
                 onMouseMove={onMouseMove}
                 onMouseLeave={onMouseLeave}
@@ -174,9 +179,9 @@ export function MateriasPorEstadoChart({
                             paddingAngle={2}
                             stroke="#0B0E14"
                             activeShape={<ActivePieSlice />}
-                            isAnimationActive={!reduceMotion}
+                            isAnimationActive={animar}
                             animationBegin={0}
-                            animationDuration={1200}
+                            animationDuration={ANIMATION_DURATION}
                             animationEasing="ease-out"
                         >
                             {data.map((d) => (
@@ -200,16 +205,16 @@ export function MateriasPorEstadoChart({
                     />
                 )}
             </div>
-            <div className="flex justify-center gap-4 mt-2">
+            <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
                 {data.map((d) => (
                     <div key={d.estado} className="flex items-center gap-1.5">
                         <span
-                            className="w-3 h-3 rounded-full shrink-0"
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
                             style={{ background: COLORES[d.estado] }}
                             aria-hidden="true"
                         />
-                        <span className="label">{d.estado}</span>
-                        <span className="label font-mono">
+                        <span className="text-xs text-text-subtle">{d.estado}</span>
+                        <span className="font-mono text-xs tabular-nums text-text-muted">
                             {d.cantidad} ({total > 0 ? Math.round((d.cantidad / total) * 100) : 0}%)
                         </span>
                     </div>
@@ -230,57 +235,58 @@ export function MateriasPorEstadoChart({
 
 export function NotasDistribucionChart({
     data,
+    animacionKey = 'default',
 }: {
     data: NotasDistribucion | undefined;
-}) {
+} & ChartProps) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
-    const reduceMotion = usePrefersReducedMotion();
+    const animar = useChartAnimation(`notas-${animacionKey}`);
 
     return (
-        <Card title="Distribución de notas" subtitle="Notas de materias aprobadas" className="transition-colors hover:bg-bg-surface-secondary">
+        <Card title="Distribución de notas" subtitle="Notas de materias aprobadas">
             {!data || data.rangos.length === 0 || data.materiasConNota === 0 ? (
                 <ChartEmpty message="Sin notas registradas" />
             ) : (
-                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
+                <div onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
                     <ResponsiveContainer width="100%" height={200}>
                         <BarChart data={data.rangos} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                            <CartesianGrid stroke="rgba(148,163,184,0.09)" vertical={false} />
+                            <CartesianGrid stroke="rgba(180,190,204,0.10)" vertical={false} />
                             <XAxis dataKey="rango" tick={AXIS_TICK} axisLine={false} tickLine={false} />
                             <YAxis allowDecimals={false} tick={AXIS_TICK} axisLine={false} tickLine={false} width={32} />
                             <Tooltip
                                 content={tooltipContent(pos)}
                                 wrapperStyle={tooltipWrapperStyle(pos)}
-                                cursor={{ fill: 'rgba(148,163,184,0.06)' }}
+                                cursor={{ fill: 'rgba(180,190,204,0.06)' }}
                             />
                             <Bar
                                 dataKey="cantidad"
                                 name="Materias"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[4, 4, 0, 0]}
-                                isAnimationActive={!reduceMotion}
+                                isAnimationActive={animar}
                                 animationBegin={0}
-                                animationDuration={900}
+                                animationDuration={ANIMATION_DURATION}
                                 animationEasing="ease-out"
                             >
                                 {data.rangos.map((r) => (
                                     <Cell
                                         key={r.rango}
-                                        fill={COLORES_NOTA[r.rango] ?? '#22d3ee'}
+                                        fill={COLORES_NOTA[r.rango] ?? '#A5B4FC'}
                                     />
                                 ))}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
-                    <div className="flex items-center justify-center gap-6 mt-2 label">
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs text-text-muted">
                         <span>
                             Promedio general:{' '}
-                            <span className="text-accent-cyan font-mono">
+                            <span className="font-mono text-accent-text">
                                 {formatearPromedio(data.promedioGeneral)}
                             </span>
                         </span>
                         <span>
                             Materias con nota:{' '}
-                            <span className="text-accent-cyan font-mono">
+                            <span className="font-mono text-accent-text">
                                 {data.materiasConNota}
                             </span>
                         </span>
@@ -298,9 +304,16 @@ export function NotasDistribucionChart({
     );
 }
 
-export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
+export function ProgresoPorAnioChart({
+    data,
+    animacionKey = 'default',
+    embedded = false,
+}: {
+    data: ProgresoPorAnio[];
+    embedded?: boolean;
+} & ChartProps) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
-    const reduceMotion = usePrefersReducedMotion();
+    const animar = useChartAnimation(`anio-${animacionKey}`);
 
     const anioTick = ({ x, y, payload }: any) => {
         const totalDelAnio = data.find((d) => d.anio === payload.value);
@@ -311,7 +324,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                     y={0}
                     dy={14}
                     textAnchor="middle"
-                    fill="#64748b"
+                    fill="#8492A6"
                     fontSize={12}
                     fontFamily="IBM Plex Mono, monospace"
                 >
@@ -323,8 +336,8 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                         y={0}
                         dy={29}
                         textAnchor="middle"
-                        fill="#94a3b8"
-                        fontSize={11}
+                        fill="#8492A6"
+                        fontSize={12}
                         fontFamily="IBM Plex Mono, monospace"
                     >
                         {totalDelAnio.completadas + totalDelAnio.enProceso + totalDelAnio.pendientes} materias
@@ -334,15 +347,15 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
         );
     };
 
-    return (
-        <Card title="Progreso por año" subtitle="Materias por año del plan" className="transition-colors hover:bg-bg-surface-secondary">
+    const body = (
+        <>
             {!data || data.length === 0 ? (
                 <ChartEmpty message="Sin datos de progreso por año" />
             ) : (
-                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
-                    <ResponsiveContainer width="100%" height={220}>
+                <div onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
+                    <ResponsiveContainer width="100%" height={240}>
                         <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                            <CartesianGrid stroke="rgba(148,163,184,0.09)" vertical={false} />
+                            <CartesianGrid stroke="rgba(180,190,204,0.10)" vertical={false} />
                             <XAxis
                                 dataKey="anio"
                                 tick={anioTick}
@@ -355,7 +368,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                             <Tooltip
                                 content={tooltipContent(pos)}
                                 wrapperStyle={tooltipWrapperStyle(pos)}
-                                cursor={{ fill: 'rgba(148,163,184,0.06)' }}
+                                cursor={{ fill: 'rgba(180,190,204,0.06)' }}
                             />
                             <Bar
                                 dataKey="completadas"
@@ -363,20 +376,20 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                                 fill="#34D399"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive={!reduceMotion}
+                                isAnimationActive={animar}
                                 animationBegin={0}
-                                animationDuration={900}
+                                animationDuration={ANIMATION_DURATION}
                                 animationEasing="ease-out"
                             />
                             <Bar
                                 dataKey="enProceso"
-                                name="En proceso"
+                                name="En curso"
                                 fill="#FBBF24"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive={!reduceMotion}
+                                isAnimationActive={animar}
                                 animationBegin={0}
-                                animationDuration={900}
+                                animationDuration={ANIMATION_DURATION}
                                 animationEasing="ease-out"
                             />
                             <Bar
@@ -385,102 +398,96 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                                 fill="#8B97A8"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive={!reduceMotion}
+                                isAnimationActive={animar}
                                 animationBegin={0}
-                                animationDuration={900}
+                                animationDuration={ANIMATION_DURATION}
                                 animationEasing="ease-out"
                             />
                         </BarChart>
                     </ResponsiveContainer>
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
+                        <span className="flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-full bg-status-success" aria-hidden="true" />
+                            Completadas
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-full bg-status-warning" aria-hidden="true" />
+                            En curso
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                            <span className="h-2.5 w-2.5 rounded-full bg-status-neutral" aria-hidden="true" />
+                            Pendientes
+                        </span>
+                    </div>
                 </div>
             )}
             {data && data.length > 0 && (
                 <ChartDataTable
-                    caption="Progreso por año del plan"
-                    columns={['Año', 'Completadas', 'En proceso', 'Pendientes']}
+                    caption="Avance por año del plan"
+                    columns={['Año', 'Completadas', 'En curso', 'Pendientes']}
                     rows={data.map((d) => [d.anio, d.completadas, d.enProceso, d.pendientes])}
                 />
             )}
+        </>
+    );
+
+    if (embedded) return body;
+
+    return (
+        <Card title="Avance por año" subtitle="Materias del plan por año y estado">
+            {body}
         </Card>
     );
 }
+
+const SKELETON_BLOCK = 'bg-bg-surface-secondary rounded motion-safe:animate-pulse';
 
 export function EstadisticasSkeleton() {
     return (
         <div className="space-y-6">
             <div className="space-y-2">
-                <div className="h-8 w-64 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                <div className="h-3 w-80 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                <div className={`h-8 w-56 ${SKELETON_BLOCK}`} />
+                <div className={`h-4 w-80 max-w-full ${SKELETON_BLOCK}`} />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
-                {[...Array(4)].map((_, i) => (
-                    <Card key={i} className="h-full">
-                        <div className="flex items-start">
-                            <div className="h-10 w-10 bg-bg-surface-secondary rounded-md motion-safe:animate-pulse shrink-0" />
-                            <div className="ml-4 space-y-2 w-full">
-                                <div className="h-3 w-24 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                                <div className="h-6 w-16 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                            </div>
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+                <Card className="lg:col-span-2">
+                    <div className="space-y-3">
+                        <div className={`h-3 w-24 ${SKELETON_BLOCK}`} />
+                        <div className={`h-6 w-48 ${SKELETON_BLOCK}`} />
+                        <div className={`h-10 w-20 ${SKELETON_BLOCK}`} />
+                        <div className={`h-4 w-full max-w-sm ${SKELETON_BLOCK}`} />
+                        <div className="flex gap-2 pt-2">
+                            <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
+                            <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
                         </div>
-                    </Card>
-                ))}
-            </div>
-
-            <Card className="h-full">
-                <div className="flex items-start">
-                    <div className="h-10 w-10 bg-bg-surface-secondary rounded-md motion-safe:animate-pulse shrink-0" />
-                    <div className="ml-4 w-full space-y-2">
-                        <div className="flex items-center justify-between">
-                            <div className="h-3 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                            <div className="h-3 w-8 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                        </div>
-                        <div className="h-2 w-full bg-bg-surface-secondary rounded-full motion-safe:animate-pulse" />
-                        <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                     </div>
-                </div>
-            </Card>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {[...Array(2)].map((_, i) => (
-                    <Card key={i}>
-                        <div className="space-y-2 mb-3">
-                            <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                            <div className="h-3 w-56 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                        </div>
-                        <div className="h-64 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                    </Card>
-                ))}
-            </div>
-
-            <Card>
-                <div className="space-y-2 mb-3">
-                    <div className="h-3 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                    <div className="h-3 w-48 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                </div>
-                <div className="h-56 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-            </Card>
-
-            <div>
-                <div className="h-4 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse mb-3" />
+                </Card>
                 <Card>
                     <div className="space-y-3">
-                        {[...Array(2)].map((_, i) => (
-                            <div
-                                key={i}
-                                className="flex items-center justify-between p-3 rounded-md border border-hairline"
-                            >
-                                <div className="h-4 w-48 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
-                                <div className="w-48 space-y-2">
-                                    <div className="h-3 w-20 bg-bg-surface-secondary rounded motion-safe:animate-pulse ml-auto" />
-                                    <div className="h-1.5 w-full bg-bg-surface-secondary rounded-full motion-safe:animate-pulse" />
-                                </div>
-                            </div>
-                        ))}
+                        <div className={`h-3 w-20 ${SKELETON_BLOCK}`} />
+                        <div className={`h-10 w-28 ${SKELETON_BLOCK}`} />
+                        <div className={`h-1.5 w-full ${SKELETON_BLOCK}`} />
+                        <div className={`h-4 w-36 ${SKELETON_BLOCK}`} />
                     </div>
                 </Card>
             </div>
+
+            <div className="rounded-card border border-hairline bg-bg-surface p-5">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    {[...Array(4)].map((_, i) => (
+                        <div key={i} className="space-y-2">
+                            <div className={`h-3 w-24 ${SKELETON_BLOCK}`} />
+                            <div className={`h-6 w-16 ${SKELETON_BLOCK}`} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <Card title="Avance por año">
+                <div className={`h-56 w-full ${SKELETON_BLOCK}`} />
+            </Card>
         </div>
     );
 }
+

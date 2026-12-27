@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MateriaProgresoRow } from './MateriaProgresoRow';
+import { ProgresoTableHeader } from './ProgresoTableHeader';
+import { agruparProgresos } from './agruparProgresos';
 import { Accordion } from '../ui/Accordion';
 import { Button } from '../ui/Button';
+import { EmptyState } from '../common/EmptyState';
 
 interface ProgresoTreeProps {
     progresos: any[];
@@ -28,25 +31,7 @@ export function ProgresoTree({
     hayFiltros = false,
     onLimpiarFiltros,
 }: ProgresoTreeProps) {
-    const grouped = useMemo(() => {
-        const map = new Map<number, Map<number, any[]>>();
-        for (const p of progresos) {
-            const anio = p.anio ?? 0;
-            const cuatrimestre = p.cuatrimestre ?? 0;
-            if (!map.has(anio)) map.set(anio, new Map());
-            const cmap = map.get(anio)!;
-            if (!cmap.has(cuatrimestre)) cmap.set(cuatrimestre, []);
-            cmap.get(cuatrimestre)!.push(p);
-        }
-        const result: { anio: number; cuatrimestres: { cuatrimestre: number; progresos: any[] }[] }[] = [];
-        for (const [anio, cmap] of [...map.entries()].sort((a, b) => a[0] - b[0])) {
-            const cuatrimestres = [...cmap.entries()]
-                .sort((a, b) => a[0] - b[0])
-                .map(([cuatrimestre, progresos]) => ({ cuatrimestre, progresos }));
-            result.push({ anio, cuatrimestres });
-        }
-        return result;
-    }, [progresos]);
+    const grouped = useMemo(() => agruparProgresos(progresos), [progresos]);
 
     const cuatKey = (anio: number, cuatrimestre: number) => `${anio}-${cuatrimestre}`;
 
@@ -89,59 +74,72 @@ export function ProgresoTree({
     }, [contraerSignal]);
 
     if (progresos.length === 0) {
-        return (
-            <div className="text-center py-12 text-text-muted">
-                {hayFiltros ? (
-                    <>
-                        <p className="mb-4">No hay materias que coincidan con la búsqueda o los filtros aplicados.</p>
-                        {onLimpiarFiltros && (
-                            <Button variant="outline" size="sm" onClick={onLimpiarFiltros}>
+        if (hayFiltros) {
+            return (
+                <EmptyState
+                    iconName="search"
+                    title="Sin resultados"
+                    description="No hay materias que coincidan con la búsqueda o el filtro de estado aplicado."
+                    action={
+                        onLimpiarFiltros && (
+                            <Button variant="outline" onClick={onLimpiarFiltros}>
                                 Limpiar filtros
                             </Button>
-                        )}
-                    </>
-                ) : (
-                    'No hay materias para mostrar'
-                )}
-            </div>
+                        )
+                    }
+                />
+            );
+        }
+        return (
+            <EmptyState
+                iconName="books"
+                title="No hay materias para mostrar"
+                description="Cuando tu plan de estudios tenga materias, vas a verlas acá."
+            />
         );
     }
 
     return (
         <div className="space-y-4">
             {grouped.map((anio) => (
-                <Accordion key={anio.anio} title={`${anio.anio}° Año`} open={aniosOpen[anio.anio] ?? true} onOpenChange={(open) => setAniosOpen((prev) => ({ ...prev, [anio.anio]: open }))}>
-                    <div className="space-y-2">
+                <Accordion
+                    key={anio.anio}
+                    title={`${anio.anio}° año`}
+                    open={aniosOpen[anio.anio] ?? true}
+                    onOpenChange={(open) => setAniosOpen((prev) => ({ ...prev, [anio.anio]: open }))}
+                >
+                    <div className="space-y-3">
                         {anio.cuatrimestres.map((cuat) => (
                             <Accordion
                                 key={cuatKey(anio.anio, cuat.cuatrimestre)}
-                                title={`${cuat.cuatrimestre}° Cuatrimestre`}
+                                title={`${cuat.cuatrimestre}° cuatrimestre`}
                                 open={cuatrimestresOpen[cuatKey(anio.anio, cuat.cuatrimestre)] ?? false}
-                                onOpenChange={(open) => setCuatrimestresOpen((prev) => ({ ...prev, [cuatKey(anio.anio, cuat.cuatrimestre)]: open }))}
+                                onOpenChange={(open) =>
+                                    setCuatrimestresOpen((prev) => ({
+                                        ...prev,
+                                        [cuatKey(anio.anio, cuat.cuatrimestre)]: open,
+                                    }))
+                                }
                             >
-                                <div className="space-y-1 pl-2">
-                                    <div className="grid grid-cols-12 gap-2 p-3 label">
-                                        <div className="col-span-1 text-center">Nro</div>
-                                        <div className="col-span-3 text-center">Materia</div>
-                                        <div className="col-span-2 text-center">Código</div>
-                                        <div className="col-span-1 text-center">Créd.</div>
-                                        <div className="col-span-2 text-center">Estado</div>
-                                        <div className="col-span-1 text-center">Nota</div>
-                                        <div className="col-span-1 text-center">Tipo</div>
-                                        <div className="col-span-1"></div>
+                                <div
+                                    role="table"
+                                    aria-label={`Materias de ${anio.anio}° año, ${cuat.cuatrimestre}° cuatrimestre`}
+                                >
+                                    <ProgresoTableHeader />
+                                    <div role="rowgroup" className="space-y-2 xl:space-y-0">
+                                        {cuat.progresos.map((progreso) => (
+                                            <MateriaProgresoRow
+                                                key={progreso.progresoId}
+                                                materia={progreso.materia}
+                                                progreso={progreso}
+                                                onSave={onSave}
+                                                isSaving={isSaving}
+                                                carreraId={carreraId}
+                                                progresoMap={progresoMap}
+                                                readOnly={readOnly}
+                                            />
+                                        ))}
                                     </div>
-                                    {cuat.progresos.map((progreso) => (
-                                        <MateriaProgresoRow
-                                            key={progreso.progresoId}
-                                            materia={progreso.materia}
-                                            progreso={progreso}
-                                            onSave={onSave}
-                                            isSaving={isSaving}
-                                            carreraId={carreraId}
-                                            progresoMap={progresoMap}
-                                            readOnly={readOnly}
-                                        />
-                                    ))}
                                 </div>
                             </Accordion>
                         ))}

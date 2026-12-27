@@ -24,10 +24,10 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
                     type={showPassword ? 'text' : 'password'}
                     autoComplete={autoComplete}
                     className={cn(
-                        'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default placeholder:text-text-muted/50 transition-colors duration-150',
+                        'min-h-11 w-full px-3 py-2 text-sm rounded-control bg-bg-surface-secondary border border-hairline text-text-default placeholder:text-text-muted/50 transition-colors duration-150',
                         'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus:border-accent-primary',
                         'disabled:bg-bg-surface-secondary disabled:text-text-muted disabled:cursor-not-allowed',
-                        'pr-10',
+                        'pr-12',
                         error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
                         className,
                     )}
@@ -38,7 +38,7 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
                 <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text rounded-sm"
+                    className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control text-text-muted transition-colors hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                     aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                     aria-pressed={showPassword}
                 >

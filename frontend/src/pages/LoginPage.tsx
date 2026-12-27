@@ -2,15 +2,13 @@ import { LoginForm } from '../components/auth/LoginForm';
 
 export function LoginPage() {
     return (
-        <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div className="text-center">
-                    <h1 className="text-xl font-semibold text-text-default">Seguimiento Universitario</h1>
-                    <p className="mt-2 text-sm text-text-muted">Inicia sesión para continuar</p>
-                </div>
-                <div className="card p-8">
-                    <LoginForm />
-                </div>
+        <div>
+            <h1 className="type-page-title">Iniciar sesión</h1>
+            <p className="type-body mt-1.5 max-w-prose text-text-muted">
+                Entrá para seguir tu avance académico y tus planificaciones de cuatrimestres.
+            </p>
+            <div className="mt-8">
+                <LoginForm />
             </div>
         </div>
     );

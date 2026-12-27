@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
+import { SubjectRow } from '../ui/SubjectRow';
 import { EditarProgresoModal } from './EditarProgresoModal';
 import { MateriaDetailModal } from '../carrera/MateriaDetailModal';
 import { materiasAdminService } from '../../services/carreras.service';
@@ -15,28 +15,6 @@ interface MateriaProgresoRowProps {
     carreraId?: number;
     progresoMap?: Record<number, { estado: string; nota: number | null; tipoAprobacion: string | null }>;
     readOnly?: boolean;
-}
-
-function chipClass(estado: string) {
-    if (estado === 'Completada') {
-        return 'badge badge-success';
-    }
-    if (estado === 'En Proceso') {
-        return 'badge badge-warning';
-    }
-    return 'badge badge-neutral';
-}
-
-function dotClass(estado: string) {
-    if (estado === 'Completada') return 'bg-status-success';
-    if (estado === 'En Proceso') return 'bg-status-warning';
-    return 'bg-status-neutral';
-}
-
-function notaClass(nota: number) {
-    if (nota >= 9) return 'nota-chip nota-alta';
-    if (nota >= 7) return 'nota-chip nota-media';
-    return 'nota-chip nota-baja';
 }
 
 export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carreraId, progresoMap, readOnly = false }: MateriaProgresoRowProps) {
@@ -74,82 +52,21 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
         onSave(progreso.progresoId, data);
     };
 
-    const puedeResetear = progreso.estado.nombre !== 'Pendiente';
-
     return (
-        <div className="grid grid-cols-12 gap-2 items-center p-3 hover:bg-bg-surface-secondary">
-            <span className="col-span-1 text-center text-text-muted font-mono text-sm tabular-nums">{progreso.orden}</span>
-            <button
-                type="button"
-                className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-text transition-colors rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                title={materia.nombre}
-                onClick={() => setModalDetalle(true)}
-            >
-                {materia.nombre}
-            </button>
-            <span className="col-span-2 flex items-center justify-center">
-                <span className="codigo-chip">{materia.codigo}</span>
-            </span>
-            <span className="col-span-1 text-center text-text-subtle text-sm">{materia.creditos}</span>
-
-            <div className="col-span-2 flex items-center justify-center">
-                <span className={`inline-flex items-center gap-1.5 ${chipClass(progreso.estado.nombre)}`}>
-                    <span className={`w-2 h-2 rounded-full ${dotClass(progreso.estado.nombre)}`} />
-                    {progreso.estado.nombre}
-                </span>
-            </div>
-
-            {progreso.estado.nombre === 'Completada' ? (
-                <>
-                    <span className="col-span-1 flex items-center justify-center">
-                        {progreso.nota != null ? (
-                            <span className={notaClass(progreso.nota)}>{progreso.nota}</span>
-                        ) : (
-                            <span className="text-text-subtle">—</span>
-                        )}
-                    </span>
-                    <span className="col-span-1 flex items-center justify-center">
-                        {progreso.tipoAprobacion ? (
-                            <span
-                                className={progreso.tipoAprobacion === 'Promocion' ? 'badge tipo-chip-promo' : 'badge tipo-chip-final'}
-                            >
-                                {progreso.tipoAprobacion === 'Promocion' ? 'Promoción' : 'Final'}
-                            </span>
-                        ) : (
-                            <span className="text-text-muted">—</span>
-                        )}
-                    </span>
-                </>
-            ) : (
-                <div className="col-span-2" />
-            )}
-
-            <div className="col-span-1 flex items-center justify-center gap-1">
-                {!readOnly && (
-                    <>
-                        <button
-                            type="button"
-                            onClick={() => setModalEdit(true)}
-                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                            title="Editar progreso"
-                            aria-label={`Editar progreso de ${materia.nombre}`}
-                        >
-                            <Icon name="edit" className="w-4 h-4 text-text-muted hover:text-text-default" />
-                        </button>
-                        {puedeResetear && (
-                            <button
-                                type="button"
-                                onClick={() => setModalReset(true)}
-                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
-                                title="Reiniciar progreso"
-                                aria-label={`Reiniciar progreso de ${materia.nombre}`}
-                            >
-                                <Icon name="delete" className="w-4 h-4 text-text-muted hover:text-status-danger" />
-                            </button>
-                        )}
-                    </>
-                )}
-            </div>
+        <>
+            <SubjectRow
+                orden={progreso.orden}
+                codigo={materia.codigo}
+                nombre={materia.nombre}
+                creditos={materia.creditos}
+                estado={progreso.estado.nombre}
+                nota={progreso.nota}
+                tipoAprobacion={progreso.tipoAprobacion}
+                readOnly={readOnly}
+                onDetalle={() => setModalDetalle(true)}
+                onEditar={() => setModalEdit(true)}
+                onReiniciar={() => setModalReset(true)}
+            />
 
             <MateriaDetailModal
                 isOpen={modalDetalle}
@@ -192,6 +109,6 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                     </Button>
                 </div>
             </Modal>
-        </div>
+        </>
     );
 }

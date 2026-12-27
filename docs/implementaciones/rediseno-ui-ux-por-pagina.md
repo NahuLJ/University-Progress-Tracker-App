@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (base visual) y **F1** (shell y componentes) implementadas. Pendientes **F2–F5**.
+> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes) y **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) implementadas. Pendientes **F3–F5**.
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -281,11 +281,11 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 1. **`PageHeader`** con carrera activa, año aproximado si está disponible y acción principal contextual («Registrar avance» → `/progreso`).
 2. **Hero en dos columnas (2/3 + 1/3):**
-   - Izquierda: **«Podés cursar ahora»**, lista de hasta 3–4 materias habilitadas con código y estado, CTA para planificar o registrar avance. Si no hay endpoint de materias disponibles, mostrar el contador actual con CTA a Progreso (ver sección 10).
-   - Derecha: **Créditos**, cifra grande `18/24`, barra, cuánto falta y enlace a `/creditos`. Reemplaza la stat card y el gráfico de créditos duplicado.
-3. **Franja de avance del plan:** promedio general, materias aprobadas `x/y`, avance `%` y materias restantes, en formato compacto de expediente, sin cajas de iconos repetidas.
-4. **«Avance por año»** como bloque principal debajo del hero, porque conecta el estado actual con el plan.
-5. **«Análisis»** plegable o sección secundaria con distribución de notas y estados; un solo gráfico por bloque. Las animaciones se ejecutan una vez por sesión.
+   - Izquierda: **«Podés cursar ahora»**, lista completa de materias habilitadas (código, nombre y estado) derivada del plan de estudios con `usePlanEstudios`, y CTA para planificar o ir a Progreso. Si el plan aún no cargó, se muestra el contador `materiasDisponibles` (ver sección 10).
+   - Derecha: **Créditos** separados en dos containers (cards) con cifra grande, barra y cuánto falta: **Créditos de materias** (`creditosObtenidos`/`creditosTotales` del plan) y **Créditos de actividades** (`creditosProgreso` del sistema de créditos), esta última con el botón «Ver créditos por actividades» → `/creditos`. Reemplaza la stat card y el gráfico de créditos duplicado. En el hero «Podés cursar ahora» no hay botón «Ver materias en Progreso» (duplicaba «Registrar avance»); queda solo «Planificar cuatrimestre».
+3. **Franja de avance del plan:** promedio general, materias aprobadas `x/y`, avance `%` y materias restantes, en formato compacto de expediente con divisores entre métricas, sin cajas de iconos repetidas.
+4. **«Avance por año»** en `Accordion` plegable (cerrado al cargar la página), debajo del hero.
+5. **«Análisis»** en `Accordion` plegable (cerrado al cargar) con distribución de notas y estados; las animaciones se ejecutan una vez por sesión. Todos los botones/enlaces de acción comparten las clases base `.btn-*` y usan iconos de forma consistente.
 6. **«Mis carreras»** solo visible si el usuario tiene más de una carrera; si tiene una, es información redundante con el selector.
 
 **Criterios de aceptación.**
@@ -303,7 +303,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - `AuthLayout` de dos columnas en escritorio:
   - Izquierda: formulario en columna de 400–420 px, título «Iniciar sesión» / «Crear cuenta», subtítulo corto y enlace a la otra pantalla con `Link` de React Router.
-  - Derecha: panel visual con una porción real del mapa de correlativas o de una trayectoria (componente reutilizable, no una imagen decorativa), más una frase concreta: «Tu plan, tus correlativas y tu avance en un solo lugar». Debajo, tres datos breves: Plan, Correlativas, Créditos.
+  - Derecha: panel visual con `AuthPreviewPanel` (reutilizable, con `SubjectRow` en vista ficha), más la frase principal: «Tu plan, tu progreso y tus planificaciones de cuatrimestres en un solo lugar». Debajo, tres datos breves: Plan, Correlativas y Planificaciones de cuatrimestres. No se mencionan trayectorias. En escritorio el layout ocupa el alto del viewport sin scroll (la vista previa se oculta en alturas ≤ 700 px).
 - En móvil el panel desaparece y queda una cabecera de marca compacta con monograma.
 - Inputs con `autofocus` en email, errores con `aria-describedby`, botón full-width de 44 px.
 - Copy en sentence case: «Iniciar sesión», «Crear cuenta», «¿No tenés cuenta? Registrate».
@@ -370,11 +370,11 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 1. **Cabecera:** `PageHeader` «Progreso académico» con carrera activa y estado de solo lectura si la carrera está inactiva (banner actual, integrado).
 2. **Eliminar la lista de carreras de la página.** El selector del sidebar es la fuente de verdad; si se quiere acceso rápido en móvil, mostrar la carrera como subtítulo y un botón que abra el selector.
 3. **Resumen = filtro:** reemplazar la card «Distribución de estados» por una barra de resumen con conteos que también filtra: `Todas 24 · Completadas 10 · En curso 2 · Pendientes 12`, más una barra de avance general. Reutiliza `totales` ya disponibles.
-4. **Toolbar:** búsqueda, filtro de estado (si no quedó en el resumen), `SegmentedControl` Lista / Correlativas y acciones «Expandir / Contraer» solo en lista. En móvil todo envuelve en dos filas.
+4. **Toolbar:** búsqueda, filtro de estado (si no quedó en el resumen), `SegmentedControl` Lista / Tabla / Correlativas y acciones «Expandir / Contraer» solo en lista. En móvil todo envuelve en dos filas.
 5. **`SubjectRow` (renglón de expediente):**
-   - Escritorio: estado (punto + texto), orden, código, nombre, créditos, estado, nota, tipo de aprobación y acciones. Encabezado de columnas semántico.
+   - Escritorio (desde `xl`): orden, código, nombre, créditos, estado, nota, tipo de aprobación y acciones, con separación amplia entre columnas y padding lateral. Encabezado de columnas semántico (`ProgresoTableHeader`).
    - Móvil: ficha apilada con nombre, código, estado, nota/tipo y acciones visibles; nada de grilla de 12 columnas.
-   - Acción principal de fila: editar progreso; el detalle de materia queda como acción secundaria claramente etiquetada.
+   - Acción principal de fila: editar progreso (icono); detalle de materia y reiniciar también como botones de icono con `aria-label` (sin texto «Detalle»).
    - Botones táctiles de 40–44 px; iconos con `aria-label`.
    - Nota: el color de «Pendiente» pasa a neutro.
 6. **Correlativas:** aplicar la nueva semántica de estados y reducir glows; mantener leyenda y focus.
@@ -395,8 +395,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - **Cabecera y resumen:** `PageHeader` «Créditos por actividades», cifra grande `18/24`, barra, «faltan 6 créditos» y progreso por categoría como lista compacta.
 - **Categorías:**
-  - Las pendientes se muestran primero/expandidas; las cumplidas se pliegan en un bloque «Categorías cumplidas (n)».
-  - En escritorio, dos columnas solo si ambas categorías tienen poco contenido; si no, una columna con secciones.
+  - Cada categoría es desplegable (cerrada por defecto), con cabecera que resume nombre, mínimo/obtenidos, cantidad de actividades, badge de estado y barra de progreso.
+  - Se muestran en una sola lista en orden estable: al alcanzar el mínimo, la categoría no se mueve ni desaparece, así no se pierde el contexto mientras se completan actividades.
 - **Fila de actividad:**
   - Checkbox real a la izquierda, 40×44 px de área táctil, con nombre accesible («Marcar como completada: …»).
   - Título, requisitos como chips con estado, créditos alineados a la derecha.
@@ -587,7 +587,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 |---|---|---|---|
 | **F0. Documento y base visual** | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>` | S–M | — |
 | **F1. Shell y componentes** | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar | M | F0 |
-| **F2. Páginas núcleo** | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
+| **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
 | **F3. Planificación** | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
 | **F4. Catálogo y admin** | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición, 404 | L | F1 |
 | **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual | M | F2–F4 |
@@ -607,7 +607,7 @@ Notas de secuenciación:
 
 | Necesidad | ¿Bloquea el rediseño? | Alternativa sin backend |
 |---|---|---|
-| Listado de materias habilitadas en el dashboard (nombre, código) | No | Usar el contador actual `materiasDisponibles` y CTA a Progreso; o derivar de datos ya cargados si están disponibles |
+| Listado de materias habilitadas en el dashboard (nombre, código) | No | Implementado derivando el plan de estudios (`usePlanEstudios`) con sus correlativas y estados; fallback al contador `materiasDisponibles` mientras carga |
 | Búsqueda/filtros del catálogo de carreras en «Explorar» | No | Búsqueda local sobre la página cargada, indicando el alcance; filtros quedan para una iteración posterior |
 | Horas semanales totales en cards de planificación/trayectoria | No | Mostrar solo materias y estado; sumar horas cuando el payload lo permita |
 | Fecha de última actualización de trayectoria | No | Mostrar `creadoEn` o cantidad de planificaciones |
@@ -646,11 +646,11 @@ Notas de secuenciación:
 |---|---|
 | Tokens y estilos | `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` |
 | Shell | `frontend/src/layouts/MainLayout.tsx`, `frontend/src/layouts/AuthLayout.tsx` |
-| UI base | `frontend/src/components/ui/*` (`Card`, `Button`, `Badge`, `StatusBadge`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Modal`, `EmptyState`) |
-| Dashboard | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/dashboard/*` |
-| Auth | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/auth/*` |
+| UI base | `frontend/src/components/ui/*` (`Card`, `Button`, `Badge`, `StatusBadge`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Modal`, `EmptyState`, `Metric`, `SubjectRow`) |
+| Dashboard | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/dashboard/*`, `frontend/src/hooks/useChartAnimation.ts` |
+| Auth | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/auth/*` (`AuthPreviewPanel`), `frontend/src/layouts/AuthLayout.tsx` |
 | Carreras | `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard.tsx`, `pages/CarreraDetailPage.tsx` |
-| Progreso | `frontend/src/pages/ProgresoPage.tsx`, `frontend/src/components/progreso/*`, `frontend/src/components/correlativas/*` |
-| Créditos | `frontend/src/pages/CreditosPage.tsx`, `frontend/src/components/creditos/*`, `pages/CarreraDetailPage.tsx` |
+| Progreso | `frontend/src/pages/ProgresoPage.tsx`, `frontend/src/components/progreso/*` (`ResumenProgreso`, `Filtros`, `ProgresoTree`, `MateriaProgresoRow`), `frontend/src/components/correlativas/*` |
+| Créditos | `frontend/src/pages/CreditosPage.tsx`, `frontend/src/components/creditos/*` (`CreditosResumenCard`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`), `pages/CarreraDetailPage.tsx` |
 | Planificación | `frontend/src/pages/PlanificacionesPage.tsx`, `PlanificacionPage.tsx`, `TrayectoriaPage.tsx`, `ProgresoPlanificacionPage.tsx`, `frontend/src/components/planificacion/*` |
 | Admin | `frontend/src/pages/AdminPage.tsx`, `UsuarioDetailPage.tsx`, `MateriaDetailPage.tsx`, `frontend/src/components/admin/*` |

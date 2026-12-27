@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useRegisterForm } from '../../hooks/useAuthForm';
 import { Input } from '../ui/Input';
 import { PasswordInput } from '../ui/PasswordInput';
@@ -24,6 +25,7 @@ export function RegisterForm() {
             )}
 
             <Input
+                id="registro-nombre"
                 label="Nombre completo"
                 autoComplete="name"
                 placeholder="Juan Pérez"
@@ -32,20 +34,24 @@ export function RegisterForm() {
             />
 
             <Input
+                id="registro-email"
                 label="Email"
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 spellCheck={false}
                 placeholder="tu@email.com"
+                autoFocus
                 error={errors.email?.message}
                 {...register('email')}
             />
 
             <PasswordInput
+                id="registro-password"
                 label="Contraseña"
                 autoComplete="new-password"
                 placeholder="••••••••"
+                helperText="Mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial."
                 error={errors.password?.message}
                 {...register('password')}
             />
@@ -72,6 +78,7 @@ export function RegisterForm() {
             )}
 
             <PasswordInput
+                id="registro-confirmar-password"
                 label="Confirmar contraseña"
                 autoComplete="new-password"
                 placeholder="••••••••"
@@ -79,13 +86,18 @@ export function RegisterForm() {
                 {...register('confirmarPassword')}
             />
 
-            <Button type="submit" loading={mutation.isPending} className="w-full">
-                Crear Cuenta
+            <Button type="submit" size="lg" loading={mutation.isPending} className="w-full">
+                Crear cuenta
             </Button>
 
             <p className="text-center text-sm text-text-muted">
                 ¿Ya tenés cuenta?{' '}
-                <a href="/login" className="text-accent-text hover:underline">Iniciá sesión</a>
+                <Link
+                    to="/login"
+                    className="font-medium text-accent-text underline-offset-2 hover:underline"
+                >
+                    Iniciá sesión
+                </Link>
             </p>
         </form>
     );

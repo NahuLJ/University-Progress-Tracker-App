@@ -28,7 +28,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         };
 
         return (
-            <div ref={ref} className={cn('border border-hairline rounded-md overflow-hidden bg-bg-surface', className)}>
+            <div ref={ref} className={cn('border border-hairline rounded-card overflow-hidden bg-bg-surface', className)}>
                 <button
                     type="button"
                     onClick={handleToggle}
