@@ -33,6 +33,7 @@ Revisión **solo lectura** de funcionalidades o cambios no pusheados para detect
    - Registrar errores y warnings. Reportar como hallazgo si el lint del proyecto falla.
 3. **Leer documentación asociada**
    - Buscar en `docs/` (incluye `docs/backend/`, `docs/frontend/`, `docs/security/`) y `docs/implementaciones/` (ver tabla de documentación en `AGENTS.md`) los documentos que describen la/s funcionalidad/es. Leer también `AGENTS.md` para reglas de negocio y convenciones actuales.
+   - Identificar objetivos de la funcionalidad, endpoints, campos, validaciones, estados, flujos de UI, permisos, persistencia y tests asociados. Si no hay documentación o está incompleta, reportarlo como hallazgo.
 4. **Contrastar implementación con documentación**
    - Verificar que lo implementado cumpla el objetivo deseado por la documentación (endpoints, campos, validaciones, estados, flujos de UI, permisos, persistencia).
    - Revisar **todos los casos de borde** posibles: datos vacíos/nulos, límites de rangos, usuarios sin permisos/ajenos, registros inactivos o lógicos, correlativas/excepciones, duplicados, concurrencia, estado inicial/final, errores de red, etc., según corresponda a la funcionalidad.
