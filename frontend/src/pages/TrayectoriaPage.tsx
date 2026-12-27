@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -162,9 +163,9 @@ export function TrayectoriaPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para gestionar trayectorias."
                 action={
-                    <Link to="/carreras">
-                        <Button size="sm">Ver carreras</Button>
-                    </Link>
+                    <ButtonLink to="/carreras" size="sm">
+                        Ver carreras
+                    </ButtonLink>
                 }
             />
         );
@@ -231,7 +232,6 @@ export function TrayectoriaPage() {
                 <div className="h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] md:h-[calc(100dvh-6.5rem)]">
                     <ArbolTrayectoria
                         nodo={arbol}
-                        onNavigate={(pid) => navigate(`/planificacion/${pid}`)}
                         onContinuar={handleContinuar}
                     />
                 </div>

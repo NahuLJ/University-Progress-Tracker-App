@@ -58,7 +58,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
             data-bloque={bloqueId}
             data-dia={dia}
             style={style}
-            className={`relative group min-h-12 h-full select-none rounded-md border transition-colors ${
+            className={`relative group min-h-12 min-w-0 h-full select-none rounded-md border transition-colors ${
                 esCompletada
                     ? 'bg-status-success/15 text-status-success border-status-success/30 cursor-default opacity-70'
                     : seleccionada
@@ -83,7 +83,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                 }`}
             >
                 <span className="flex w-full justify-start pr-4">
-                    <span className="codigo-chip max-w-full px-1.5 py-0.5 text-[10px] leading-none">
+                    <span className="codigo-chip max-w-full px-1.5 py-0.5 text-xs leading-none">
                         {materia.codigo}
                     </span>
                 </span>

@@ -191,7 +191,7 @@ Reglas:
 | `PageContainer` | Nuevo | Ancho máximo, padding responsive, variante `bleed` |
 | `PageHeader` | Nuevo | Back/breadcrumb opcional, título, descripción corta, meta (carrera, período), acción primaria y `DropdownMenu` de secundarias; apilado en móvil |
 | `Breadcrumb` | Nuevo | Reemplaza textos `Admin > ...`; `nav aria-label="Migas de pan"` |
-| `Card` / `CardHeader` / `CardBody` / `CardFooter` | Refactor | Padding explícito; `interactive` solo cuando hay clic; sin hover por defecto |
+| `Card` / `CardHeader` / `CardBody` / `CardFooter` | Refactor | Padding explícito; cards enlazadas mediante `to` y sin hover por defecto para superficies informativas |
 | `Button` | Unificar | Una sola fuente de verdad; tamaños `sm` 32 px, `md` 36 px, `lg` 44 px; focus ring 2 px; en móvil, CTA principal de 44 px |
 | `DropdownMenu` | Nuevo | Acciones secundarias y destructivas; teclado (flechas, Enter, Escape), cierre por clic externo, `aria-haspopup` |
 | `StatusBadge` / `StatusDot` | Refactor | Nueva semántica de colores; texto + icono; nunca rojo para pendiente |
@@ -203,7 +203,7 @@ Reglas:
 | `Toolbar` | Nuevo | Agrupación de búsqueda, filtros y vista; envuelve en móvil |
 | `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Lista / Correlativas, período / trayectoria) |
 | `Modal` | Mantener | Se conserva la accesibilidad; en móvil, los formularios largos pueden pasar a sheet de pantalla completa |
-| `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; opción de «Deshacer» donde aplique |
+| `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; tarjeta compacta con icono, texto y cierre táctil de 44 px, sin padding inferior/safe area interno; opción de «Deshacer» donde aplique |
 
 ---
 
@@ -229,7 +229,7 @@ Estas correcciones aplican a todas las páginas y deben resolverse antes de los 
 
 - Quitar el `p-4` implícito del componente base.
 - Exponer `padding` (`none`, `sm`, `md`, `lg`) y subcomponentes `CardHeader`, `CardBody`, `CardFooter`.
-- `Card` solo aplica hover si `interactive` es verdadero; en ese caso debe ser un `Link`/`button` o tener rol y teclado.
+- `Card` solo aplica hover en enlaces mediante `to`; las superficies informativas no reciben hover. Los enlaces deben usar foco visible y semántica de navegación.
 - Migrar `<Card className="p-6">` de `AdminPage`, `MateriaEditPage`, `CarreraEditPage`, `PlanEstudiosEditor`, `CorrelativasEditor` para eliminar el padding duplicado.
 
 ### 6.4 Navegación y shell
@@ -446,12 +446,12 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
    - Solo aparece cuando `dirty` es verdadero: barra sticky inferior o superior con «Cambios sin guardar», «Descartar» y «Guardar planificación».
    - Se elimina el banner con `opacity-0` que reserva espacio.
 3. **Espacio de trabajo del calendario:**
-   - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. La página permite scroll vertical normal para aprovechar toda la altura disponible y el calendario crece con sus bloques horarios en vez de quedarse limitado a 660 px.
+   - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. La página permite scroll vertical normal. El grid y los chips del calendario no se modificaron como parte de la carga semanal.
    - Celdas vacías: sin texto «Vacío». Mostrar un `+` tenue al hover o focus, borde punteado suave; al arrastrar, resaltar la celda destino.
-   - Los chips del calendario muestran el **nombre completo** de la materia (sin truncar, las filas crecen) y el código dentro de un tag `codigo-chip`; `MateriaDisponibleList` y `ResumenCarga` también usan el tag de código.
+   - Los chips del calendario mantienen el nombre con ajuste de varias líneas y el código dentro de un tag `codigo-chip`; `MateriaDisponibleList` y `ResumenCarga` también usan el tag de código.
    - Conservar drag & drop, clic para seleccionar materia y luego celda, y añadir ayuda breve de uso una sola vez (no repetida en cada card).
    - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un `Modal` con la lista y el resumen de carga; el calendario se muestra por día (tabs Lunes–Sábado), nunca comprimiendo las columnas.
-4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir cuando una materia tiene bloques pendientes por asignar. Las cifras de carga se alinean siempre al extremo derecho de su fila.
+4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir solo cuando ya tiene al menos un bloque agregado. Cada materia usa un grid de tres filas: (1) código a la izquierda y horas asignadas/planificadas a la derecha, (2) nombre completo en toda la fila y (3) faltantes por asignar, también en toda la fila. Las materias tienen líneas divisorias entre sí y la línea final se elimina en el último elemento.
 5. **Quitar materia:** mantener confirmación cuando haya impacto en planificaciones futuras; para quitas simples, mostrar Snackbar con «Deshacer» si se implementa la acción.
 6. **Eliminar período:** el modal de confirmación advierte que, si la planificación pertenece a una trayectoria, también se eliminarán todas las planificaciones que continúan después de esta en la cadena.
 
@@ -464,7 +464,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 ### 7.9 Detalle de trayectoria (`TrayectoriaPage`, `ArbolTrayectoria`)
 
-**Actual.** Página con `h-screen` y bloqueo de scroll en `body`; árbol horizontal con cards de período que repiten «+ Continuar» en cada nodo y un botón primario «Ver planificación»; complejo en móvil.
+**Estado histórico reemplazado.** Antes usaba `h-screen`, bloqueaba el scroll de `body` y repetía acciones de continuación dentro de cada nodo. Ya se reemplazó por lienzo fijo disponible por viewport, tabs de camino, cadena móvil vertical y acción «Abrir» en la card.
 
 **Propuesta implementada.**
 
@@ -480,7 +480,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 **Criterios de aceptación.**
 
-- La página no genera scroll del documento; el único desplazamiento es el del árbol dentro de su lienzo.
+- El lienzo del árbol mantiene una altura fija disponible por viewport y el desplazamiento principal ocurre dentro de él. La página no debe cambiar de altura por la cantidad de caminos.
 - «Continuar» no se repite dentro de cada card.
 - En móvil la trayectoria se lee como una secuencia vertical.
 - El árbol muestra todas las materias de cada período y permite acercar/alejar.
@@ -505,7 +505,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 ### 7.11 Administración (`AdminPage`, `AdminTabs`, `TablaCarreras`, `TablaMaterias`, `TablaUsuarios`, `CreditosCatalogoTabs`, `CreditosCatalogoCategoriasTab`, `CreditosCatalogoActividadesTab`)
 
-**Actual.** `AdminPage` envuelve cada sección en `<Card className="p-6">` (padding duplicado por el `p-4` de `Card`), con cabeceras repetidas, tablas y listas con acciones icon-only y poca adaptación móvil.
+**Estado histórico reemplazado.** Antes envolvía secciones en cards con padding duplicado y acciones icon-only. Actualmente `AdminPage` usa `Card padding="none"`, paneles con `CardBody` explícito y `PageHeader`/tablas adaptadas.
 
 **Propuesta.**
 
@@ -604,13 +604,20 @@ Notas de secuenciación:
 - F2 está cerrada: Dashboard, Login/Registro, Progreso y Créditos implementados con sus componentes principales.
 - F3 está cerrada: hub único, planificación, trayectorias y progreso simulado implementados.
 - F4 está cerrada: catálogo, administración, detalles y ediciones migrados al sistema visual común.
-- F5 está cerrada a nivel de implementación; solo resta QA manual final en navegador/dispositivo real.
+- F5 está cerrada a nivel de implementación y cuenta con validación final documentada. El QA visual debe ejecutarse nuevamente después de cambios posteriores a la documentación.
 - No se requieren cambios de backend, API o base de datos para completar el rediseño.
 
 
 
 
-### 9.1 Validación final completada
+### 9.1 Ajustes posteriores al cierre F0–F5
+
+- **Carga semanal:** `ResumenCarga` usa un grid de tres filas por materia: código y horas asignadas/planificadas en la fila superior, nombre completo en la segunda fila y faltantes solo cuando ya existe al menos un bloque asignado en la tercera. Las materias se separan con líneas divisorias y la última no muestra borde inferior.
+- **Snackbar:** el contenedor usa posición fija compacta y el elemento tiene altura mínima de 56 px, padding horizontal 12 px, padding vertical 10 px, texto alineado al centro y botón de cierre táctil de 44 px. No agrega padding inferior/safe-area interno.
+- **Calendario:** no se modificó el ancho ni la estructura del grid de planificación al ajustar la carga semanal.
+- **Listado de materias disponibles:** no se modificó su estructura ni su visualización al implementar los ajustes de carga semanal.
+
+### 9.2 Validación final completada
 
 - Responsive visual validado a 360 px, 640 px, 1024 px y 1440 px.
 - Contraste AA validado en textos normales, textos grandes e iconos.
@@ -647,7 +654,7 @@ Notas de secuenciación:
 - [x] Todos los textos cumplen contraste AA y usan tokens; contraste validado manualmente por superficie.
 - [x] Las fuentes se cargan localmente y están empaquetadas por IBM Plex.
 - [x] «Pendiente» usa semántica neutra en componentes de progreso, créditos y mapa; el rojo queda reservado para errores/destructivos en el flujo implementado.
-- [x] Las cards no interactivas no aplican hover; las interactivas usan `Card interactive`, enlace o botón semántico.
+- [x] Las cards informativas no aplican hover; las cards enlazadas usan `Card to`, foco visible y semántica de navegación.
 - [x] No hay padding duplicado inherente en `Card`; el componente expone padding explícito y subcomponentes.
 - [x] El sidebar mantiene el ítem activo en rutas hijas de Carreras, Progreso, Créditos, Planificación, Trayectoria y Admin.
 - [x] CarreraDetail usa acción primaria y menú secundario; MateriaDetail/UsuarioDetail usan fichas responsive y acciones accesibles.
@@ -671,7 +678,7 @@ Notas de secuenciación:
 | UI base | `frontend/src/components/ui/*` (`Card`, `Button`, `Badge`, `StatusBadge`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Modal`, `EmptyState`, `Metric`, `SubjectRow`) |
 | Dashboard | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/dashboard/*`, `frontend/src/hooks/useChartAnimation.ts` |
 | Auth | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/auth/*` (`AuthPreviewPanel`), `frontend/src/layouts/AuthLayout.tsx` |
-| Carreras | `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard.tsx`, `pages/CarreraDetailPage.tsx` |
+| Carreras | `frontend/src/components/carrera/CarrerasPage.tsx`, `frontend/src/components/carrera/CarreraCard.tsx`, `frontend/src/pages/CarreraDetailPage.tsx` |
 | Progreso | `frontend/src/pages/ProgresoPage.tsx`, `frontend/src/components/progreso/*` (`ResumenProgreso`, `Filtros`, `ProgresoTree`, `MateriaProgresoRow`), `frontend/src/components/correlativas/*` |
 | Créditos | `frontend/src/pages/CreditosPage.tsx`, `frontend/src/components/creditos/*` (`CreditosResumenCard`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`), `pages/CarreraDetailPage.tsx` |
 | Planificación | `frontend/src/pages/PlanificacionesPage.tsx`, `PlanificacionPage.tsx`, `TrayectoriaPage.tsx`, `ProgresoPlanificacionPage.tsx`, `frontend/src/components/planificacion/*` |

@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { formatearDuracion, formatearFecha } from '../../utils/formato';
@@ -6,7 +5,6 @@ import { Icon } from '../ui/Icon';
 
 interface CarreraCardProps {
     carrera: any;
-    onClick?: () => void;
     inscripto?: boolean;
     desinscripto?: boolean;
     fechaInicio?: string;
@@ -15,19 +13,11 @@ interface CarreraCardProps {
 
 export function CarreraCard({
     carrera,
-    onClick,
     inscripto = false,
     desinscripto = false,
     fechaInicio,
     mostrarProgreso = false,
 }: CarreraCardProps) {
-    const navigate = useNavigate();
-
-    const verPlan = () => {
-        if (onClick) onClick();
-        else navigate(`/carreras/${carrera.carreraId}`);
-    };
-
     const duracionAnios = carrera.duracionAnios;
     const duracionCuatrimestres =
         carrera.duracionEstimadaCuatrimestres ??
@@ -51,7 +41,7 @@ export function CarreraCard({
     }
 
     return (
-        <Card interactive onClick={verPlan} className="h-full">
+        <Card to={`/carreras/${carrera.carreraId}`} className="h-full">
             <div className="flex h-full flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                     <h3 className="type-card-title min-w-0 break-words">{carrera.nombre}</h3>

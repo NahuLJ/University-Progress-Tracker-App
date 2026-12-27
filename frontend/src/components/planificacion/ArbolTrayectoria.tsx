@@ -8,7 +8,6 @@ import type { NodoTrayectoria, PeriodoPlanificacion } from '../../types/planific
 
 interface ArbolTrayectoriaProps {
     nodo: NodoTrayectoria;
-    onNavigate: (periodoId: number) => void;
     onContinuar: (periodoId?: number) => void;
 }
 
@@ -30,13 +29,7 @@ function ordenarHijos(hijos: NodoTrayectoria[]): NodoTrayectoria[] {
     });
 }
 
-function PeriodoCard({
-    periodo,
-    onOpen,
-}: {
-    periodo: PeriodoPlanificacion;
-    onOpen: () => void;
-}) {
+function PeriodoCard({ periodo }: { periodo: PeriodoPlanificacion }) {
     const asignaciones = periodo.materiasPlanificadas ?? [];
     const materias = new Map<number, string>();
     for (const mp of asignaciones) {
@@ -49,8 +42,7 @@ function PeriodoCard({
 
     return (
         <Card
-            interactive
-            onClick={onOpen}
+            to={`/planificacion/${periodo.periodoId}`}
             padding="sm"
             className="h-full w-full max-w-xl md:w-72 md:max-w-none md:shrink-0"
         >
@@ -126,11 +118,9 @@ function BotonContinuar({
 
 function NodoHorizontal({
     nodo,
-    onNavigate,
     onContinuar,
 }: {
     nodo: NodoTrayectoria;
-    onNavigate: (periodoId: number) => void;
     onContinuar: (periodoId?: number) => void;
 }) {
     if (!nodo.periodo) return null;
@@ -139,7 +129,7 @@ function NodoHorizontal({
 
     return (
         <div className="flex items-center">
-            <PeriodoCard periodo={periodo} onOpen={() => onNavigate(periodo.periodoId)} />
+            <PeriodoCard periodo={periodo} />
             <div className="flex items-center">
                 <div className="h-px w-4 bg-accent-primary/35" aria-hidden="true" />
                 <BotonContinuar
@@ -161,7 +151,6 @@ function NodoHorizontal({
                                     />
                                     <NodoHorizontal
                                         nodo={hijo}
-                                        onNavigate={onNavigate}
                                         onContinuar={onContinuar}
                                     />
                                 </div>
@@ -191,11 +180,9 @@ function generarCaminos(nodo: NodoTrayectoria): NodoTrayectoria[][] {
 
 function CadenaMovil({
     nodo,
-    onNavigate,
     onContinuar,
 }: {
     nodo: NodoTrayectoria;
-    onNavigate: (periodoId: number) => void;
     onContinuar: (periodoId?: number) => void;
 }) {
     const caminos = generarCaminos(nodo);
@@ -247,10 +234,7 @@ function CadenaMovil({
 
                     return (
                         <div key={periodo.periodoId}>
-                            <PeriodoCard
-                                periodo={periodo}
-                                onOpen={() => onNavigate(periodo.periodoId)}
-                            />
+                            <PeriodoCard periodo={periodo} />
                             {indice < cadena.length - 1 && (
                                 <div className="flex flex-col items-center py-2" aria-hidden="true">
                                     <span className="h-5 w-px bg-accent-primary/40" />
@@ -277,7 +261,7 @@ const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2;
 const ZOOM_PASO = 0.25;
 
-export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayectoriaProps) {
+export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
     const [zoom, setZoom] = useState(1);
     const caminos = generarCaminos(nodo);
     const [caminoActivo, setCaminoActivo] = useState<number | 'completo'>('completo');
@@ -489,11 +473,7 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
             )}
 
             <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:hidden">
-                <CadenaMovil
-                    nodo={nodo}
-                    onNavigate={onNavigate}
-                    onContinuar={onContinuar}
-                />
+                <CadenaMovil nodo={nodo} onContinuar={onContinuar} />
             </div>
 
             <div
@@ -506,7 +486,7 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
                 )}
             >
                 <div className="inline-flex min-w-max items-start" style={{ zoom }}>
-                    <NodoHorizontal nodo={nodoLineal} onNavigate={onNavigate} onContinuar={onContinuar} />
+                    <NodoHorizontal nodo={nodoLineal} onContinuar={onContinuar} />
                 </div>
             </div>
         </Card>

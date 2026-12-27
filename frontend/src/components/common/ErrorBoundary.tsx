@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     render() {
         if (this.state.hasError) {
             return (
-                <div className="min-h-screen flex items-center justify-center p-4">
+                <div className="min-h-dvh flex items-center justify-center p-4">
                     <div className="max-w-md w-full card rounded-card p-6 text-center">
                         <div className="inline-flex items-center justify-center w-14 h-14 mb-4 rounded-xl bg-status-danger/15 text-status-danger">
                             <Icon name="warning" className="w-7 h-7" />

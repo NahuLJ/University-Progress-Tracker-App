@@ -34,21 +34,20 @@ export function Snackbar() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 max-w-sm"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)', paddingRight: 'env(safe-area-inset-right)' }}
+      className="fixed bottom-4 right-4 z-[100] flex max-w-sm flex-col gap-3 sm:bottom-6 sm:right-6"
     >
       {notifications.map((n) => (
         <div
           key={n.id}
-          className={`flex items-start gap-3 p-4 rounded-md border bg-bg-surface animate-fade-in ${styles[n.type]}`}
+          className={`flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg animate-fade-in ${styles[n.type]}`}
           role={n.type === 'error' ? 'alert' : 'status'}
         >
-          <div className="flex-shrink-0">{icons[n.type]}</div>
-          <p className="flex-1 text-sm">{n.message}</p>
+          <div className="shrink-0">{icons[n.type]}</div>
+          <p className="flex-1 text-sm leading-snug">{n.message}</p>
           <button
             type="button"
             onClick={() => removeNotification(n.id)}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-current opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current sm:h-9 sm:w-9"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-current opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
             aria-label="Cerrar"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

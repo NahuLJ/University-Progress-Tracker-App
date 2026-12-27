@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useBlocker } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Modal } from '../components/ui/Modal';
 import { Icon } from '../components/ui/Icon';
@@ -51,6 +52,7 @@ export function PlanificacionPage() {
         desactivarExcepcion,
         store,
     } = usePlanificacion(usuarioCarreraId, carreraId);
+    const blocker = useBlocker(store.dirty);
 
     const [mostrarDescarte, setMostrarDescarte] = useState(false);
     const [mostrarEditar, setMostrarEditar] = useState(false);
@@ -106,6 +108,18 @@ export function PlanificacionPage() {
             usePlanificacionStore.getState().limpiarStore();
         };
     }, []);
+
+    useEffect(() => {
+        if (!store.dirty) return;
+
+        const confirmarSalida = (event: BeforeUnloadEvent) => {
+            event.preventDefault();
+            event.returnValue = '';
+        };
+
+        window.addEventListener('beforeunload', confirmarSalida);
+        return () => window.removeEventListener('beforeunload', confirmarSalida);
+    }, [store.dirty]);
 
     const handleEditar = () => {
         if (periodoActivo) {
@@ -194,9 +208,9 @@ export function PlanificacionPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Link to="/carreras">
-                        <Button size="sm">Ver carreras</Button>
-                    </Link>
+                    <ButtonLink to="/carreras" size="sm">
+                        Ver carreras
+                    </ButtonLink>
                 }
             />
         );
@@ -209,9 +223,9 @@ export function PlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Link to="/planificaciones">
-                        <Button size="sm">Volver a planificaciones</Button>
-                    </Link>
+                    <ButtonLink to="/planificaciones" size="sm">
+                        Volver a planificaciones
+                    </ButtonLink>
                 }
             />
         );
@@ -289,9 +303,13 @@ export function PlanificacionPage() {
                 actions={
                     <>
                         {trayectoria && (
-                            <Link to={`/planificacion/${periodoId}/progreso`}>
-                                <Button variant="ghost" size="sm">Ver progreso del plan</Button>
-                            </Link>
+                            <ButtonLink
+                                to={`/planificacion/${periodoId}/progreso`}
+                                variant="ghost"
+                                size="sm"
+                            >
+                                Ver progreso del plan
+                            </ButtonLink>
                         )}
                         <DropdownMenu
                             label="Acciones de la planificación"
@@ -372,13 +390,13 @@ export function PlanificacionPage() {
                         onClick={() => {
                             if (!periodoId) return;
                             setMostrarDescarte(false);
-                            usePlanificacionStore.getState().setPeriodoActivo(null);
                             planificacionService.eliminarPeriodo(periodoId).then(() => {
                                 queryClient.invalidateQueries({ queryKey: ['trayectoria'] });
                                 queryClient.invalidateQueries({ queryKey: ['trayectorias'] });
                                 queryClient.invalidateQueries({ queryKey: ['trayectoria-arbol'] });
                                 queryClient.invalidateQueries({ queryKey: ['planificacion'] });
                                 addNotification('Período eliminado', 'success');
+                                usePlanificacionStore.getState().limpiarStore();
                                 navigate(destinoVolver, { replace: true });
                             });
                         }}
@@ -493,6 +511,40 @@ export function PlanificacionPage() {
                 impactadas={impactoState?.impactadas ?? []}
                 onCascade={handleImpactoCascade}
             />
+
+            <Modal
+                isOpen={blocker.state === 'blocked'}
+                onClose={() => {
+                    if (blocker.state === 'blocked') blocker.reset();
+                }}
+                title="Cambios sin guardar"
+                size="sm"
+            >
+                <p className="mb-6 text-text-subtle">
+                    Tenés cambios sin guardar. Si salís ahora, se perderán. ¿Querés salir de la
+                    planificación?
+                </p>
+                <div className="flex justify-end gap-2">
+                    <Button
+                        variant="ghost"
+                        onClick={() => {
+                            if (blocker.state === 'blocked') blocker.reset();
+                        }}
+                    >
+                        Seguir editando
+                    </Button>
+                    <Button
+                        variant="danger"
+                        onClick={() => {
+                            if (blocker.state !== 'blocked') return;
+                            store.resetCeldas();
+                            blocker.proceed();
+                        }}
+                    >
+                        Salir sin guardar
+                    </Button>
+                </div>
+            </Modal>
         </div>
     );
 }

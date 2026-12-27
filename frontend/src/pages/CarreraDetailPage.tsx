@@ -1,9 +1,10 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { PlanViewer } from '../components/carrera/PlanViewer';
 import { InscribirCarreraModal } from '../components/carrera/InscribirCarreraModal';
 import { DesinscribirCarreraModal } from '../components/carrera/DesinscribirCarreraModal';
@@ -123,7 +124,7 @@ export function CarreraDetailPage() {
                 iconName="search"
                 title="Carrera no encontrada"
                 description="La carrera que estás buscando no existe o no está disponible."
-                action={<Link to="/carreras"><Button size="sm">Ver otras carreras</Button></Link>}
+                action={<ButtonLink to="/carreras" size="sm">Ver otras carreras</ButtonLink>}
             />
         );
     }
@@ -194,9 +195,9 @@ export function CarreraDetailPage() {
                     <div className="flex flex-wrap gap-2 sm:justify-end">
                         {inscripto && (
                             <>
-                                <Link to="/progreso">
-                                    <Button className="text-sm">Continuar progreso</Button>
-                                </Link>
+                                <ButtonLink to="/progreso" className="text-sm">
+                                    Continuar progreso
+                                </ButtonLink>
                                 <DropdownMenu
                                     label="Más acciones de inscripción"
                                     triggerContent="Acciones"

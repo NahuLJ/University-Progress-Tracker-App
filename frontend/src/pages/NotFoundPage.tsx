@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 
 export function NotFoundPage() {
     return (
@@ -10,9 +9,14 @@ export function NotFoundPage() {
                 <p className="text-text-muted">
                     La página que buscás no existe o fue movida.
                 </p>
-                <Link to="/dashboard">
-                    <Button size="sm">Volver al inicio</Button>
-                </Link>
+                <div className="flex flex-col justify-center gap-2 sm:flex-row">
+                    <ButtonLink to="/dashboard" size="sm">
+                        Volver al dashboard
+                    </ButtonLink>
+                    <ButtonLink to="/carreras" variant="outline" size="sm">
+                        Ver mis carreras
+                    </ButtonLink>
+                </div>
             </div>
         </div>
     );

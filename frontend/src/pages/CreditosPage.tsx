@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom';
 import { Skeleton } from '../components/ui/Skeleton';
 import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { QueryError } from '../components/common/QueryError';
 import { CategoriaCreditosCard } from '../components/creditos/CategoriaCreditosCard';
 import { CreditosResumenCard } from '../components/creditos/CreditosResumenCard';
@@ -42,9 +41,9 @@ export function CreditosPage() {
                     title="Sin carrera activa"
                     description="Inscribite a una carrera para seguir tu progreso de créditos."
                     action={
-                        <Link to="/carreras">
-                            <Button size="sm">Ver carreras</Button>
-                        </Link>
+                        <ButtonLink to="/carreras" size="sm">
+                            Ver carreras
+                        </ButtonLink>
                     }
                 />
             </div>

@@ -99,7 +99,7 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
             data-dia={dia}
             style={style}
             aria-label={`Bloque ${bloqueId}, ${dia}, disponible para asignar`}
-            className={`group min-h-12 h-full p-1 border border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page ${
+            className={`group min-h-12 min-w-0 h-full overflow-hidden p-1 border border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page ${
                 isPreview
                     ? 'border-accent-primary bg-accent-primary/20'
                     : haySeleccion

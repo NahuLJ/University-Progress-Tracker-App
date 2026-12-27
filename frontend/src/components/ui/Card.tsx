@@ -1,4 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import type { To } from 'react-router-dom';
 import { cn } from '../../utils/cn';
 
 export type CardPadding = 'none' | 'sm' | 'md' | 'lg';
@@ -15,7 +17,7 @@ interface CardProps extends HTMLAttributes<HTMLElement> {
     title?: string;
     subtitle?: string;
     padding?: CardPadding;
-    interactive?: boolean;
+    to?: To;
 }
 
 export function Card({
@@ -24,14 +26,9 @@ export function Card({
     title,
     subtitle,
     padding = 'md',
-    interactive,
-    onClick,
-    onKeyDown,
-    role,
-    tabIndex,
+    to,
     ...props
 }: CardProps) {
-    const clickable = interactive ?? Boolean(onClick);
     const structured = Boolean(title || subtitle);
 
     const contenido = structured ? (
@@ -48,31 +45,19 @@ export function Card({
     const clases = cn(
         'card flex flex-col',
         className,
-        clickable &&
-            'w-full cursor-pointer text-left transition-colors hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+        to &&
+            'w-full cursor-pointer text-left no-underline text-text-default transition-colors hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
     );
 
-    if (clickable) {
+    if (to) {
         return (
-            <button
-                type="button"
-                className={clases}
-                onClick={onClick}
-                onKeyDown={onKeyDown}
-                role={role}
-                tabIndex={tabIndex}
-                {...props}
-            >
+            <Link to={to} className={clases} {...props}>
                 {contenido}
-            </button>
+            </Link>
         );
     }
 
-    return (
-        <div className={clases} role={role} tabIndex={tabIndex} onKeyDown={onKeyDown} {...props}>
-            {contenido}
-        </div>
-    );
+    return <div className={clases} {...props}>{contenido}</div>;
 }
 
 interface CardHeaderProps {

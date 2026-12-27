@@ -16,10 +16,9 @@ function compararPeriodos(a: PeriodoPlanificacion, b: PeriodoPlanificacion): num
 
 interface TrayectoriaCardProps {
     trayectoria: Trayectoria;
-    onClick: (trayectoriaId: number) => void;
 }
 
-export function TrayectoriaCard({ trayectoria, onClick }: TrayectoriaCardProps) {
+export function TrayectoriaCard({ trayectoria }: TrayectoriaCardProps) {
     const planificaciones = trayectoria.planificaciones ?? [];
     const cantidad = planificaciones.length;
     const ordenadas = [...planificaciones].sort(compararPeriodos);
@@ -41,7 +40,7 @@ export function TrayectoriaCard({ trayectoria, onClick }: TrayectoriaCardProps) 
     }
 
     return (
-        <Card interactive onClick={() => onClick(trayectoria.trayectoriaId)} className="h-full">
+        <Card to={`/trayectoria/${trayectoria.trayectoriaId}`} className="h-full">
             <div className="flex h-full flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                     <h3 className="type-card-title min-w-0 break-words">{trayectoria.nombre}</h3>

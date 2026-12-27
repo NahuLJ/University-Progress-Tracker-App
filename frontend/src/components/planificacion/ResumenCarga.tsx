@@ -65,23 +65,28 @@ export function ResumenCarga({ className }: { className?: string }) {
                             return (
                                 <li
                                     key={materia.materiaId}
-                                    className="flex items-start gap-x-3 gap-y-0.5 text-xs"
+                                    className="grid grid-cols-[minmax(0,1fr)_5.5rem] grid-rows-[auto_auto_auto] items-start gap-x-2 border-b border-hairline pb-2 text-xs last:border-b-0 last:pb-0"
                                 >
-                                    <span className="min-w-0 flex-1 break-words text-text-subtle">
-                                        <span className="codigo-chip mr-1.5 px-1.5 py-0 text-[10px]">
+                                    <div className="px-0.5 py-0.5">
+                                        <span className="codigo-chip px-1.5 py-0 text-xs">
                                             {materia.codigo}
                                         </span>
-                                        {materia.nombre}
-                                    </span>
-                                    <span className="ml-auto shrink-0 whitespace-nowrap text-right font-mono tabular-nums text-text-muted">
+                                    </div>
+                                    <div className="px-1 py-0.5 text-right font-mono tabular-nums text-text-muted">
                                         {asignadasMateria}/{materia.cargaHoraria} h
-                                    </span>
-                                    {faltan > 0 && (
-                                        <span className="w-full text-xs text-status-warning">
+                                    </div>
+                                    <div className="col-span-2 min-w-0 px-0.5 break-words text-text-subtle">
+                                        {materia.nombre}
+                                    </div>
+                                    {asignadasMateria > 0 && faltan > 0 && (
+                                        <div
+                                            className="col-span-2 px-0.5 text-left text-xs text-status-warning"
+                                            aria-label={`${faltan} horas faltantes por asignar`}
+                                        >
                                             {faltan === 1
                                                 ? 'Falta 1 h por asignar.'
                                                 : `Faltan ${faltan} h por asignar.`}
-                                        </span>
+                                        </div>
                                     )}
                                 </li>
                             );

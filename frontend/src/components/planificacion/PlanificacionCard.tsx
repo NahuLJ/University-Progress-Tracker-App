@@ -7,10 +7,9 @@ import type { PeriodoPlanificacion } from '../../types/planificacion.types';
 
 interface PlanificacionCardProps {
     periodo: PeriodoPlanificacion;
-    onClick: (periodoId: number) => void;
 }
 
-export function PlanificacionCard({ periodo, onClick }: PlanificacionCardProps) {
+export function PlanificacionCard({ periodo }: PlanificacionCardProps) {
     const asignaciones = periodo.materiasPlanificadas ?? [];
     const materiasUnicas = new Set<number>();
     for (const mp of asignaciones) {
@@ -22,7 +21,7 @@ export function PlanificacionCard({ periodo, onClick }: PlanificacionCardProps) 
     const cantidadMaterias = materiasUnicas.size;
 
     return (
-        <Card interactive onClick={() => onClick(periodo.periodoId)} className="h-full">
+        <Card to={`/planificacion/${periodo.periodoId}`} className="h-full">
             <div className="flex h-full flex-col gap-3">
                 <div className="flex items-start justify-between gap-3">
                     <h3 className="type-card-title min-w-0 break-words">

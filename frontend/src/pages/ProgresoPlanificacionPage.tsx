@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Metric } from '../components/ui/Metric';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
@@ -10,7 +10,7 @@ import { PlanViewer } from '../components/carrera/PlanViewer';
 import { CaminoPlanificaciones } from '../components/planificacion/CaminoPlanificaciones';
 import { useProgresoPlanificacion } from '../hooks/useProgresoPlanificacion';
 import { cn } from '../utils/cn';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import type {
     MateriaPlanEstudios,
     PlanEstudios,
@@ -137,9 +137,9 @@ export function ProgresoPlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Link to="/planificaciones">
-                        <Button size="sm">Ver planificaciones</Button>
-                    </Link>
+                    <ButtonLink to="/planificaciones" size="sm">
+                        Ver planificaciones
+                    </ButtonLink>
                 }
             />
         );
@@ -161,9 +161,9 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación sin trayectoria"
                     description="El progreso del plan solo está disponible para planificaciones que pertenecen a una trayectoria."
                     action={
-                        <Link to={`/planificacion/${periodoId}`}>
-                            <Button size="sm">Volver a la planificación</Button>
-                        </Link>
+                        <ButtonLink to={`/planificacion/${periodoId}`} size="sm">
+                            Volver a la planificación
+                        </ButtonLink>
                     }
                 />
             );
@@ -176,9 +176,9 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación no encontrada"
                     description="La planificación que buscás no existe o fue eliminada."
                     action={
-                        <Link to="/planificaciones">
-                            <Button size="sm">Ver planificaciones</Button>
-                        </Link>
+                        <ButtonLink to="/planificaciones" size="sm">
+                            Ver planificaciones
+                        </ButtonLink>
                     }
                 />
             );

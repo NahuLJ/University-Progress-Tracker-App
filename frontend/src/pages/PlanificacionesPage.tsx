@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { Input } from '../components/ui/Input';
 import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
@@ -135,9 +136,9 @@ export function PlanificacionesPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Link to="/carreras">
-                        <Button size="sm">Ver carreras</Button>
-                    </Link>
+                    <ButtonLink to="/carreras" size="sm">
+                        Ver carreras
+                    </ButtonLink>
                 }
             />
         );
@@ -197,7 +198,6 @@ export function PlanificacionesPage() {
                                 <PlanificacionCard
                                     key={periodo.periodoId}
                                     periodo={periodo}
-                                    onClick={(periodoId) => navigate(`/planificacion/${periodoId}`)}
                                 />
                             ))}
                         </div>
@@ -226,9 +226,6 @@ export function PlanificacionesPage() {
                         <TrayectoriaCard
                             key={trayectoria.trayectoriaId}
                             trayectoria={trayectoria}
-                            onClick={(trayectoriaId) =>
-                                navigate(`/trayectoria/${trayectoriaId}`)
-                            }
                         />
                     ))}
                 </div>

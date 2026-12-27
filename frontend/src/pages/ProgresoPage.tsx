@@ -5,6 +5,7 @@ import { Card } from '../components/ui/Card';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Alert } from '../components/ui/Alert';
 import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
@@ -118,9 +119,9 @@ export function ProgresoPage() {
                     title="No tenés carreras registradas"
                     description="Inscribite a una carrera para registrar tu progreso académico."
                     action={
-                        <Link to="/carreras">
-                            <Button size="sm">Ver carreras</Button>
-                        </Link>
+                        <ButtonLink to="/carreras" size="sm">
+                            Ver carreras
+                        </ButtonLink>
                     }
                 />
             </div>

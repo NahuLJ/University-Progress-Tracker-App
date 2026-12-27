@@ -4,7 +4,7 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
-import { Button } from '../components/ui/Button';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { PageHeader } from '../components/layout/PageHeader';
 
 interface GrupoReq {
@@ -72,9 +72,9 @@ export function MateriaDetailPage() {
                 backLabel="Volver a administración"
                 breadcrumb={<span className="text-xs text-text-muted">Admin / Materias / {materia.nombre}</span>}
                 actions={
-                    <Link to={`/admin/materias/${materiaId}/editar`}>
-                        <Button size="sm">Editar materia</Button>
-                    </Link>
+                    <ButtonLink to={`/admin/materias/${materiaId}/editar`} size="sm">
+                        Editar materia
+                    </ButtonLink>
                 }
             />
 

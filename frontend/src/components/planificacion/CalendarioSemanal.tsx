@@ -183,9 +183,9 @@ export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: Calendario
                     </div>
                 </div>
 
-                <div className="hidden p-3 lg:block">
+                <div className="scrollbar-none hidden max-w-full overflow-x-auto p-3 lg:block">
                     <div
-                        className="grid min-w-[680px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
+                        className="grid w-full min-w-[680px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
                         onDragLeave={handleGridDragLeave}
                         onDrop={handleGridDragLeave}
                     >
