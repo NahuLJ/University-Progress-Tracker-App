@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. Pendientes **F4–F5**.
+> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. **F4** (Catálogo y admin: carreras, materias, créditos, usuarios, detalle de usuario y materia, páginas de edición, 404) implementada. Pendiente **F5**.
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -594,7 +594,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 | **F1. Shell y componentes** | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar | M | F0 |
 | **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
 | **F3. Planificación** ✅ | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
-| **F4. Catálogo y admin** | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición, 404 | L | F1 |
+| **F4. Catálogo y admin** ✅ | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición, 404 | L | F1 |
 | **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual | M | F2–F4 |
 
 Notas de secuenciación:
@@ -602,7 +602,8 @@ Notas de secuenciación:
 - F1 debe cerrarse antes de F2 para no reescribir componentes dos veces.
 - Los gráficos del dashboard pueden quedar para el final de F2; el hero y la jerarquía son lo primero.
 - El hub de planificación (F3) requiere decidir si `/trayectorias` redirige o conserva la ruta; se recomienda redirect para no duplicar navegación.
-- La pasada móvil no es un “extra”: cada página de F2–F4 debe mergearse con su comportamiento móvil básico.
+- F4 ya está implementada: catálogo y admin (careras, materias, créditos, usuarios) con CRUD completo, modales, tablas con paginación/filtros y detalle de inscripción.
+- La pasada móvil no es un "extra": cada página de F2–F4 debe mergearse con su comportamiento móvil básico.
 
 ---
 
