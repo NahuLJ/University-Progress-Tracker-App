@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { AdminTabs, type TabKey } from '../components/admin/AdminTabs';
+import { useSearchParams } from 'react-router-dom';
+import { AdminTabs } from '../components/admin/AdminTabs';
+import { ADMIN_TAB_KEYS, type TabKey } from '../components/admin/adminTabs.constants';
 import { TablaCarreras } from '../components/admin/TablaCarreras';
 import { TablaMaterias } from '../components/admin/TablaMaterias';
 import { CreditosCatalogoTabs } from '../components/admin/CreditosCatalogoTabs';
@@ -11,9 +13,20 @@ import { Card } from '../components/ui/Card';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 
 export function AdminPage() {
-    const [tab, setTab] = useLocalStorage<TabKey>('admin-tab', 'carreras');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [storedTab, setStoredTab] = useLocalStorage<TabKey>('admin-tab', 'carreras');
+    const tabParam = searchParams.get('tab');
+    const tab: TabKey = ADMIN_TAB_KEYS.includes(tabParam as TabKey) ? (tabParam as TabKey) : storedTab;
     const [carreraModalOpen, setCarreraModalOpen] = useState(false);
     const [materiaModalOpen, setMateriaModalOpen] = useState(false);
+
+    const handleTabChange = (key: TabKey) => {
+        setStoredTab(key);
+        const next = new URLSearchParams(searchParams);
+        if (key === 'carreras') next.delete('tab');
+        else next.set('tab', key);
+        setSearchParams(next, { replace: true });
+    };
 
     return (
         <div className="space-y-6">
@@ -26,7 +39,7 @@ export function AdminPage() {
                 </div>
             </div>
 
-            <AdminTabs active={tab} onChange={setTab} />
+            <AdminTabs active={tab} onChange={handleTabChange} />
 
             {tab === 'carreras' && (
                 <Card className="p-6">

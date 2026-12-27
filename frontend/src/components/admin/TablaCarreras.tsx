@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminCarreras } from '../../hooks/useAdminCarreras';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
@@ -9,7 +9,6 @@ import { Paginador } from '../ui/Paginador';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { formatearDuracion } from '../../utils/formato';
 import type { CarreraAdminRow } from '../../types/carrera.types';
 
@@ -21,11 +20,29 @@ const SORT_OPTIONS = [
 ];
 
 export function TablaCarreras() {
-    const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [page, setPage] = useLocalStorage<number>('admin-carreras-page', 1);
-    const [limit, setLimit] = useLocalStorage<number>('admin-carreras-limit', 20);
+    const pageParam = Number(searchParams.get('page'));
+    const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+    const limitParam = Number(searchParams.get('limit'));
+    const limit = [20, 50, 100].includes(limitParam) ? limitParam : 20;
+
+    const setPage = (p: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (p > 1) next.set('page', String(p));
+        else next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
+    const setLimit = (l: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (l !== 20) next.set('limit', String(l));
+        else next.delete('limit');
+        next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
     const [filters, setFilters] = useState<FiltrosState>({
         sortBy: 'nombre',
         sortOrder: 'ASC',
@@ -38,10 +55,17 @@ export function TablaCarreras() {
         if (search === debouncedSearch) return;
         const t = setTimeout(() => {
             setDebouncedSearch(search);
-            setPage(1);
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete('page');
+                    return next;
+                },
+                { replace: true },
+            );
         }, 300);
         return () => clearTimeout(t);
-    }, [search, debouncedSearch, setPage]);
+    }, [search, debouncedSearch, setSearchParams]);
 
     const { listarCarreras, eliminarCarrera, restaurarCarrera } = useAdminCarreras(
         { ...filters, search: debouncedSearch || undefined },
@@ -52,10 +76,7 @@ export function TablaCarreras() {
     const { data, isLoading, isError, error, refetch } = listarCarreras;
 
     const handlePageChange = (p: number) => setPage(p);
-    const handleLimitChange = (l: number) => {
-        setLimit(l);
-        setPage(1);
-    };
+    const handleLimitChange = (l: number) => setLimit(l);
 
     const handleEliminar = () => {
         if (!eliminarConfirm) return;
@@ -70,8 +91,12 @@ export function TablaCarreras() {
                 <div className="relative flex-1">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input
-                        type="text"
-                        placeholder="Buscar carreras por nombre..."
+                        type="search"
+                        aria-label="Buscar carreras por nombre"
+                        name="buscar-carreras"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="Buscar carreras por nombre…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="input pl-10"
@@ -110,33 +135,39 @@ export function TablaCarreras() {
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
-                                <button
+                                <Link
+                                    to={`/carreras/${carrera.carreraId}`}
                                     title="Ver detalle"
-                                    onClick={() => navigate(`/carreras/${carrera.carreraId}`)}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    aria-label={`Ver detalle de ${carrera.nombre}`}
+                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
-                                </button>
-                                <button
+                                </Link>
+                                <Link
+                                    to={`/admin/carreras/${carrera.carreraId}/editar`}
                                     title="Editar"
-                                    onClick={() => navigate(`/admin/carreras/${carrera.carreraId}/editar`)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    aria-label={`Editar ${carrera.nombre}`}
+                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
-                                </button>
+                                </Link>
                                 {carrera.activo ? (
                                     <button
+                                        type="button"
                                         title="Eliminar"
+                                        aria-label={`Eliminar ${carrera.nombre}`}
                                         onClick={() => setEliminarConfirm(carrera)}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
                                 ) : (
                                     <button
+                                        type="button"
                                         title="Restaurar"
+                                        aria-label={`Restaurar ${carrera.nombre}`}
                                         onClick={() => restaurarCarrera.mutate(carrera.carreraId)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

@@ -262,7 +262,7 @@ export function MapaCorrelativas({
                 onPointerDown={handlePointerDown}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                    'relative overflow-auto scrollbar-none touch-none select-none focus:outline-none',
+                    'relative overflow-auto scrollbar-none touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                     arrastrando ? 'cursor-grabbing' : 'cursor-grab',
                 )}
                 style={{ height: altura }}

@@ -26,14 +26,34 @@ export function CarrerasResumenList({ carreras, usuarioCarreraIdActivo, onSelecc
                     return (
                         <div
                             key={carrera.usuarioCarreraId}
+                            role={onSeleccionar ? 'button' : undefined}
+                            tabIndex={onSeleccionar ? 0 : undefined}
+                            aria-pressed={onSeleccionar ? activa : undefined}
+                            aria-label={
+                                onSeleccionar
+                                    ? `${carrera.carrera.nombre}, ${carrera.activo ? 'activa' : 'inactiva'}, ${carrera.materiasCompletadas ?? 0} de ${carrera.materiasTotales ?? 0} materias`
+                                    : undefined
+                            }
                             className={cn(
                                 'flex items-center justify-between p-3 rounded-md border transition-colors',
-                                onSeleccionar ? 'cursor-pointer hover:bg-bg-surface-secondary' : 'border-hairline',
+                                onSeleccionar
+                                    ? 'cursor-pointer hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary'
+                                    : 'border-hairline',
                                 activa
                                     ? 'bg-accent-primary/10 border-accent-primary/40'
                                     : 'border-hairline',
                             )}
                             onClick={onSeleccionar ? () => onSeleccionar(carrera.usuarioCarreraId) : undefined}
+                            onKeyDown={
+                                onSeleccionar
+                                    ? (event) => {
+                                          if (event.key === 'Enter' || event.key === ' ') {
+                                              event.preventDefault();
+                                              onSeleccionar(carrera.usuarioCarreraId);
+                                          }
+                                      }
+                                    : undefined
+                            }
                         >
                             <div className="min-w-0">
                                 <h3 className="text-sm font-medium truncate">{carrera.carrera.nombre}</h3>

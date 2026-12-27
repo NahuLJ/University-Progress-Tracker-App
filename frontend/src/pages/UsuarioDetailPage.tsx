@@ -38,27 +38,33 @@ function FilaCarrera({
             <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
                 {onReactivar && (
                     <button
+                        type="button"
                         title="Reactivar inscripción"
+                        aria-label={`Reactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onReactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                     >
                         <Icon name="restore" className="w-4 h-4" />
                     </button>
                 )}
                 {onDesactivar && (
                     <button
+                        type="button"
                         title="Desactivar inscripción"
+                        aria-label={`Desactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onDesactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-warning hover:bg-bg-surface-secondary rounded-md transition-colors"
+                        className="p-2 text-text-muted hover:text-status-warning hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                     >
                         <Icon name="close" className="w-4 h-4" />
                     </button>
                 )}
                 {onEliminar && (
                     <button
+                        type="button"
                         title="Eliminar definitivamente"
+                        aria-label={`Eliminar definitivamente la inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onEliminar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors"
+                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                     >
                         <Icon name="delete" className="w-4 h-4" />
                     </button>
@@ -171,7 +177,7 @@ export function UsuarioDetailPage() {
 
             <Card
                 title="Carreras activas"
-                subtitle={activas.isLoading ? 'Cargando...' : `${(activas.data ?? []).length} inscripciones`}
+                subtitle={activas.isLoading ? 'Cargando…' : `${(activas.data ?? []).length} inscripciones`}
             >
                 <div className="mb-4 flex justify-end">
                     <Button size="sm" onClick={() => setInscribirOpen(true)} disabled={carrerasInscribibles.length === 0}>
@@ -217,12 +223,14 @@ export function UsuarioDetailPage() {
                             </Select>
                             <Input
                                 label="Fecha de inicio"
+                                name="fechaInicio"
+                                autoComplete="off"
                                 type="date"
                                 value={fechaInicio}
                                 onChange={(e) => setFechaInicio(e.target.value)}
                             />
                             {inscribirCarrera.isError && (
-                                <p className="text-sm text-status-danger">
+                                <p className="text-sm text-status-danger" role="alert">
                                     No se pudo inscribir en la carrera.
                                 </p>
                             )}

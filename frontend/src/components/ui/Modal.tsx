@@ -182,7 +182,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                     aria-modal="true"
                     aria-labelledby={titleId}
                     tabIndex={-1}
-                    className={cn('relative w-full card rounded-card focus:outline-none', sizes[size], className)}
+                    className={cn('relative w-full card rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page', sizes[size], className)}
                 >
                     <div className="flex items-center justify-between px-6 py-4 border-b border-hairline">
                         <h2 id={titleId} className="text-sm font-semibold text-text-default">
@@ -194,7 +194,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                             className="rounded-md text-text-muted hover:text-text-default transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                             aria-label="Cerrar modal"
                         >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>

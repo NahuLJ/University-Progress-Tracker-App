@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { usePlanificacionStore } from '../../store/planificacion.store';
 import { MateriaPlanificadaChip } from './MateriaPlanificadaChip';
 import type { CSSProperties } from 'react';
@@ -17,8 +17,17 @@ interface BloqueHorarioCeldaProps {
 
 export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop, onBeforeQuitar, idsCompletadas, style }: BloqueHorarioCeldaProps) {
     const draggedMateriaId = usePlanificacionStore((s) => s.draggedMateriaId);
+    const draggedFromKey = usePlanificacionStore((s) => s.draggedFromKey);
     const hoveredCell = usePlanificacionStore((s) => s.hoveredCell);
     const isPreview = hoveredCell?.bloqueId === bloqueId && hoveredCell?.dia === dia && draggedMateriaId !== null;
+    const haySeleccion = draggedMateriaId !== null || draggedFromKey !== null;
+
+    const clearDragState = () => {
+        const state = usePlanificacionStore.getState();
+        state.setHoveredCell(null);
+        state.setDraggedMateriaId(null);
+        state.setDraggedFromKey(null);
+    };
 
     const handleDragEnter = (e: React.DragEvent) => {
         e.preventDefault();
@@ -27,18 +36,34 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
 
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
-        usePlanificacionStore.getState().setHoveredCell(null);
         const state = usePlanificacionStore.getState();
-        const draggedFromKey = state.draggedFromKey;
+        const draggedFrom = state.draggedFromKey;
         const destKey = `${bloqueId}-${dia}`;
-        if (draggedFromKey !== null && draggedFromKey !== destKey && state.celdas[draggedFromKey]) {
-            onMoveDrop(bloqueId, dia, draggedFromKey);
+        if (draggedFrom !== null && draggedFrom !== destKey && state.celdas[draggedFrom]) {
+            onMoveDrop(bloqueId, dia, draggedFrom);
+            clearDragState();
             return;
         }
-        usePlanificacionStore.getState().setDraggedFromKey(null);
         const draggedId = state.draggedMateriaId;
         if (draggedId !== null) {
             onDrop(bloqueId, dia, draggedId);
+        }
+        clearDragState();
+    };
+
+    const handleClick = () => {
+        const state = usePlanificacionStore.getState();
+        const draggedFrom = state.draggedFromKey;
+        const destKey = `${bloqueId}-${dia}`;
+        if (draggedFrom !== null && draggedFrom !== destKey && state.celdas[draggedFrom]) {
+            onMoveDrop(bloqueId, dia, draggedFrom);
+            clearDragState();
+            return;
+        }
+        const draggedId = state.draggedMateriaId;
+        if (draggedId !== null) {
+            onDrop(bloqueId, dia, draggedId);
+            clearDragState();
         }
     };
 
@@ -67,20 +92,25 @@ export function BloqueHorarioCelda({ bloqueId, dia, materia, onDrop, onMoveDrop,
     }
 
     return (
-        <div
+        <button
+            type="button"
             data-bloque={bloqueId}
             data-dia={dia}
             style={style}
-            className={`h-12 p-1 border-2 border-dashed rounded-md transition-colors cursor-pointer ${
-                isPreview ? 'border-accent-primary/40 bg-accent-primary/10' : 'border-hairline hover:border-accent-primary/40'
+            aria-label={`Bloque ${bloqueId}, ${dia}, vacío`}
+            className={`h-12 p-1 border-2 border-dashed rounded-md transition-colors cursor-pointer select-none focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
+                isPreview || haySeleccion
+                    ? 'border-accent-primary/40 bg-accent-primary/10'
+                    : 'border-hairline hover:border-accent-primary/40'
             }`}
+            onClick={handleClick}
             onDragEnter={handleDragEnter}
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
         >
-            <div className="h-full flex items-center justify-center text-text-muted text-xs">
+            <span className="h-full flex items-center justify-center text-text-muted text-xs">
                 Vacío
-            </div>
-        </div>
+            </span>
+        </button>
     );
 }

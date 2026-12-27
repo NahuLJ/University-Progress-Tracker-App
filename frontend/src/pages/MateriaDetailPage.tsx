@@ -1,8 +1,7 @@
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useMateriaDetalle } from '../hooks/useMateriaDetalle';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
 import { BackButton } from '../components/ui/BackButton';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
@@ -53,7 +52,6 @@ function groupEsc(corr: any[]): GrupoEsc[] {
 
 export function MateriaDetailPage() {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const materiaId = Number(id);
 
     const { data: materia, isLoading, isError, error, refetch } = useMateriaDetalle(materiaId);
@@ -75,9 +73,9 @@ export function MateriaDetailPage() {
                         <h1 className="text-2xl font-bold text-text-default">{materia.nombre}</h1>
                     </div>
                 </div>
-                <Button onClick={() => navigate(`/admin/materias/${materiaId}/editar`)}>
+                <Link to={`/admin/materias/${materiaId}/editar`} className="btn-primary">
                     Editar materia
-                </Button>
+                </Link>
             </div>
 
             <Card title="Información general">
@@ -113,9 +111,9 @@ export function MateriaDetailPage() {
                             {(materia as any).carreras.map((c: any) => (
                                 <tr key={c.carreraId} className="border-b border-hairline">
                                     <td className="py-2 pr-4">
-                                        <button onClick={() => navigate(`/carreras/${c.carreraId}`)} className="text-accent-primary hover:underline">
+                                        <Link to={`/carreras/${c.carreraId}`} className="text-accent-primary hover:underline">
                                             {c.nombre}
-                                        </button>
+                                        </Link>
                                     </td>
                                     <td className="py-2 pr-4 text-text-subtle">{c.anio}</td>
                                     <td className="py-2 pr-4 text-text-subtle">{c.cuatrimestre}</td>
@@ -143,9 +141,12 @@ export function MateriaDetailPage() {
                                                     {c.materiaCorrelativaNombre}{' '}
                                                     <span className="text-text-muted">({c.materiaCorrelativaCodigo})</span>
                                                 </span>
-                                                <Button variant="ghost" size="sm" onClick={() => navigate(`/admin/materias/${c.materiaCorrelativaId}`)}>
+                                                <Link
+                                                    to={`/admin/materias/${c.materiaCorrelativaId}`}
+                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                >
                                                     Ver materia
-                                                </Button>
+                                                </Link>
                                             </li>
                                         ))}
                                     </ul>
@@ -170,9 +171,12 @@ export function MateriaDetailPage() {
                                                     {c.materiaNombre}{' '}
                                                     <span className="text-text-muted">({c.materiaCodigo})</span>
                                                 </span>
-                                                <Button variant="ghost" size="sm" onClick={() => navigate(`/admin/materias/${c.materiaId}`)}>
+                                                <Link
+                                                    to={`/admin/materias/${c.materiaId}`}
+                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                >
                                                     Ver materia
-                                                </Button>
+                                                </Link>
                                             </li>
                                         ))}
                                     </ul>

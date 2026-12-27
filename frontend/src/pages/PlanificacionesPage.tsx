@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -72,9 +72,9 @@ export function PlanificacionesPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Button onClick={() => navigate('/carreras')}>
+                    <Link to="/carreras" className="btn-primary">
                         Ver carreras
-                    </Button>
+                    </Link>
                 }
             />
         );
@@ -94,7 +94,7 @@ export function PlanificacionesPage() {
                     </div>
                     {carreraActiva?.carrera?.nombre && (
                         <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                             </svg>
                             <span className="text-sm font-medium text-text-default">{carreraActiva.carrera.nombre}</span>
@@ -103,9 +103,9 @@ export function PlanificacionesPage() {
                     <p className="text-sm text-text-muted mt-1">
                         Planificaciones independientes para organizar horarios período por período.
                         Si querés planificar varios cuatrimestres consecutivos con materias que se desbloquean entre sí, usá{' '}
-                        <button type="button" onClick={() => navigate('/trayectorias')} className="text-accent-primary hover:underline">
+                        <Link to="/trayectorias" className="text-accent-primary hover:underline">
                             Trayectorias
-                        </button>.
+                        </Link>.
                     </p>
                 </div>
                 <Button variant="primary" onClick={() => setMostrarNuevoPeriodo(true)}>
@@ -141,7 +141,7 @@ export function PlanificacionesPage() {
                                 {periodosQuery.isFetchingNextPage ? (
                                     <>
                                         <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                        Cargando...
+                                        Cargando…
                                     </>
                                 ) : (
                                     'Ver más'

@@ -25,6 +25,7 @@ export function RegisterForm() {
 
             <Input
                 label="Nombre completo"
+                autoComplete="name"
                 placeholder="Juan Pérez"
                 error={errors.nombre?.message}
                 {...register('nombre')}
@@ -33,6 +34,9 @@ export function RegisterForm() {
             <Input
                 label="Email"
                 type="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
                 placeholder="tu@email.com"
                 error={errors.email?.message}
                 {...register('email')}
@@ -40,6 +44,7 @@ export function RegisterForm() {
 
             <PasswordInput
                 label="Contraseña"
+                autoComplete="new-password"
                 placeholder="••••••••"
                 error={errors.password?.message}
                 {...register('password')}
@@ -47,13 +52,20 @@ export function RegisterForm() {
 
             {passwordValue && (
                 <div className="space-y-1">
-                    <div className="h-2 w-full bg-bg-surface-secondary rounded-full overflow-hidden">
+                    <div
+                        className="h-2 w-full bg-bg-surface-secondary rounded-full overflow-hidden"
+                        role="progressbar"
+                        aria-label="Fortaleza de la contraseña"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={fortaleza}
+                    >
                         <div
-                            className={`h-full transition-all ${nivelFortaleza.color}`}
+                            className={`h-full transition-[width] ${nivelFortaleza.color}`}
                             style={{ width: `${fortaleza}%` }}
                         />
                     </div>
-                    <p className={`text-xs ${nivelFortaleza.text}`}>
+                    <p className={`text-xs ${nivelFortaleza.text}`} aria-live="polite">
                         Fortaleza: {nivelFortaleza.label}
                     </p>
                 </div>
@@ -61,6 +73,7 @@ export function RegisterForm() {
 
             <PasswordInput
                 label="Confirmar contraseña"
+                autoComplete="new-password"
                 placeholder="••••••••"
                 error={errors.confirmarPassword?.message}
                 {...register('confirmarPassword')}

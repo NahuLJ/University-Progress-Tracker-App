@@ -112,7 +112,7 @@ export function CarrerasPage() {
                                     {activas.isFetchingNextPage ? (
                                         <>
                                             <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                            Cargando...
+                                            Cargando…
                                         </>
                                     ) : (
                                         'Ver más activas'
@@ -150,7 +150,7 @@ export function CarrerasPage() {
                                     {inactivas.isFetchingNextPage ? (
                                         <>
                                             <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                            Cargando...
+                                            Cargando…
                                         </>
                                     ) : (
                                         'Ver más desinscriptas'
@@ -199,7 +199,7 @@ export function CarrerasPage() {
                                     {disponibles.isFetchingNextPage ? (
                                         <>
                                             <Icon name="loading" className="w-4 h-4 animate-spin" />
-                                            Cargando...
+                                            Cargando…
                                         </>
                                     ) : (
                                         'Ver más'

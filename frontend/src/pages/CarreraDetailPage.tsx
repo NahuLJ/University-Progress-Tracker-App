@@ -1,4 +1,4 @@
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
@@ -22,13 +22,30 @@ import { Modal } from '../components/ui/Modal';
 import { creditosService } from '../services/creditos.service';
 import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard';
 import { useAuthStore } from '../store/auth.store';
+import { formatearFecha } from '../utils/formato';
+
+type VistaCarrera = 'arbol' | 'tabla' | 'correlativas';
 
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
-    const [vistaActiva, setVistaActiva] = useLocalStorage<'arbol' | 'tabla' | 'correlativas'>(
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaCarrera>(
         'carrera-detail-vista',
         'arbol',
     );
+    const vistaParam = searchParams.get('vista');
+    const vistaActiva: VistaCarrera =
+        vistaParam === 'tabla' || vistaParam === 'correlativas' || vistaParam === 'arbol'
+            ? vistaParam
+            : vistaGuardada;
+
+    const setVistaActiva = (vista: VistaCarrera) => {
+        setVistaGuardada(vista);
+        const next = new URLSearchParams(searchParams);
+        if (vista === 'arbol') next.delete('vista');
+        else next.set('vista', vista);
+        setSearchParams(next, { replace: true });
+    };
     const [mostrarInscribirModal, setMostrarInscribirModal] = useState(false);
     const [mostrarDesinscribirModal, setMostrarDesinscribirModal] = useState(false);
     const [materiaSeleccionada, setMateriaSeleccionada] = useState<any>(null);
@@ -154,7 +171,7 @@ export function CarreraDetailPage() {
                                     Inscripto
                                 </Badge>
                                 <p className="text-sm text-text-muted">
-                                    Fecha: {new Date(inscripcionActual?.fechaInicio || '').toLocaleDateString('es-AR')}
+                                    Fecha: {formatearFecha(inscripcionActual?.fechaInicio)}
                                 </p>
                             </div>
                         ) : desinscripto ? (
@@ -163,7 +180,7 @@ export function CarreraDetailPage() {
                                     Desinscripto
                                 </Badge>
                                 <p className="text-sm text-text-muted">
-                                    Fecha: {new Date(inscripcionActual?.fechaInicio || '').toLocaleDateString('es-AR')}
+                                    Fecha: {formatearFecha(inscripcionActual?.fechaInicio)}
                                 </p>
                             </div>
                         ) : (

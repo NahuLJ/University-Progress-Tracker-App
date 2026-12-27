@@ -13,17 +13,17 @@ export function Paginador({ page, limit, total, totalPages, onPageChange, onLimi
     const desde = total === 0 ? 0 : (page - 1) * limit + 1;
     const hasta = Math.min(page * limit, total);
 
-    const getPages = (): (number | '...')[] => {
-        const pages: (number | '...')[] = [];
+    const getPages = (): (number | 'ellipsis')[] => {
+        const pages: (number | 'ellipsis')[] = [];
         if (totalPages <= 7) {
             for (let i = 1; i <= totalPages; i++) pages.push(i);
         } else {
             pages.push(1);
-            if (page > 3) pages.push('...');
+            if (page > 3) pages.push('ellipsis');
             for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) {
                 pages.push(i);
             }
-            if (page < totalPages - 2) pages.push('...');
+            if (page < totalPages - 2) pages.push('ellipsis');
             pages.push(totalPages);
         }
         return pages;
@@ -35,15 +35,20 @@ export function Paginador({ page, limit, total, totalPages, onPageChange, onLimi
                 Mostrando {desde}-{hasta} de {total} resultados
             </p>
             <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
+                <nav className="flex items-center gap-1" aria-label="Paginación">
                     {getPages().map((p, i) =>
-                        p === '...' ? (
-                            <span key={`ellipsis-${i}`} className="px-1 text-text-muted">...</span>
+                        p === 'ellipsis' ? (
+                            <span key={`ellipsis-${i}`} className="px-1 text-text-muted" aria-hidden="true">
+                                …
+                            </span>
                         ) : (
                             <button
                                 key={p}
+                                type="button"
                                 onClick={() => onPageChange(p)}
-                                className={`px-3 py-1 text-xs rounded-md transition-colors ${
+                                aria-current={p === page ? 'page' : undefined}
+                                aria-label={`Página ${p}`}
+                                className={`px-3 py-1 text-xs rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ${
                                     p === page
                                         ? 'bg-accent-primary/15 text-accent-primary border border-accent-primary/30'
                                         : 'text-text-muted hover:text-text-default hover:bg-bg-surface-secondary'
@@ -53,8 +58,9 @@ export function Paginador({ page, limit, total, totalPages, onPageChange, onLimi
                             </button>
                         ),
                     )}
-                </div>
+                </nav>
                 <Select
+                    aria-label="Resultados por página"
                     value={String(limit)}
                     onChange={(e) => onLimitChange(Number(e.target.value))}
                 >

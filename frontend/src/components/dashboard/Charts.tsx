@@ -16,6 +16,8 @@ import type { CSSProperties } from 'react';
 import { ChartTooltip } from './ChartTooltip';
 import { useTooltipPosition, type TooltipPosition } from '../../hooks/useTooltipPosition';
 import { usePieTooltip } from '../../hooks/usePieTooltip';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
+import { formatearPromedio } from '../../utils/formato';
 import type {
     NotasDistribucion,
     ProgresoPorAnio,
@@ -64,6 +66,46 @@ function ChartEmpty({ message }: { message: string }) {
     );
 }
 
+function ChartDataTable({
+    caption,
+    columns,
+    rows,
+}: {
+    caption: string;
+    columns: string[];
+    rows: Array<Array<string | number>>;
+}) {
+    return (
+        <table className="sr-only">
+            <caption>{caption}</caption>
+            <thead>
+                <tr>
+                    {columns.map((column) => (
+                        <th key={column} scope="col">
+                            {column}
+                        </th>
+                    ))}
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                        {row.map((cell, cellIndex) =>
+                            cellIndex === 0 ? (
+                                <th key={cellIndex} scope="row">
+                                    {cell}
+                                </th>
+                            ) : (
+                                <td key={cellIndex}>{cell}</td>
+                            ),
+                        )}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
 function ActivePieSlice(props: any) {
     const {
         cx,
@@ -96,6 +138,7 @@ export function MateriasPorEstadoChart({
     data: Array<{ estado: EstadoMateria; cantidad: number }>;
 }) {
     const { containerRef, hovered, onMouseMove, onMouseLeave } = usePieTooltip(data, 44, 72);
+    const reduceMotion = usePrefersReducedMotion();
 
     if (!data || data.length === 0) {
         return (
@@ -118,6 +161,7 @@ export function MateriasPorEstadoChart({
                 ref={containerRef}
                 onMouseMove={onMouseMove}
                 onMouseLeave={onMouseLeave}
+                aria-hidden="true"
             >
                 <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
@@ -130,7 +174,7 @@ export function MateriasPorEstadoChart({
                             paddingAngle={2}
                             stroke="#0a0c12"
                             activeShape={<ActivePieSlice />}
-                            isAnimationActive
+                            isAnimationActive={!reduceMotion}
                             animationBegin={0}
                             animationDuration={1200}
                             animationEasing="ease-out"
@@ -162,6 +206,7 @@ export function MateriasPorEstadoChart({
                         <span
                             className="w-3 h-3 rounded-full shrink-0"
                             style={{ background: COLORES[d.estado] }}
+                            aria-hidden="true"
                         />
                         <span className="label">{d.estado}</span>
                         <span className="label font-mono">
@@ -170,6 +215,15 @@ export function MateriasPorEstadoChart({
                     </div>
                 ))}
             </div>
+            <ChartDataTable
+                caption="Distribución de materias por estado"
+                columns={['Estado', 'Cantidad', 'Porcentaje']}
+                rows={data.map((d) => [
+                    d.estado,
+                    d.cantidad,
+                    `${total > 0 ? Math.round((d.cantidad / total) * 100) : 0}%`,
+                ])}
+            />
         </Card>
     );
 }
@@ -180,13 +234,14 @@ export function NotasDistribucionChart({
     data: NotasDistribucion | undefined;
 }) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
+    const reduceMotion = usePrefersReducedMotion();
 
     return (
         <Card title="Distribución de notas" subtitle="Notas de materias aprobadas" className="transition-colors hover:bg-bg-surface-secondary">
             {!data || data.rangos.length === 0 || data.materiasConNota === 0 ? (
                 <ChartEmpty message="Sin notas registradas" />
             ) : (
-                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
                     <ResponsiveContainer width="100%" height={200}>
                         <BarChart data={data.rangos} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                             <CartesianGrid stroke="rgba(148,163,184,0.09)" vertical={false} />
@@ -202,7 +257,7 @@ export function NotasDistribucionChart({
                                 name="Materias"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[4, 4, 0, 0]}
-                                isAnimationActive
+                                isAnimationActive={!reduceMotion}
                                 animationBegin={0}
                                 animationDuration={900}
                                 animationEasing="ease-out"
@@ -220,7 +275,7 @@ export function NotasDistribucionChart({
                         <span>
                             Promedio general:{' '}
                             <span className="text-accent-cyan font-mono">
-                                {data.promedioGeneral.toFixed(2)}
+                                {formatearPromedio(data.promedioGeneral)}
                             </span>
                         </span>
                         <span>
@@ -232,12 +287,20 @@ export function NotasDistribucionChart({
                     </div>
                 </div>
             )}
+            {data && data.rangos.length > 0 && data.materiasConNota > 0 && (
+                <ChartDataTable
+                    caption="Distribución de notas de materias aprobadas"
+                    columns={['Rango de nota', 'Cantidad de materias']}
+                    rows={data.rangos.map((r) => [r.rango, r.cantidad])}
+                />
+            )}
         </Card>
     );
 }
 
 export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
+    const reduceMotion = usePrefersReducedMotion();
 
     const anioTick = ({ x, y, payload }: any) => {
         const totalDelAnio = data.find((d) => d.anio === payload.value);
@@ -276,7 +339,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
             {!data || data.length === 0 ? (
                 <ChartEmpty message="Sin datos de progreso por año" />
             ) : (
-                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+                <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
                     <ResponsiveContainer width="100%" height={220}>
                         <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                             <CartesianGrid stroke="rgba(148,163,184,0.09)" vertical={false} />
@@ -300,7 +363,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                                 fill="#10b981"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive
+                                isAnimationActive={!reduceMotion}
                                 animationBegin={0}
                                 animationDuration={900}
                                 animationEasing="ease-out"
@@ -311,7 +374,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                                 fill="#f59e0b"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive
+                                isAnimationActive={!reduceMotion}
                                 animationBegin={0}
                                 animationDuration={900}
                                 animationEasing="ease-out"
@@ -322,7 +385,7 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                                 fill="#ef4444"
                                 activeBar={BAR_ACTIVE_STYLE}
                                 radius={[3, 3, 0, 0]}
-                                isAnimationActive
+                                isAnimationActive={!reduceMotion}
                                 animationBegin={0}
                                 animationDuration={900}
                                 animationEasing="ease-out"
@@ -330,6 +393,13 @@ export function ProgresoPorAnioChart({ data }: { data: ProgresoPorAnio[] }) {
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
+            )}
+            {data && data.length > 0 && (
+                <ChartDataTable
+                    caption="Progreso por año del plan"
+                    columns={['Año', 'Completadas', 'En proceso', 'Pendientes']}
+                    rows={data.map((d) => [d.anio, d.completadas, d.enProceso, d.pendientes])}
+                />
             )}
         </Card>
     );
@@ -339,19 +409,19 @@ export function EstadisticasSkeleton() {
     return (
         <div className="space-y-6">
             <div className="space-y-2">
-                <div className="h-8 w-64 bg-bg-surface-secondary rounded animate-pulse" />
-                <div className="h-3 w-80 bg-bg-surface-secondary rounded animate-pulse" />
-                <div className="h-3 w-40 bg-bg-surface-secondary rounded animate-pulse" />
+                <div className="h-8 w-64 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                <div className="h-3 w-80 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
                 {[...Array(4)].map((_, i) => (
                     <Card key={i} className="h-full">
                         <div className="flex items-start">
-                            <div className="h-10 w-10 bg-bg-surface-secondary rounded-md animate-pulse shrink-0" />
+                            <div className="h-10 w-10 bg-bg-surface-secondary rounded-md motion-safe:animate-pulse shrink-0" />
                             <div className="ml-4 space-y-2 w-full">
-                                <div className="h-3 w-24 bg-bg-surface-secondary rounded animate-pulse" />
-                                <div className="h-6 w-16 bg-bg-surface-secondary rounded animate-pulse" />
+                                <div className="h-3 w-24 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                                <div className="h-6 w-16 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                             </div>
                         </div>
                     </Card>
@@ -360,14 +430,14 @@ export function EstadisticasSkeleton() {
 
             <Card className="h-full">
                 <div className="flex items-start">
-                    <div className="h-10 w-10 bg-bg-surface-secondary rounded-md animate-pulse shrink-0" />
+                    <div className="h-10 w-10 bg-bg-surface-secondary rounded-md motion-safe:animate-pulse shrink-0" />
                     <div className="ml-4 w-full space-y-2">
                         <div className="flex items-center justify-between">
-                            <div className="h-3 w-32 bg-bg-surface-secondary rounded animate-pulse" />
-                            <div className="h-3 w-8 bg-bg-surface-secondary rounded animate-pulse" />
+                            <div className="h-3 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                            <div className="h-3 w-8 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                         </div>
-                        <div className="h-2 w-full bg-bg-surface-secondary rounded-full animate-pulse" />
-                        <div className="h-3 w-40 bg-bg-surface-secondary rounded animate-pulse" />
+                        <div className="h-2 w-full bg-bg-surface-secondary rounded-full motion-safe:animate-pulse" />
+                        <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                     </div>
                 </div>
             </Card>
@@ -376,24 +446,24 @@ export function EstadisticasSkeleton() {
                 {[...Array(2)].map((_, i) => (
                     <Card key={i}>
                         <div className="space-y-2 mb-3">
-                            <div className="h-3 w-40 bg-bg-surface-secondary rounded animate-pulse" />
-                            <div className="h-3 w-56 bg-bg-surface-secondary rounded animate-pulse" />
+                            <div className="h-3 w-40 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                            <div className="h-3 w-56 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                         </div>
-                        <div className="h-64 bg-bg-surface-secondary rounded animate-pulse" />
+                        <div className="h-64 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                     </Card>
                 ))}
             </div>
 
             <Card>
                 <div className="space-y-2 mb-3">
-                    <div className="h-3 w-32 bg-bg-surface-secondary rounded animate-pulse" />
-                    <div className="h-3 w-48 bg-bg-surface-secondary rounded animate-pulse" />
+                    <div className="h-3 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
+                    <div className="h-3 w-48 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                 </div>
-                <div className="h-56 bg-bg-surface-secondary rounded animate-pulse" />
+                <div className="h-56 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
             </Card>
 
             <div>
-                <div className="h-4 w-32 bg-bg-surface-secondary rounded animate-pulse mb-3" />
+                <div className="h-4 w-32 bg-bg-surface-secondary rounded motion-safe:animate-pulse mb-3" />
                 <Card>
                     <div className="space-y-3">
                         {[...Array(2)].map((_, i) => (
@@ -401,10 +471,10 @@ export function EstadisticasSkeleton() {
                                 key={i}
                                 className="flex items-center justify-between p-3 rounded-md border border-hairline"
                             >
-                                <div className="h-4 w-48 bg-bg-surface-secondary rounded animate-pulse" />
+                                <div className="h-4 w-48 bg-bg-surface-secondary rounded motion-safe:animate-pulse" />
                                 <div className="w-48 space-y-2">
-                                    <div className="h-3 w-20 bg-bg-surface-secondary rounded animate-pulse ml-auto" />
-                                    <div className="h-1.5 w-full bg-bg-surface-secondary rounded-full animate-pulse" />
+                                    <div className="h-3 w-20 bg-bg-surface-secondary rounded motion-safe:animate-pulse ml-auto" />
+                                    <div className="h-1.5 w-full bg-bg-surface-secondary rounded-full motion-safe:animate-pulse" />
                                 </div>
                             </div>
                         ))}

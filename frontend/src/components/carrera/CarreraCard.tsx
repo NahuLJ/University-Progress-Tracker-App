@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
-import { formatearDuracion } from '../../utils/formato';
+import { formatearDuracion, formatearFecha } from '../../utils/formato';
 
 interface CarreraCardProps {
     carrera: any;
@@ -63,7 +63,7 @@ export function CarreraCard({
                     {fechaInicio && (
                         <div className="flex justify-between">
                             <span>Inicio:</span>
-                            <span className="font-medium">{new Date(fechaInicio).toLocaleDateString('es-AR')}</span>
+                            <span className="font-medium">{formatearFecha(fechaInicio)}</span>
                         </div>
                     )}
                 </div>

@@ -119,9 +119,11 @@ export function CorrelativasEditor({ carreraId }: Props) {
                                         <Badge variant="info" size="sm" className="ml-2">{c.materiaCorrelativa.codigo}</Badge>
                                     </span>
                                     <button
+                                        type="button"
                                         title="Eliminar correlativa"
+                                        aria-label={`Eliminar correlativa ${c.materiaCorrelativa.nombre}`}
                                         onClick={() => setEliminarConfirm({ correlativaId: c.correlativaId, nombre: c.materiaCorrelativa.nombre, codigo: c.materiaCorrelativa.codigo })}
-                                        className="text-text-muted hover:text-status-danger transition-colors ml-3"
+                                        className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary ml-3"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminMaterias } from '../../hooks/useAdminMaterias';
 import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
@@ -9,7 +9,6 @@ import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { Modal } from '../ui/Modal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
 import type { MateriaAdminRow } from '../../types/materia.types';
 
 const SORT_OPTIONS = [
@@ -22,11 +21,29 @@ const SORT_OPTIONS = [
 ];
 
 export function TablaMaterias() {
-    const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [page, setPage] = useLocalStorage<number>('admin-materias-page', 1);
-    const [limit, setLimit] = useLocalStorage<number>('admin-materias-limit', 20);
+    const pageParam = Number(searchParams.get('page'));
+    const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+    const limitParam = Number(searchParams.get('limit'));
+    const limit = [20, 50, 100].includes(limitParam) ? limitParam : 20;
+
+    const setPage = (p: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (p > 1) next.set('page', String(p));
+        else next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
+    const setLimit = (l: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (l !== 20) next.set('limit', String(l));
+        else next.delete('limit');
+        next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
     const [filters, setFilters] = useState<FiltrosState>({
         sortBy: 'nombre',
         sortOrder: 'ASC',
@@ -39,10 +56,17 @@ export function TablaMaterias() {
         if (search === debouncedSearch) return;
         const t = setTimeout(() => {
             setDebouncedSearch(search);
-            setPage(1);
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete('page');
+                    return next;
+                },
+                { replace: true },
+            );
         }, 300);
         return () => clearTimeout(t);
-    }, [search, debouncedSearch, setPage]);
+    }, [search, debouncedSearch, setSearchParams]);
 
     const { listarMaterias, eliminarMateria, restaurarMateria } = useAdminMaterias(
         { ...filters, search: debouncedSearch || undefined },
@@ -60,10 +84,7 @@ export function TablaMaterias() {
     };
 
     const handlePageChange = (p: number) => setPage(p);
-    const handleLimitChange = (l: number) => {
-        setLimit(l);
-        setPage(1);
-    };
+    const handleLimitChange = (l: number) => setLimit(l);
 
     return (
         <div className="space-y-4">
@@ -71,8 +92,12 @@ export function TablaMaterias() {
                 <div className="relative flex-1">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input
-                        type="text"
-                        placeholder="Buscar materias por nombre o código..."
+                        type="search"
+                        aria-label="Buscar materias por nombre o código"
+                        name="buscar-materias"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="Buscar materias por nombre o código…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="input pl-10"
@@ -116,33 +141,39 @@ export function TablaMaterias() {
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
-                                <button
+                                <Link
+                                    to={`/admin/materias/${materia.materiaId}`}
                                     title="Ver detalle"
-                                    onClick={() => navigate(`/admin/materias/${materia.materiaId}`)}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    aria-label={`Ver detalle de ${materia.nombre}`}
+                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
-                                </button>
-                                <button
+                                </Link>
+                                <Link
+                                    to={`/admin/materias/${materia.materiaId}/editar`}
                                     title="Editar"
-                                    onClick={() => navigate(`/admin/materias/${materia.materiaId}/editar`)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    aria-label={`Editar ${materia.nombre}`}
+                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
-                                </button>
+                                </Link>
                                 {materia.activo ? (
                                     <button
+                                        type="button"
                                         title="Eliminar"
+                                        aria-label={`Eliminar ${materia.nombre}`}
                                         onClick={() => setEliminarConfirm(materia)}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
                                 ) : (
                                     <button
+                                        type="button"
                                         title="Restaurar"
+                                        aria-label={`Restaurar ${materia.nombre}`}
                                         onClick={() => restaurarMateria.mutate(materia.materiaId)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

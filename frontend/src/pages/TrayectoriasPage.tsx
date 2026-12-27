@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -13,6 +13,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useCarreraActiva } from '../hooks/useCarreras';
 import { useTrayectoria } from '../hooks/useTrayectoria';
+import { formatearFecha } from '../utils/formato';
 
 const nuevaTrayectoriaSchema = z.object({
     nombre: z.string().min(1, 'El nombre es obligatorio').max(150),
@@ -22,7 +23,6 @@ type NuevaTrayectoriaFormData = z.infer<typeof nuevaTrayectoriaSchema>;
 
 export function TrayectoriasPage() {
     const { usuarioCarreraId, carreraActiva, isLoading: cargandoCarrera } = useCarreraActiva();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
     const { trayectorias, trayectoriasLoading, trayectoriasError, crearTrayectoria } = useTrayectoria(usuarioCarreraId);
     const [mostrarNueva, setMostrarNueva] = useState(false);
@@ -54,9 +54,9 @@ export function TrayectoriasPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para crear trayectorias de planificación."
                 action={
-                    <Button onClick={() => navigate('/carreras')}>
+                    <Link to="/carreras" className="btn-primary">
                         Ver carreras
-                    </Button>
+                    </Link>
                 }
             />
         );
@@ -76,7 +76,7 @@ export function TrayectoriasPage() {
                     </div>
                     {carreraActiva?.carrera?.nombre && (
                         <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                             </svg>
                             <span className="text-sm font-medium text-text-default">{carreraActiva.carrera.nombre}</span>
@@ -109,7 +109,6 @@ export function TrayectoriasPage() {
                         <TrayectoriaCard
                             key={t.trayectoriaId}
                             trayectoria={t}
-                            onClick={() => navigate(`/trayectoria/${t.trayectoriaId}`)}
                         />
                     ))}
                 </div>
@@ -147,32 +146,34 @@ export function TrayectoriasPage() {
 
 export default TrayectoriasPage;
 
-function TrayectoriaCard({ trayectoria, onClick }: { trayectoria: import('../types/planificacion.types').Trayectoria; onClick: () => void }) {
+function TrayectoriaCard({ trayectoria }: { trayectoria: import('../types/planificacion.types').Trayectoria }) {
     const cantidad = trayectoria.planificaciones?.length ?? 0;
     return (
-        <Card
-            className="group cursor-pointer hover:bg-bg-surface-secondary transition-colors"
-            onClick={onClick}
+        <Link
+            to={`/trayectoria/${trayectoria.trayectoriaId}`}
+            className="block rounded-card focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
         >
-            <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-text-default">
-                        {trayectoria.nombre}
-                    </h3>
-                    <span className="text-xs text-text-muted">{new Date(trayectoria.creadoEn).toLocaleDateString()}</span>
+            <Card className="group h-full cursor-pointer hover:bg-bg-surface-secondary transition-colors">
+                <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-text-default">
+                            {trayectoria.nombre}
+                        </h3>
+                        <span className="text-xs text-text-muted shrink-0">{formatearFecha(trayectoria.creadoEn)}</span>
+                    </div>
+                    <p className="text-sm text-text-muted">
+                        {cantidad === 0
+                            ? 'Sin planificaciones'
+                            : `${cantidad} planificación${cantidad !== 1 ? 'es' : ''}`}
+                    </p>
+                    <div className="pt-2">
+                        <span className="btn-primary w-full text-sm">
+                            Ver trayectoria
+                        </span>
+                    </div>
                 </div>
-                <p className="text-sm text-text-muted">
-                    {cantidad === 0
-                        ? 'Sin planificaciones'
-                        : `${cantidad} planificación${cantidad !== 1 ? 'es' : ''}`}
-                </p>
-                <div className="pt-2">
-                    <Button variant="primary" className="w-full text-sm">
-                        Ver trayectoria
-                    </Button>
-                </div>
-            </div>
-        </Card>
+            </Card>
+        </Link>
     );
 }
 

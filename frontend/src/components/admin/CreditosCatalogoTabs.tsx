@@ -1,5 +1,6 @@
-import { cn } from '../../utils/cn';
+import { useSearchParams } from 'react-router-dom';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { Tabs } from '../ui/Tabs';
 import { CreditosCatalogoCategoriasTab } from './CreditosCatalogoCategoriasTab';
 import { CreditosCatalogoActividadesTab } from './CreditosCatalogoActividadesTab';
 
@@ -11,26 +12,28 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 export function CreditosCatalogoTabs() {
-    const [tab, setTab] = useLocalStorage<TabKey>('admin-creditos-tab', 'categorias');
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [storedTab, setStoredTab] = useLocalStorage<TabKey>('admin-creditos-tab', 'categorias');
+    const tabParam = searchParams.get('creditosTab');
+    const tab: TabKey = tabParam === 'categorias' || tabParam === 'actividades' ? tabParam : storedTab;
+
+    const handleTabChange = (nextTab: TabKey) => {
+        setStoredTab(nextTab);
+        const next = new URLSearchParams(searchParams);
+        if (nextTab === 'categorias') next.delete('creditosTab');
+        else next.set('creditosTab', nextTab);
+        setSearchParams(next, { replace: true });
+    };
 
     return (
         <div className="space-y-5">
-            <div className="flex gap-2 border-b border-hairline mb-4">
-                {TABS.map((t) => (
-                    <button
-                        key={t.key}
-                        onClick={() => setTab(t.key)}
-                        className={cn(
-                            'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px',
-                            tab === t.key
-                                ? 'border-accent-primary text-accent-primary'
-                                : 'border-transparent text-text-muted hover:text-text-default',
-                        )}
-                    >
-                        {t.label}
-                    </button>
-                ))}
-            </div>
+            <Tabs
+                tabs={TABS}
+                active={tab}
+                onChange={handleTabChange}
+                ariaLabel="Catálogo de créditos"
+                className="mb-4"
+            />
 
             {tab === 'categorias' && <CreditosCatalogoCategoriasTab />}
             {tab === 'actividades' && <CreditosCatalogoActividadesTab />}

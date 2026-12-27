@@ -78,7 +78,7 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
 
     return (
         <div className="grid grid-cols-12 gap-2 items-center p-3 hover:bg-bg-surface-secondary">
-            <span className="col-span-1 text-center text-text-muted font-mono text-sm">{progreso.orden}</span>
+            <span className="col-span-1 text-center text-text-muted font-mono text-sm tabular-nums">{progreso.orden}</span>
             <button
                 type="button"
                 className="col-span-3 text-center font-medium text-text-default truncate cursor-pointer hover:text-accent-primary transition-colors rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
@@ -130,8 +130,9 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                         <button
                             type="button"
                             onClick={() => setModalEdit(true)}
-                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors"
+                            className="p-1.5 rounded-md hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                             title="Editar progreso"
+                            aria-label={`Editar progreso de ${materia.nombre}`}
                         >
                             <Icon name="edit" className="w-4 h-4 text-text-muted hover:text-text-default" />
                         </button>
@@ -139,8 +140,9 @@ export function MateriaProgresoRow({ materia, progreso, onSave, isSaving, carrer
                             <button
                                 type="button"
                                 onClick={() => setModalReset(true)}
-                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors"
+                                className="p-1.5 rounded-md hover:bg-status-danger/10 transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 title="Reiniciar progreso"
+                                aria-label={`Reiniciar progreso de ${materia.nombre}`}
                             >
                                 <Icon name="delete" className="w-4 h-4 text-text-muted hover:text-status-danger" />
                             </button>

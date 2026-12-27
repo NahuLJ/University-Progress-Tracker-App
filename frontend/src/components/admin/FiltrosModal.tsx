@@ -48,8 +48,8 @@ export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultVal
         <Modal isOpen={isOpen} onClose={onClose} title="Filtros y ordenamiento" size="sm">
             <div className="space-y-4">
                 <div>
-                    <label className="block text-sm font-medium text-text-subtle mb-1">Ordenar por</label>
                     <Select
+                        label="Ordenar por"
                         value={`${sortBy}-${sortOrder}`}
                         onChange={(e) => {
                             const [sb, so] = e.target.value.split('-');

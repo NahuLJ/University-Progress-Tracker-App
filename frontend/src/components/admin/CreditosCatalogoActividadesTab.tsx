@@ -84,8 +84,12 @@ export function CreditosCatalogoActividadesTab() {
                 <div className="relative flex-1 max-w-sm">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input
-                        type="text"
-                        placeholder="Buscar actividades por nombre..."
+                        type="search"
+                        aria-label="Buscar actividades por nombre"
+                        name="buscar-actividades-credito"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="Buscar actividades por nombre…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="input pl-10"
@@ -99,6 +103,7 @@ export function CreditosCatalogoActividadesTab() {
             <div className="max-w-xs">
                 <Select
                     label="Categoría"
+                    name="categoriaFiltro"
                     value={categoriaFiltro}
                     onChange={(e) => setCategoriaFiltro(Number(e.target.value))}
                 >
@@ -151,25 +156,31 @@ export function CreditosCatalogoActividadesTab() {
 
                                     <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
                                         <button
+                                            type="button"
                                             title="Editar"
+                                            aria-label={`Editar ${actividad.nombre}`}
                                             onClick={() => abrirEditar(actividad)}
-                                            className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                            className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                         >
                                             <Icon name="edit" className="w-4 h-4" />
                                         </button>
                                         {actividad.activo ? (
                                             <button
+                                                type="button"
                                                 title="Eliminar"
+                                                aria-label={`Desactivar ${actividad.nombre}`}
                                                 onClick={() => setEliminarConfirm(actividad)}
-                                                className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                                className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                             >
                                                 <Icon name="delete" className="w-4 h-4" />
                                             </button>
                                         ) : (
                                             <button
+                                                type="button"
                                                 title="Restaurar"
+                                                aria-label={`Restaurar ${actividad.nombre}`}
                                                 onClick={() => restaurarActividad.mutate(actividad.actividadCreditoId)}
-                                                className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                                className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                             >
                                                 <Icon name="restore" className="w-4 h-4" />
                                             </button>

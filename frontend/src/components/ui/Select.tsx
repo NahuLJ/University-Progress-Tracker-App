@@ -39,14 +39,51 @@ function parseOptions(children: React.ReactNode): { value: string; label: string
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-    ({ className, label, error, placeholder, id, children, value, onChange, disabled }, ref) => {
+    (
+        {
+            className,
+            label,
+            error,
+            placeholder,
+            id,
+            children,
+            value,
+            onChange,
+            disabled,
+            'aria-label': ariaLabel,
+            'aria-describedby': ariaDescribedBy,
+        },
+        ref,
+    ) => {
         const selectId = id || label?.toLowerCase().replace(/\s+/g, '-');
+        const listboxId = `${selectId}-listbox`;
         const [open, setOpen] = useState(false);
+        const [activeIndex, setActiveIndex] = useState(-1);
         const containerRef = useRef<HTMLDivElement>(null);
+        const buttonRef = useRef<HTMLButtonElement>(null);
 
         const options = parseOptions(children);
-        const selectedOption = options.find((o) => o.value === String(value));
+        const selectedIndex = options.findIndex((o) => o.value === String(value));
+        const selectedOption = selectedIndex >= 0 ? options[selectedIndex] : undefined;
         const displayText = selectedOption ? selectedOption.label : (placeholder || '');
+
+        const firstEnabledIndex = options.findIndex((o) => !o.disabled);
+        const lastEnabledIndex = (() => {
+            for (let i = options.length - 1; i >= 0; i--) {
+                if (!options[i].disabled) return i;
+            }
+            return -1;
+        })();
+
+        const findEnabled = (from: number, dir: 1 | -1): number => {
+            if (options.length === 0) return -1;
+            let idx = from;
+            for (let step = 0; step < options.length; step++) {
+                idx = (idx + dir + options.length) % options.length;
+                if (!options[idx].disabled) return idx;
+            }
+            return -1;
+        };
 
         useEffect(() => {
             const handleClick = (e: MouseEvent) => {
@@ -58,9 +95,61 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             return () => document.removeEventListener('mousedown', handleClick);
         }, []);
 
+        useEffect(() => {
+            if (!open) return;
+            const handleEscape = (e: KeyboardEvent) => {
+                if (e.key === 'Escape') {
+                    setOpen(false);
+                    buttonRef.current?.focus();
+                }
+            };
+            document.addEventListener('keydown', handleEscape);
+            return () => document.removeEventListener('keydown', handleEscape);
+        }, [open]);
+
+        const openListbox = () => {
+            if (disabled) return;
+            setActiveIndex(
+                selectedIndex >= 0 && !options[selectedIndex]?.disabled ? selectedIndex : firstEnabledIndex,
+            );
+            setOpen(true);
+        };
+
         const handleSelect = (optionValue: string) => {
             onChange?.({ target: { value: optionValue } } as React.ChangeEvent<HTMLSelectElement>);
             setOpen(false);
+            buttonRef.current?.focus();
+        };
+
+        const handleButtonKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+            if (disabled) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (!open) openListbox();
+                else setActiveIndex((i) => findEnabled(i, 1));
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (!open) openListbox();
+                else setActiveIndex((i) => findEnabled(i, -1));
+            } else if (e.key === 'Home' && open) {
+                e.preventDefault();
+                setActiveIndex(firstEnabledIndex);
+            } else if (e.key === 'End' && open) {
+                e.preventDefault();
+                setActiveIndex(lastEnabledIndex);
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (!open) {
+                    openListbox();
+                } else if (activeIndex >= 0 && options[activeIndex] && !options[activeIndex].disabled) {
+                    handleSelect(options[activeIndex].value);
+                }
+            } else if (e.key === 'Escape' && open) {
+                e.preventDefault();
+                setOpen(false);
+            } else if (e.key === 'Tab') {
+                setOpen(false);
+            }
         };
 
         return (
@@ -73,38 +162,73 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                 <button
                     type="button"
                     id={selectId}
-                    ref={ref as any}
+                    ref={(node) => {
+                        buttonRef.current = node;
+                        if (typeof ref === 'function') {
+                            ref(node as unknown as HTMLSelectElement);
+                        } else if (ref) {
+                            (ref as React.MutableRefObject<HTMLSelectElement | null>).current =
+                                node as unknown as HTMLSelectElement;
+                        }
+                    }}
+                    role="combobox"
                     className={cn(
                         'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default transition-colors duration-150 flex items-center justify-between',
-                        'focus:outline-none focus:border-accent-primary',
-                        error ? 'border-status-danger/70 focus:border-status-danger' : '',
+                        'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40 focus:border-accent-primary',
+                        error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
                         disabled && 'opacity-50 cursor-not-allowed',
                         className,
                     )}
-                    onClick={() => !disabled && setOpen(!open)}
+                    onClick={() => {
+                        if (disabled) return;
+                        if (open) setOpen(false);
+                        else openListbox();
+                    }}
+                    onKeyDown={handleButtonKeyDown}
                     disabled={disabled}
-                    aria-expanded={open}
                     aria-haspopup="listbox"
+                    aria-expanded={open}
+                    aria-controls={listboxId}
+                    aria-activedescendant={open && activeIndex >= 0 ? `${selectId}-opt-${activeIndex}` : undefined}
+                    aria-label={!label ? (ariaLabel || 'Seleccionar opción') : undefined}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? `${selectId}-error` : ariaDescribedBy}
                 >
                     <span className="truncate">{displayText}</span>
-                    <svg className="w-4 h-4 text-text-muted flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                        className="w-4 h-4 text-text-muted flex-shrink-0 ml-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                 </button>
                 {open && (
-                    <div className="absolute z-10 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto scrollbar-none">
+                    <div
+                        id={listboxId}
+                        role="listbox"
+                        aria-label={label || ariaLabel || 'Opciones'}
+                        className="absolute z-10 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto scrollbar-none"
+                    >
                         {options.map((option, index) => (
                             <div
                                 key={option.value + index}
+                                id={`${selectId}-opt-${index}`}
                                 role="option"
                                 aria-selected={option.value === String(value)}
+                                aria-disabled={option.disabled || undefined}
                                 className={cn(
                                     'px-3 py-2 text-sm cursor-pointer transition-colors',
+                                    index === activeIndex && 'bg-bg-surface-secondary',
                                     option.value === String(value)
                                         ? 'bg-accent-primary/10 text-accent-primary'
-                                        : 'text-text-default hover:bg-bg-surface-secondary',
+                                        : 'text-text-default',
                                     option.disabled && 'opacity-40 cursor-not-allowed',
                                 )}
+                                onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => !option.disabled && handleSelect(option.value)}
                             >
                                 {option.label}

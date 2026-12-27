@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -183,9 +183,9 @@ export function PlanificacionPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Button onClick={() => navigate('/carreras')}>
+                    <Link to="/carreras" className="btn-primary">
                         Ver carreras
-                    </Button>
+                    </Link>
                 }
             />
         );
@@ -198,9 +198,9 @@ export function PlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Button onClick={() => navigate('/planificaciones')}>
+                    <Link to="/planificaciones" className="btn-primary">
                         Volver a planificaciones
-                    </Button>
+                    </Link>
                 }
             />
         );
@@ -214,21 +214,19 @@ export function PlanificacionPage() {
                     <div>
                         {trayectoria && (
                             <div className="flex items-center gap-2 text-sm text-text-muted mb-1">
-                                <button
-                                    type="button"
-                                    onClick={() => navigate('/trayectorias')}
-                                    className="hover:text-accent-primary transition-colors"
+                                <Link
+                                    to="/trayectorias"
+                                    className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     Trayectorias
-                                </button>
+                                </Link>
                                 <span>/</span>
-                                <button
-                                    type="button"
-                                    onClick={() => navigate(`/trayectoria/${trayectoria.trayectoriaId}`)}
-                                    className="hover:text-accent-primary transition-colors"
+                                <Link
+                                    to={`/trayectoria/${trayectoria.trayectoriaId}`}
+                                    className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     {trayectoria.nombre}
-                                </button>
+                                </Link>
                             </div>
                         )}
                         <h1 className="text-2xl font-bold">
@@ -236,7 +234,7 @@ export function PlanificacionPage() {
                             {periodoActivo?.nombre && ` - ${periodoActivo.nombre}`}
                         </h1>
                         <div className="flex items-center gap-1.5 mt-1">
-                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
                             </svg>
                             <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>
@@ -246,17 +244,12 @@ export function PlanificacionPage() {
                 <div className="flex gap-2">
                     {trayectoria && (
                         <>
-                            <Button
-                                variant="outline"
-                                onClick={() =>
-                                    navigate(
-                                        `/planificacion/${periodoId}/progreso`,
-                                    )
-                                }
-                                className="text-sm"
+                            <Link
+                                to={`/planificacion/${periodoId}/progreso`}
+                                className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent border border-hairline text-text-muted hover:text-text-default hover:border-text-muted/40 transition-[background-color,border-color,color,opacity] duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary text-sm"
                             >
                                 Ver progreso del plan
-                            </Button>
+                            </Link>
                             <Button
                                 variant="outline"
                                 onClick={() => setMostrarNuevoSucesivo(true)}

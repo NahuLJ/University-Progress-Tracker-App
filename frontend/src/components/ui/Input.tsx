@@ -12,9 +12,9 @@ export function Input({ label, error, helperText, className, id, textarea, ...pr
 
     const baseInputClass = cn(
         'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default placeholder:text-text-muted/50 transition-colors duration-150',
-        'focus:outline-none focus:border-accent-primary',
+        'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-primary/40 focus:border-accent-primary',
         'disabled:bg-bg-surface-secondary disabled:text-text-muted disabled:cursor-not-allowed',
-        error ? 'border-status-danger/70 focus:border-status-danger' : '',
+        error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
     );
 
     return (

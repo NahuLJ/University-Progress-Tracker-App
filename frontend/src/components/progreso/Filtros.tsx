@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useDebounce } from '../../utils/debounce';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Icon } from '../ui/Icon';
+
+const ESTADOS_VALIDOS = ['Pendiente', 'En Proceso', 'Completada'];
 
 interface FiltroEstadoProps {
     filtroEstado: string;
@@ -9,6 +12,31 @@ interface FiltroEstadoProps {
 }
 
 export function FiltroEstado({ filtroEstado, setFiltroEstado }: FiltroEstadoProps) {
+    const [searchParams, setSearchParams] = useSearchParams();
+    const restoredRef = useRef(false);
+
+    useEffect(() => {
+        if (restoredRef.current) return;
+        restoredRef.current = true;
+        const estado = searchParams.get('estado');
+        if (estado && ESTADOS_VALIDOS.includes(estado)) {
+            setFiltroEstado(estado);
+        }
+    }, [searchParams, setFiltroEstado]);
+
+    const handleChange = (estado: string) => {
+        setFiltroEstado(estado);
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                if (estado === 'todas') next.delete('estado');
+                else next.set('estado', estado);
+                return next;
+            },
+            { replace: true },
+        );
+    };
+
     const estados = [
         { value: 'todas', label: 'Todas' },
         { value: 'Pendiente', label: 'Pendientes' },
@@ -20,7 +48,7 @@ export function FiltroEstado({ filtroEstado, setFiltroEstado }: FiltroEstadoProp
         <SegmentedControl
             ariaLabel="Filtrar por estado"
             value={filtroEstado}
-            onChange={setFiltroEstado}
+            onChange={handleChange}
             options={estados}
             className="flex-wrap"
         />
@@ -33,18 +61,43 @@ interface FiltroBusquedaProps {
 }
 
 export function FiltroBusqueda({ busqueda, setBusqueda }: FiltroBusquedaProps) {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [valor, setValor] = useState(busqueda);
     const inputRef = useRef<HTMLInputElement>(null);
+    const restoredRef = useRef(false);
     const { run: debouncedSetBusqueda, cancel } = useDebounce<string>(300);
+
+    useEffect(() => {
+        if (restoredRef.current) return;
+        restoredRef.current = true;
+        const q = searchParams.get('q');
+        if (q && q !== busqueda) {
+            setBusqueda(q);
+            setValor(q);
+        }
+    }, [searchParams, busqueda, setBusqueda]);
 
     useEffect(() => {
         setValor(busqueda);
     }, [busqueda]);
 
+    const updateQueryParam = (value: string) => {
+        setSearchParams(
+            (prev) => {
+                const next = new URLSearchParams(prev);
+                if (value.trim()) next.set('q', value);
+                else next.delete('q');
+                return next;
+            },
+            { replace: true },
+        );
+    };
+
     const handleClear = () => {
         cancel();
         setValor('');
         setBusqueda('');
+        updateQueryParam('');
         inputRef.current?.focus();
     };
 
@@ -52,14 +105,20 @@ export function FiltroBusqueda({ busqueda, setBusqueda }: FiltroBusquedaProps) {
         <div className="relative w-full sm:w-64">
             <input
                 ref={inputRef}
-                type="text"
+                type="search"
+                name="q"
+                autoComplete="off"
+                spellCheck={false}
                 aria-label="Buscar materias por nombre"
-                placeholder="Buscar por nombre..."
+                placeholder="Buscar por nombre…"
                 value={valor}
                 onChange={(e) => {
                     const nextValue = e.target.value;
                     setValor(nextValue);
-                    debouncedSetBusqueda(setBusqueda, nextValue);
+                    debouncedSetBusqueda((value) => {
+                        setBusqueda(value);
+                        updateQueryParam(value);
+                    }, nextValue);
                 }}
                 className="input w-full pr-8"
             />

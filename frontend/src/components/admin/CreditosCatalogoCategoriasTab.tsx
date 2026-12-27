@@ -89,8 +89,12 @@ export function CreditosCatalogoCategoriasTab() {
                 <div className="relative flex-1 max-w-sm">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input
-                        type="text"
-                        placeholder="Buscar categorías por nombre o descripción..."
+                        type="search"
+                        aria-label="Buscar categorías por nombre o descripción"
+                        name="buscar-categorias-credito"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="Buscar categorías por nombre o descripción…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="input pl-10"
@@ -150,25 +154,31 @@ export function CreditosCatalogoCategoriasTab() {
 
                             <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
                                 <button
+                                    type="button"
                                     title="Editar"
+                                    aria-label={`Editar ${categoria.nombre}`}
                                     onClick={() => abrirEditar(categoria)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </button>
                                 {categoria.activo ? (
                                     <button
+                                        type="button"
                                         title="Eliminar"
+                                        aria-label={`Desactivar ${categoria.nombre}`}
                                         onClick={() => setEliminarConfirm(categoria)}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
                                 ) : (
                                     <button
+                                        type="button"
                                         title="Restaurar"
+                                        aria-label={`Restaurar ${categoria.nombre}`}
                                         onClick={() => abrirRestaurar(categoria)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

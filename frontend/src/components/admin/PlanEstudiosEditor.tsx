@@ -198,13 +198,21 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                                                     </span>
                                                     <div className="flex items-center gap-2">
                                                         <button
+                                                            type="button"
                                                             title="Editar posición"
+                                                            aria-label={`Editar posición de ${m.nombre}`}
                                                             onClick={() => { setEditandoMateria(m); setEditForm({ anio: m.anio, cuatrimestre: m.cuatrimestre, orden: m.orden }); }}
-                                                            className="text-text-muted hover:text-accent-primary transition-colors"
+                                                            className="p-1.5 rounded-md text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                                         >
                                                             <Icon name="edit" className="w-4 h-4" />
                                                         </button>
-                                                        <button title="Quitar del plan" onClick={() => setQuitarConfirm({ carreraMateriaId: m.carreraMateriaId, nombre: m.nombre, codigo: m.codigo, orden: m.orden })} className="text-text-muted hover:text-status-danger transition-colors ml-3">
+                                                        <button
+                                                            type="button"
+                                                            title="Quitar del plan"
+                                                            aria-label={`Quitar ${m.nombre} del plan`}
+                                                            onClick={() => setQuitarConfirm({ carreraMateriaId: m.carreraMateriaId, nombre: m.nombre, codigo: m.codigo, orden: m.orden })}
+                                                            className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                                                        >
                                                             <Icon name="delete" className="w-4 h-4" />
                                                         </button>
                                                     </div>
@@ -228,11 +236,12 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                 <div className="space-y-4">
                     <Select
                         label="Materia"
+                        name="materiaId"
                         value={materiaId}
                         onChange={(e) => setMateriaId(Number(e.target.value))}
                         disabled={catalogo.isLoading}
                     >
-                        <option value={0}>{catalogo.isLoading ? 'Cargando...' : 'Seleccioná una materia'}</option>
+                        <option value={0}>{catalogo.isLoading ? 'Cargando…' : 'Seleccioná una materia'}</option>
                         {disponibles.map((m) => (
                             <option key={m.materiaId} value={m.materiaId}>
                                 {m.nombre} ({m.codigo})
@@ -240,9 +249,9 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                         ))}
                     </Select>
                     <div className="grid grid-cols-3 gap-3">
-                        <Input label="Año" type="number" min={1} value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
-                        <Input label="Cuatrimestre" type="number" min={1} max={2} value={cuatrimestre} onChange={(e) => setCuatrimestre(Number(e.target.value))} />
-                        <Input label="Nro" type="number" min={1} value={nro} onChange={(e) => setNro(Number(e.target.value))} />
+                        <Input label="Año" name="anio" autoComplete="off" type="number" min={1} value={anio} onChange={(e) => setAnio(Number(e.target.value))} />
+                        <Input label="Cuatrimestre" name="cuatrimestre" autoComplete="off" type="number" min={1} max={2} value={cuatrimestre} onChange={(e) => setCuatrimestre(Number(e.target.value))} />
+                        <Input label="Nro" name="orden" autoComplete="off" type="number" min={1} value={nro} onChange={(e) => setNro(Number(e.target.value))} />
                     </div>
                     <div className="flex justify-end gap-3 pt-4">
                         <Button type="button" variant="ghost" onClick={() => { setAgregarOpen(false); agregarMutation.reset(); }}>
@@ -311,9 +320,9 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                             </span>
                         </div>
                         <div className="grid grid-cols-3 gap-3">
-                            <Input label="Año" type="number" min={1} max={10} value={editForm.anio} onChange={(e) => setEditForm({ ...editForm, anio: Number(e.target.value) })} />
-                            <Input label="Cuatrimestre" type="number" min={1} max={2} value={editForm.cuatrimestre} onChange={(e) => setEditForm({ ...editForm, cuatrimestre: Number(e.target.value) })} />
-                            <Input label="Nro" type="number" min={1} value={editForm.orden} onChange={(e) => setEditForm({ ...editForm, orden: Number(e.target.value) })} />
+                            <Input label="Año" name="anio" autoComplete="off" type="number" min={1} max={10} value={editForm.anio} onChange={(e) => setEditForm({ ...editForm, anio: Number(e.target.value) })} />
+                            <Input label="Cuatrimestre" name="cuatrimestre" autoComplete="off" type="number" min={1} max={2} value={editForm.cuatrimestre} onChange={(e) => setEditForm({ ...editForm, cuatrimestre: Number(e.target.value) })} />
+                            <Input label="Nro" name="orden" autoComplete="off" type="number" min={1} value={editForm.orden} onChange={(e) => setEditForm({ ...editForm, orden: Number(e.target.value) })} />
                         </div>
                         <div className="flex justify-end gap-3 pt-4">
                             <Button type="button" variant="ghost" onClick={onCancelarEdicion}>

@@ -7,16 +7,38 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
     subtitle?: string;
 }
 
-export function Card({ children, className, title, subtitle, onClick, ...props }: CardProps) {
+export function Card({
+    children,
+    className,
+    title,
+    subtitle,
+    onClick,
+    onKeyDown,
+    role,
+    tabIndex,
+    ...props
+}: CardProps) {
+    const interactive = Boolean(onClick);
+
     return (
         <div
             className={cn(
                 'card flex flex-col',
                 className,
-                onClick &&
+                interactive &&
                     'cursor-pointer hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary',
             )}
+            role={role ?? (interactive ? 'button' : undefined)}
+            tabIndex={tabIndex ?? (interactive ? 0 : undefined)}
             onClick={onClick}
+            onKeyDown={(e) => {
+                onKeyDown?.(e);
+                if (!interactive || e.defaultPrevented) return;
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.currentTarget.click();
+                }
+            }}
             {...props}
         >
             {(title || subtitle) && (

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { Select } from '../ui/Select';
@@ -29,6 +29,8 @@ export function EditarProgresoModal({
     const [tipoAprobacion, setTipoAprobacion] = useState(tipoActual ?? '');
     const [errorNota, setErrorNota] = useState('');
     const [errorTipo, setErrorTipo] = useState('');
+    const notaRef = useRef<HTMLInputElement>(null);
+    const tipoRef = useRef<HTMLSelectElement>(null);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -45,10 +47,13 @@ export function EditarProgresoModal({
 
         if (estado === 'Completada') {
             let valido = true;
+            let faltaTipo = false;
+            let faltaNota = false;
 
             if (!tipoAprobacion) {
                 setErrorTipo('Seleccioná un tipo de aprobación');
                 valido = false;
+                faltaTipo = true;
             }
 
             const notaNum = parseInt(nota);
@@ -60,9 +65,14 @@ export function EditarProgresoModal({
                         : 'La nota debe ser un número entre 4 y 10'
                 );
                 valido = false;
+                faltaNota = true;
             }
 
-            if (!valido) return;
+            if (!valido) {
+                if (faltaTipo) tipoRef.current?.focus();
+                else if (faltaNota) notaRef.current?.focus();
+                return;
+            }
 
             onSave({ estado, nota: notaNum, tipoAprobacion });
         } else {
@@ -78,23 +88,30 @@ export function EditarProgresoModal({
             </p>
 
             <div className="space-y-4">
-                <div>
-                    <label className="label block mb-1">Estado</label>
-                    <Select value={estado} onChange={(e) => setEstado(e.target.value)}>
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="En Proceso">En Proceso</option>
-                        <option value="Completada">Completada</option>
-                    </Select>
-                </div>
+                <Select
+                    label="Estado"
+                    name="estado"
+                    value={estado}
+                    onChange={(e) => setEstado(e.target.value)}
+                >
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En Proceso">En Proceso</option>
+                    <option value="Completada">Completada</option>
+                </Select>
 
                 {estado === 'Completada' && (
                     <>
                         <div>
-                            <label className="label block mb-1">
+                            <label htmlFor="editar-progreso-nota" className="label block mb-1">
                                 Nota {tipoAprobacion === 'Promocion' ? '(7-10)' : '(4-10)'}
                             </label>
                             <input
+                                ref={notaRef}
+                                id="editar-progreso-nota"
+                                name="nota"
                                 type="number"
+                                inputMode="numeric"
+                                autoComplete="off"
                                 min={tipoAprobacion === 'Promocion' ? 7 : 4}
                                 max="10"
                                 value={nota}
@@ -102,26 +119,32 @@ export function EditarProgresoModal({
                                     setNota(e.target.value);
                                     setErrorNota('');
                                 }}
+                                aria-invalid={errorNota ? true : undefined}
+                                aria-describedby={errorNota ? 'editar-progreso-nota-error' : undefined}
                                 className={`input ${errorNota ? 'input-error' : ''}`}
                             />
-                            {errorNota && <p className="text-xs text-status-danger mt-1">{errorNota}</p>}
+                            {errorNota && (
+                                <p id="editar-progreso-nota-error" className="text-xs text-status-danger mt-1" role="alert">
+                                    {errorNota}
+                                </p>
+                            )}
                         </div>
 
-                        <div>
-                            <label className="label block mb-1">Tipo de aprobación</label>
-                            <Select
-                                value={tipoAprobacion}
-                                onChange={(e) => {
-                                    setTipoAprobacion(e.target.value);
-                                    setErrorTipo('');
-                                }}
-                            >
-                                <option value="">Seleccioná tipo</option>
-                                <option value="Final">Final</option>
-                                <option value="Promocion">Promoción</option>
-                            </Select>
-                            {errorTipo && <p className="text-xs text-status-danger mt-1">{errorTipo}</p>}
-                        </div>
+                        <Select
+                            ref={tipoRef}
+                            label="Tipo de aprobación"
+                            name="tipoAprobacion"
+                            error={errorTipo}
+                            value={tipoAprobacion}
+                            onChange={(e) => {
+                                setTipoAprobacion(e.target.value);
+                                setErrorTipo('');
+                            }}
+                        >
+                            <option value="">Seleccioná tipo</option>
+                            <option value="Final">Final</option>
+                            <option value="Promocion">Promoción</option>
+                        </Select>
                     </>
                 )}
             </div>

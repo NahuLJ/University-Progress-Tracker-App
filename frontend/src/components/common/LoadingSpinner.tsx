@@ -17,9 +17,9 @@ export function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) 
             <div
                 className={`${sizes[size]} border-accent-primary border-t-transparent rounded-full animate-spin`}
                 role="status"
-                aria-label="Cargando..."
+                aria-label="Cargando…"
             >
-                <span className="sr-only">Cargando...</span>
+                <span className="sr-only">Cargando…</span>
             </div>
         </div>
     );

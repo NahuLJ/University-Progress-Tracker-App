@@ -57,7 +57,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                     aria-hidden={isOpen ? undefined : true}
                     inert={isOpen ? undefined : true}
                     className={cn(
-                        'grid transition-all duration-300',
+                        'grid transition-[grid-template-rows,opacity] duration-300',
                         isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
                     )}
                 >

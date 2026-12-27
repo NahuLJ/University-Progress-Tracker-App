@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -87,12 +87,16 @@ export function MateriaEditPage() {
                 <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
                     <Input
                         label="Nombre"
+                        autoComplete="off"
                         placeholder="Ej. Álgebra Lineal"
                         error={form.formState.errors.nombre?.message}
                         {...form.register('nombre')}
                     />
                     <Input
                         label="Código"
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        spellCheck={false}
                         placeholder="Ej. MAT102"
                         error={form.formState.errors.codigo?.message}
                         {...form.register('codigo')}
@@ -120,7 +124,12 @@ export function MateriaEditPage() {
                         {...form.register('creditos')}
                     />
                     <div className="flex justify-end gap-3 pt-2">
-                        <Button type="button" variant="ghost" onClick={() => navigate(`/admin/materias/${materiaId}`)}>Cancelar</Button>
+                        <Link
+                            to={`/admin/materias/${materiaId}`}
+                            className="inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
+                        >
+                            Cancelar
+                        </Link>
                         <Button type="submit" loading={actualizarMateria.isPending}>Guardar cambios</Button>
                     </div>
                 </form>

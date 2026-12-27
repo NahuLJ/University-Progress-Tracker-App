@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAdminUsuarios } from '../../hooks/useAdminUsuarios';
 import { useAuthStore } from '../../store/auth.store';
 import { Icon } from '../ui/Icon';
@@ -11,7 +11,6 @@ import { Paginador } from '../ui/Paginador';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { formatearFecha } from '../../utils/formato';
 import type { UsuarioAdminRow } from '../../types/usuario.types';
 
@@ -25,14 +24,32 @@ const SORT_OPTIONS = [
 ];
 
 export function TablaUsuarios() {
-    const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const usuarioLogueado = useAuthStore((s) => s.usuario);
     const currentUserId = usuarioLogueado?.usuarioId ?? usuarioLogueado?.id;
 
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [page, setPage] = useLocalStorage<number>('admin-usuarios-page', 1);
-    const [limit, setLimit] = useLocalStorage<number>('admin-usuarios-limit', 20);
+    const pageParam = Number(searchParams.get('page'));
+    const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+    const limitParam = Number(searchParams.get('limit'));
+    const limit = [20, 50, 100].includes(limitParam) ? limitParam : 20;
+
+    const setPage = (p: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (p > 1) next.set('page', String(p));
+        else next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
+    const setLimit = (l: number) => {
+        const next = new URLSearchParams(searchParams);
+        if (l !== 20) next.set('limit', String(l));
+        else next.delete('limit');
+        next.delete('page');
+        setSearchParams(next, { replace: true });
+    };
+
     const [filters, setFilters] = useState<FiltrosState>({
         sortBy: 'nombre',
         sortOrder: 'ASC',
@@ -47,10 +64,17 @@ export function TablaUsuarios() {
         if (search === debouncedSearch) return;
         const t = setTimeout(() => {
             setDebouncedSearch(search);
-            setPage(1);
+            setSearchParams(
+                (prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete('page');
+                    return next;
+                },
+                { replace: true },
+            );
         }, 300);
         return () => clearTimeout(t);
-    }, [search, debouncedSearch, setPage]);
+    }, [search, debouncedSearch, setSearchParams]);
 
     const { listarUsuarios, actualizarUsuario, eliminarUsuario, restaurarUsuario } = useAdminUsuarios(
         { ...filters, search: debouncedSearch || undefined },
@@ -61,10 +85,7 @@ export function TablaUsuarios() {
     const { data, isLoading, isError, error, refetch } = listarUsuarios;
 
     const handlePageChange = (p: number) => setPage(p);
-    const handleLimitChange = (l: number) => {
-        setLimit(l);
-        setPage(1);
-    };
+    const handleLimitChange = (l: number) => setLimit(l);
 
     const handleEliminar = () => {
         if (!eliminarConfirm) return;
@@ -92,8 +113,12 @@ export function TablaUsuarios() {
                 <div className="relative flex-1">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
                     <input
-                        type="text"
-                        placeholder="Buscar usuarios por nombre o email..."
+                        type="search"
+                        aria-label="Buscar usuarios por nombre o email"
+                        name="buscar-usuarios"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="Buscar usuarios por nombre o email…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         className="input pl-10"
@@ -114,7 +139,10 @@ export function TablaUsuarios() {
                             key={usuario.usuarioId}
                             className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4 hover:bg-bg-surface-secondary/60 transition-colors"
                         >
-                            <div className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-primary flex items-center justify-center text-sm font-semibold shrink-0">
+                            <div
+                                className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-primary flex items-center justify-center text-sm font-semibold shrink-0"
+                                aria-hidden="true"
+                            >
                                 {usuario.nombre.charAt(0).toUpperCase()}
                             </div>
 
@@ -136,34 +164,45 @@ export function TablaUsuarios() {
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
-                                <button
+                                <Link
+                                    to={`/admin/usuarios/${usuario.usuarioId}`}
                                     title="Ver detalle"
-                                    onClick={() => navigate(`/admin/usuarios/${usuario.usuarioId}`)}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    aria-label={`Ver detalle de ${usuario.nombre}`}
+                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
-                                </button>
+                                </Link>
                                 <button
+                                    type="button"
                                     title="Editar"
+                                    aria-label={`Editar ${usuario.nombre}`}
                                     onClick={() => abrirEdicion(usuario)}
-                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                    className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </button>
                                 {usuario.activo ? (
                                     <button
+                                        type="button"
                                         title={usuario.usuarioId === currentUserId ? 'No podés desactivar tu propia cuenta' : 'Desactivar'}
+                                        aria-label={
+                                            usuario.usuarioId === currentUserId
+                                                ? 'No podés desactivar tu propia cuenta'
+                                                : `Desactivar ${usuario.nombre}`
+                                        }
                                         onClick={() => setEliminarConfirm(usuario)}
                                         disabled={usuario.usuarioId === currentUserId}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
+                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
                                 ) : (
                                     <button
+                                        type="button"
                                         title="Restaurar"
+                                        aria-label={`Restaurar ${usuario.nombre}`}
                                         onClick={() => restaurarUsuario.mutate(usuario.usuarioId)}
-                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors"
+                                        className="p-2 text-text-muted hover:text-accent-primary hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>
@@ -241,6 +280,8 @@ export function TablaUsuarios() {
                     <div className="space-y-4">
                         <Input
                             label="Nombre"
+                            name="nombre"
+                            autoComplete="off"
                             placeholder="Nombre completo"
                             value={nombreEdit}
                             onChange={(e) => setNombreEdit(e.target.value)}

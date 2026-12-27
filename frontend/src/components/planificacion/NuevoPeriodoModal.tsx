@@ -132,7 +132,7 @@ export function NuevoPeriodoModal({ isOpen, onClose, onSuccess, trayectoriaId, p
 
                 <Input
                     label="Nombre"
-                    placeholder={isSucesiva ? 'Ej: RPA, IA, Mixta...' : 'Ej: Variante A, Intensiva, etc.'}
+                    placeholder={isSucesiva ? 'Ej: RPA, IA, Mixta…' : 'Ej: Variante A, Intensiva, etc.'}
                     error={form.formState.errors.nombre?.message}
                     {...form.register('nombre')}
                 />

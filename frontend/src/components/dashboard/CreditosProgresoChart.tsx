@@ -12,6 +12,7 @@ import {
 import type { CSSProperties } from 'react';
 import { ChartTooltip } from './ChartTooltip';
 import { useTooltipPosition, type TooltipPosition } from '../../hooks/useTooltipPosition';
+import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 import type { CreditosProgreso } from '../../types/creditos.types';
 
 const AXIS_TICK = {
@@ -34,6 +35,7 @@ function tooltipWrapperStyle(pos: TooltipPosition | null): CSSProperties | undef
 
 export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undefined }) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
+    const reduceMotion = usePrefersReducedMotion();
 
     if (!data?.sistemaCreditos || data.categorias.length === 0) {
         return (
@@ -80,7 +82,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
             subtitle="Progreso por categoría del sistema de créditos"
             className="transition-colors hover:bg-bg-surface-secondary"
         >
-            <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+            <div className="animate-fade-in" onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
                 <ResponsiveContainer width="100%" height={220}>
                     <BarChart
                         data={chartData}
@@ -112,7 +114,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                             name="Obtenidos"
                             activeBar={BAR_ACTIVE_STYLE}
                             radius={[3, 3, 0, 0]}
-                            isAnimationActive
+                            isAnimationActive={!reduceMotion}
                             animationBegin={0}
                             animationDuration={900}
                             animationEasing="ease-out"
@@ -126,7 +128,7 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                             name="Mínimo"
                             fill="rgba(148,163,184,0.25)"
                             radius={[3, 3, 0, 0]}
-                            isAnimationActive
+                            isAnimationActive={!reduceMotion}
                             animationBegin={0}
                             animationDuration={900}
                             animationEasing="ease-out"
@@ -135,11 +137,11 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                 </ResponsiveContainer>
                 <div className="flex items-center justify-center gap-6 mt-2 label">
                     <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-[#22d3ee] inline-block" />
+                        <span className="w-3 h-3 rounded-full bg-[#22d3ee] inline-block" aria-hidden="true" />
                         Obtenidos
                     </span>
                     <span className="flex items-center gap-1.5">
-                        <span className="w-3 h-3 rounded-full bg-[#94a3b8]/30 inline-block" />
+                        <span className="w-3 h-3 rounded-full bg-[#94a3b8]/30 inline-block" aria-hidden="true" />
                         Mínimo
                     </span>
                     <span>
@@ -149,6 +151,27 @@ export function CreditosProgresoChart({ data }: { data: CreditosProgreso | undef
                         </span>
                     </span>
                 </div>
+                <table className="sr-only">
+                    <caption>Créditos obtenidos por categoría de actividad</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Categoría</th>
+                            <th scope="col">Obtenidos</th>
+                            <th scope="col">Mínimo requerido</th>
+                            <th scope="col">Cumplida</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {data.categorias.map((c) => (
+                            <tr key={c.nombre}>
+                                <th scope="row">{c.nombre}</th>
+                                <td>{c.obtenidos}</td>
+                                <td>{c.minimo}</td>
+                                <td>{c.cumplida ? 'Sí' : 'No'}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
             </div>
         </Card>
     );

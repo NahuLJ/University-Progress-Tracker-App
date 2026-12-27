@@ -67,7 +67,7 @@ export function ExcepcionCorrelativasModal({
 
                 {loading ? (
                     <p className="text-sm text-text-muted">
-                        Cargando materias habilitables...
+                        Cargando materias habilitables…
                     </p>
                 ) : materias.length === 0 ? (
                     <div className="bg-bg-surface-secondary border border-hairline rounded-md p-3 text-sm text-text-muted">

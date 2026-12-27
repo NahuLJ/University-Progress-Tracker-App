@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -163,7 +163,11 @@ export function TrayectoriaPage() {
                 iconName="calendar"
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para gestionar trayectorias."
-                action={<Button onClick={() => navigate('/carreras')}>Ver carreras</Button>}
+                action={
+                    <Link to="/carreras" className="btn-primary">
+                        Ver carreras
+                    </Link>
+                }
             />
         );
     }
@@ -177,7 +181,7 @@ export function TrayectoriaPage() {
                         <h1 className="text-2xl font-bold">{trayectoriaNombre}</h1>
                         <div className="flex items-center gap-3 mt-1">
                             <div className="flex items-center gap-1.5">
-                                <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                <svg className="w-4 h-4 text-accent-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 21h16M4 21V7a2 2 0 012-2h12a2 2 0 012 2v14" />
                                 </svg>
                                 <span className="text-sm font-medium text-text-default">{carreraActiva?.carrera?.nombre ?? ''}</span>

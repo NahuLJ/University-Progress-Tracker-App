@@ -1,6 +1,7 @@
 import { Card } from '../ui/Card';
 import { ProgressBar } from '../ui/ProgressBar';
 import { Icon, type IconName } from '../ui/Icon';
+import { formatearPromedio } from '../../utils/formato';
 
 interface StatCardProps {
     label: string;
@@ -37,7 +38,7 @@ export function PromedioCard({ promedio }: PromedioCardProps) {
     return (
         <StatCard
             label="Promedio General"
-            value={promedio ? promedio.toFixed(2) : '—'}
+            value={promedio !== null && promedio !== undefined ? formatearPromedio(promedio) : '—'}
             accentClassName="bg-accent-primary/10 text-accent-primary"
             iconName="chart"
         />

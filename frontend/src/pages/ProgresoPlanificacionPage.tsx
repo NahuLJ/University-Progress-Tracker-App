@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { BackButton } from '../components/ui/BackButton';
@@ -103,7 +103,6 @@ function adaptarPlanEstudios(
 
 export function ProgresoPlanificacionPage() {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const periodoId =
         id && !Number.isNaN(Number(id)) ? Number(id) : null;
 
@@ -141,9 +140,9 @@ export function ProgresoPlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Button onClick={() => navigate('/planificaciones')}>
+                    <Link to="/planificaciones" className="btn-primary">
                         Ver planificaciones
-                    </Button>
+                    </Link>
                 }
             />
         );
@@ -165,13 +164,12 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación sin trayectoria"
                     description="El progreso del plan solo está disponible para planificaciones que pertenecen a una trayectoria."
                     action={
-                        <Button
-                            onClick={() =>
-                                navigate(`/planificacion/${periodoId}`)
-                            }
+                        <Link
+                            to={`/planificacion/${periodoId}`}
+                            className="btn-primary"
                         >
                             Volver a la planificación
-                        </Button>
+                        </Link>
                     }
                 />
             );
@@ -184,9 +182,9 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación no encontrada"
                     description="La planificación que buscás no existe o fue eliminada."
                     action={
-                        <Button onClick={() => navigate('/planificaciones')}>
+                        <Link to="/planificaciones" className="btn-primary">
                             Ver planificaciones
-                        </Button>
+                        </Link>
                     }
                 />
             );
@@ -212,26 +210,20 @@ export function ProgresoPlanificacionPage() {
                     />
                     <div>
                         <div className="flex flex-wrap items-center gap-2 text-sm text-text-muted mb-1">
-                            <button
-                                type="button"
-                                onClick={() => navigate('/trayectorias')}
-                                className="hover:text-accent-primary transition-colors"
+                            <Link
+                                to="/trayectorias"
+                                className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                             >
                                 Trayectorias
-                            </button>
-                            <span>/</span>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    navigate(
-                                        `/trayectoria/${planificacion.trayectoria.trayectoriaId}`,
-                                    )
-                                }
-                                className="hover:text-accent-primary transition-colors"
+                            </Link>
+                            <span aria-hidden="true">/</span>
+                            <Link
+                                to={`/trayectoria/${planificacion.trayectoria.trayectoriaId}`}
+                                className="rounded hover:text-accent-primary transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-accent-primary"
                             >
                                 {planificacion.trayectoria.nombre}
-                            </button>
-                            <span>/</span>
+                            </Link>
+                            <span aria-hidden="true">/</span>
                             <span>{planificacion.etiqueta}</span>
                             <span>/</span>
                             <span className="text-text-default">Progreso</span>

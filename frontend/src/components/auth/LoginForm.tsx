@@ -17,6 +17,9 @@ export function LoginForm() {
             <Input
                 label="Email"
                 type="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
                 placeholder="tu@email.com"
                 error={errors.email?.message}
                 {...register('email')}
@@ -24,6 +27,7 @@ export function LoginForm() {
 
             <PasswordInput
                 label="Contraseña"
+                autoComplete="current-password"
                 placeholder="••••••••"
                 error={errors.password?.message}
                 {...register('password')}

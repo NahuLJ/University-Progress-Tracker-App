@@ -2,6 +2,7 @@ import { Card } from '../ui/Card';
 import { ProgressBar } from '../ui/ProgressBar';
 import { Badge } from '../ui/Badge';
 import { cn } from '../../utils/cn';
+import { formatearPromedio } from '../../utils/formato';
 import type { CarreraResumen } from '../../types/estadisticas.types';
 
 interface CarrerasResumenListProps {
@@ -68,7 +69,7 @@ export function CarrerasResumenList({
                             <span>
                                 Promedio:{' '}
                                 <span className="font-medium text-text-default">
-                                    {c.promedioGeneral !== null ? c.promedioGeneral.toFixed(2) : '—'}
+                                    {c.promedioGeneral !== null ? formatearPromedio(c.promedioGeneral) : '—'}
                                 </span>
                             </span>
                         </div>

@@ -1,23 +1,39 @@
-export function formatearFecha(fecha: string | Date): string {
+const locale =
+    typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'es-AR';
+
+const numberFormatter = new Intl.NumberFormat(locale);
+const decimalFormatter = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+});
+const dateFormatter = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+});
+
+export function formatearFecha(fecha: string | Date | null | undefined): string {
+    if (!fecha) return '—';
     const date = new Date(fecha);
-    return date.toLocaleDateString('es-AR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-    });
+    if (Number.isNaN(date.getTime())) return '—';
+    return dateFormatter.format(date);
 }
 
 export function formatearPromedio(promedio: number | null): string {
     if (promedio === null || promedio === undefined) return '—';
-    return promedio.toFixed(2);
+    return decimalFormatter.format(promedio);
+}
+
+export function formatearNumero(valor: number): string {
+    return numberFormatter.format(valor);
 }
 
 export function formatearDuracion(anios: number | string | null | undefined): string {
     if (anios === null || anios === undefined) return '—';
     const num = Number(anios);
     if (Number.isNaN(num)) return '—';
-    if (Number.isInteger(num)) return String(num);
-    return String(num).replace('.', ',');
+    if (Number.isInteger(num)) return numberFormatter.format(num);
+    return numberFormatter.format(num);
 }
 
 export function obtenerColorPromedio(promedio: number | null): string {
@@ -40,9 +56,11 @@ export function formatearCuatrimestres(cuatrimestres: number | null): string {
     if (cuatrimestres === null || cuatrimestres === undefined) return '—';
     const anios = Math.floor(cuatrimestres / 2);
     const cuats = cuatrimestres % 2;
-    if (anios > 0 && cuats > 0) return `≈ ${anios} años y ${cuats} cuatrimestre`;
-    if (anios > 0) return `≈ ${anios} años`;
-    return `${cuats} cuatrimestre${cuats > 1 ? 's' : ''}`;
+    const aniosFmt = numberFormatter.format(anios);
+    const cuatsFmt = numberFormatter.format(cuats);
+    if (anios > 0 && cuats > 0) return `≈ ${aniosFmt} años y ${cuatsFmt} cuatrimestre`;
+    if (anios > 0) return `≈ ${aniosFmt} años`;
+    return `${cuatsFmt} cuatrimestre${cuats > 1 ? 's' : ''}`;
 }
 
 export function debounce<T extends (...args: unknown[]) => unknown>(

@@ -31,9 +31,15 @@ export function CompletarMateriaModal({ isOpen, onClose, materiaNombre, onConfir
 
             <div className="space-y-4">
                 <div>
-                    <label className="label block mb-1">Nota (4-10)</label>
+                    <label htmlFor="completar-materia-nota" className="label block mb-1">
+                        Nota (4-10)
+                    </label>
                     <input
+                        id="completar-materia-nota"
+                        name="nota"
                         type="number"
+                        inputMode="numeric"
+                        autoComplete="off"
                         min="4"
                         max="10"
                         value={nota}
@@ -42,14 +48,16 @@ export function CompletarMateriaModal({ isOpen, onClose, materiaNombre, onConfir
                     />
                 </div>
 
-                <div>
-                    <label className="label block mb-1">Tipo de aprobación</label>
-                    <Select value={tipoAprobacion} onChange={(e) => setTipoAprobacion(e.target.value)}>
-                        <option value="">Seleccioná tipo</option>
-                        <option value="Final">Final</option>
-                        <option value="Promocion">Promoción</option>
-                    </Select>
-                </div>
+                <Select
+                    label="Tipo de aprobación"
+                    name="tipoAprobacion"
+                    value={tipoAprobacion}
+                    onChange={(e) => setTipoAprobacion(e.target.value)}
+                >
+                    <option value="">Seleccioná tipo</option>
+                    <option value="Final">Final</option>
+                    <option value="Promocion">Promoción</option>
+                </Select>
             </div>
 
             <div className="flex justify-end gap-3 mt-6">
