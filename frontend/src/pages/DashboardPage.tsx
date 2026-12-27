@@ -8,6 +8,7 @@ import { ProgressBar } from '../components/ui/ProgressBar';
 import { Accordion } from '../components/ui/Accordion';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { PageHeader } from '../components/layout/PageHeader';
+import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import {
@@ -107,9 +108,11 @@ export function DashboardPage() {
                     title="No tenés carreras registradas"
                     description="Inscribite a una carrera para comenzar a seguir tu progreso."
                     action={
-                        <Link to="/carreras" className="btn-primary">
-                            <Icon name="school" className="h-4 w-4" />
-                            Ver carreras
+                        <Link to="/carreras">
+                            <Button size="sm">
+                                <Icon name="school" className="h-4 w-4" />
+                                Ver carreras
+                            </Button>
                         </Link>
                     }
                 />
@@ -159,9 +162,11 @@ export function DashboardPage() {
                 description="Un resumen de tu avance académico y lo que podés hacer ahora."
                 meta={meta}
                 actions={
-                    <Link to="/progreso" className="btn-primary w-full sm:w-auto">
-                        <Icon name="edit" className="h-4 w-4" />
-                        Registrar avance
+                    <Link to="/progreso">
+                        <Button className="w-full sm:w-auto">
+                            <Icon name="edit" className="h-4 w-4" />
+                            Registrar avance
+                        </Button>
                     </Link>
                 }
             />
@@ -215,9 +220,11 @@ export function DashboardPage() {
                             )}
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <Link to="/planificaciones" className="btn-ghost">
-                                <Icon name="calendar" className="h-4 w-4" />
-                                Planificar cuatrimestre
+                            <Link to="/planificaciones">
+                                <Button variant="ghost" size="sm">
+                                    <Icon name="calendar" className="h-4 w-4" />
+                                    Planificar cuatrimestre
+                                </Button>
                             </Link>
                         </div>
                     </div>
@@ -283,9 +290,11 @@ export function DashboardPage() {
                                                       : 'créditos'
                                               } de actividades para completar el sistema.`}
                                     </p>
-                                    <Link to="/creditos" className="btn-ghost mt-4 w-fit">
-                                        <Icon name="check" className="h-4 w-4" />
-                                        Ver créditos por actividades
+                                    <Link to="/creditos">
+                                        <Button variant="ghost" size="sm" className="mt-4 w-fit">
+                                            <Icon name="check" className="h-4 w-4" />
+                                            Ver créditos por actividades
+                                        </Button>
                                     </Link>
                                 </>
                             ) : creditosProgreso && !creditosProgreso.sistemaCreditos ? (

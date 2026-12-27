@@ -8,6 +8,8 @@ import { QueryError } from '../common/QueryError';
 import { CarreraCard } from './CarreraCard';
 import { Icon } from '../ui/Icon';
 import { useState } from 'react';
+import { Button } from '../ui/Button';
+import { PageHeader } from '../layout/PageHeader';
 
 export function CarrerasPage() {
     const usuario = useAuthStore((s) => s.usuario);
@@ -90,11 +92,11 @@ export function CarrerasPage() {
     const inactivasDelUsuario = activasList.filter((insc: any) => insc.activo === false);
 
     return (
-        <div className="space-y-10">
-            <div>
-                <h1 className="text-lg font-semibold text-text-default mb-1">Carreras</h1>
-                <p className="text-sm text-text-muted">Gestioná tus inscripciones y explorá el catálogo.</p>
-            </div>
+        <div className="space-y-6">
+            <PageHeader
+                title="Carreras"
+                description="Gestioná tus inscripciones y explorá el catálogo."
+            />
 
             <SegmentedControl
                 value={tab}
@@ -204,11 +206,12 @@ export function CarrerasPage() {
 
                         {disponibles.hasNextPage && (
                             <div className="flex justify-center">
-                                <button
+                                <Button
                                     type="button"
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => disponibles.fetchNextPage()}
-                                    disabled={disponibles.isFetchingNextPage}
-                                    className="btn-ghost flex items-center gap-2"
+                                    loading={disponibles.isFetchingNextPage}
                                 >
                                     {disponibles.isFetchingNextPage ? (
                                         <>
@@ -218,7 +221,7 @@ export function CarrerasPage() {
                                     ) : (
                                         'Ver más'
                                     )}
-                                </button>
+                                </Button>
                             </div>
                         )}
                     </div>

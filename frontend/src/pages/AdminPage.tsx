@@ -11,6 +11,8 @@ import { CrearMateriaModal } from '../components/admin/CrearMateriaModal';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { PageHeader } from '../components/layout/PageHeader';
+import { CardBody } from '../components/ui/Card';
 
 export function AdminPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -30,49 +32,45 @@ export function AdminPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-text-default">Administración académica</h1>
-                    <p className="text-sm text-text-muted">
-                        Gestioná el catálogo de carreras, materias, créditos, correlativas y usuarios.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Administración académica"
+                description="Gestioná el catálogo de carreras, materias, créditos, correlativas y usuarios."
+            />
 
             <AdminTabs active={tab} onChange={handleTabChange} />
 
             {tab === 'carreras' && (
-                <Card padding="lg">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-sm font-semibold text-text-default">Carreras</h2>
-                        <Button onClick={() => setCarreraModalOpen(true)}>Nueva carrera</Button>
+                <Card padding="none">
+                    <div className="flex items-center justify-between border-b border-hairline px-4 py-3 sm:px-5 sm:py-4">
+                        <h2 className="type-card-title">Carreras</h2>
+                        <Button size="sm" onClick={() => setCarreraModalOpen(true)}>Nueva carrera</Button>
                     </div>
-                    <TablaCarreras />
+                    <CardBody padding="none"><TablaCarreras /></CardBody>
                 </Card>
             )}
 
             {tab === 'materias' && (
-                <Card padding="lg">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-sm font-semibold text-text-default">Materias</h2>
-                        <Button onClick={() => setMateriaModalOpen(true)}>Nueva materia</Button>
+                <Card padding="none">
+                    <div className="flex items-center justify-between border-b border-hairline px-4 py-3 sm:px-5 sm:py-4">
+                        <h2 className="type-card-title">Materias</h2>
+                        <Button size="sm" onClick={() => setMateriaModalOpen(true)}>Nueva materia</Button>
                     </div>
-                    <TablaMaterias />
+                    <CardBody padding="none"><TablaMaterias /></CardBody>
                 </Card>
             )}
 
             {tab === 'creditos' && (
-                <Card padding="lg">
-                    <CreditosCatalogoTabs />
+                <Card padding="none">
+                    <CardBody padding="sm"><CreditosCatalogoTabs /></CardBody>
                 </Card>
             )}
 
             {tab === 'usuarios' && (
-                <Card padding="lg">
-                    <div className="flex items-center justify-between mb-6">
-                        <h2 className="text-sm font-semibold text-text-default">Usuarios</h2>
+                <Card padding="none">
+                    <div className="flex items-center justify-between border-b border-hairline px-4 py-3 sm:px-5 sm:py-4">
+                        <h2 className="type-card-title">Usuarios</h2>
                     </div>
-                    <TablaUsuarios />
+                    <CardBody padding="none"><TablaUsuarios /></CardBody>
                 </Card>
             )}
 

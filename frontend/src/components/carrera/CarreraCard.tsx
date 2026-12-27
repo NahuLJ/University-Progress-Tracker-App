@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { formatearDuracion, formatearFecha } from '../../utils/formato';
+import { Icon } from '../ui/Icon';
 
 interface CarreraCardProps {
     carrera: any;
@@ -50,61 +51,41 @@ export function CarreraCard({
     }
 
     return (
-        <Card className="hover:bg-bg-surface-secondary transition-colors h-full">
-            <div className="flex flex-col h-full">
-                <div className="flex justify-between items-start gap-4 mb-4">
-                    <h3 className="text-sm font-semibold text-text-default">{carrera.nombre}</h3>
-                    {mostrarProgreso && porcentaje !== null && (
-                        <Badge
-                            variant="info"
-                            className="shrink-0 text-xs"
-                        >
-                            {porcentaje}% {porcentaje >= 100 ? '(Completa)' : ''}
-                        </Badge>
-                    )}
+        <Card interactive onClick={verPlan} className="h-full">
+            <div className="flex h-full flex-col gap-3">
+                <div className="flex items-start justify-between gap-3">
+                    <h3 className="type-card-title min-w-0 break-words">{carrera.nombre}</h3>
                     {inscripto && (
-                        <Badge variant="success" size="sm" className="shrink-0 text-xs">
-                            Inscripto
+                        <Badge variant="success" size="sm" className="shrink-0 whitespace-nowrap">
+                            Inscripta
                         </Badge>
                     )}
                     {desinscripto && (
-                        <Badge variant="warning" size="sm" className="shrink-0 text-xs">
-                            Desinscribirse
+                        <Badge variant="warning" size="sm" className="shrink-0 whitespace-nowrap">
+                            Desinscripta
                         </Badge>
                     )}
                 </div>
 
-                <p className="text-sm text-text-subtle line-clamp-3">{carrera.descripcion}</p>
+                {carrera.descripcion && (
+                    <p className="line-clamp-2 text-sm text-text-subtle">{carrera.descripcion}</p>
+                )}
 
-                <div className="mt-6 space-y-3 text-sm text-text-subtle pb-6">
-                    <div className="flex justify-between">
-                        <span>Duración:</span>
-                        <span className="font-medium">{duracionTexto}</span>
-                    </div>
-                    {fechaInicio && (
-                        <div className="flex justify-between">
-                            <span>Inicio:</span>
-                            <span className="font-medium">{formatearFecha(fechaInicio)}</span>
-                        </div>
-                    )}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-text-muted">
+                    <span>{duracionTexto}</span>
+                    {fechaInicio && <span>Inicio {formatearFecha(fechaInicio)}</span>}
                     {mostrarProgreso && porcentaje !== null && (
-                        <div className="flex justify-between text-xs">
-                            <span>Avance:</span>
-                            <span>
-                                {porcentaje}% {porcentaje >= 100 ? '(Completa)' : ''}
-                            </span>
-                        </div>
+                        <Badge variant="info" size="sm" className="whitespace-nowrap">
+                            {porcentaje}%{porcentaje >= 100 ? ' (Completa)' : ''}
+                        </Badge>
                     )}
                 </div>
 
-                <div className="mt-auto pt-6 border-t border-hairline flex gap-2">
-                    <button
-                        type="button"
-                        onClick={verPlan}
-                        className="btn-primary flex-1"
-                    >
-                        Ver plan de estudios
-                    </button>
+                <div className="mt-auto flex items-center justify-end border-t border-hairline pt-3">
+                    <span className="inline-flex items-center gap-1 text-sm font-medium text-accent-text">
+                        Ver plan
+                        <Icon name="chevronRight" className="h-4 w-4" />
+                    </span>
                 </div>
             </div>
         </Card>

@@ -8,8 +8,8 @@ import { materiasAdminService } from '../services/carreras.service';
 import { useAdminMaterias } from '../hooks/useAdminMaterias';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { Card } from '../components/ui/Card';
+import { PageHeader } from '../components/layout/PageHeader';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 
@@ -73,17 +73,17 @@ export function MateriaEditPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center gap-3">
-                <BackButton to={`/admin/materias/${materiaId}`} label="Volver al detalle de la materia" />
-                <div>
-                    <p className="text-sm text-text-muted">Admin &gt; Materias &gt; {materia?.nombre} &gt; Editar</p>
-                    <h1 className="text-2xl font-bold text-text-default">Editar materia</h1>
-                </div>
-            </div>
+            <PageHeader
+                title="Editar materia"
+                description={materia?.nombre}
+                backTo={`/admin/materias/${materiaId}`}
+                backLabel="Volver al detalle de la materia"
+                breadcrumb={<span className="text-xs text-text-muted">Admin / Materias / Editar</span>}
+            />
 
-            <Card padding="lg" className="mx-auto max-w-xl">
-                    <h2 className="text-sm font-semibold text-text-default mb-1 border-l-2 border-accent-primary pl-3">Datos generales</h2>
-                    <p className="text-sm text-text-muted mb-4 pl-3">Información de la materia</p>
+            <Card padding="md" className="mx-auto max-w-xl">
+                <h2 className="type-card-title mb-1">Datos generales</h2>
+                <p className="text-sm text-text-muted mb-4">Información de la materia</p>
                 <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
                     <Input
                         label="Nombre"

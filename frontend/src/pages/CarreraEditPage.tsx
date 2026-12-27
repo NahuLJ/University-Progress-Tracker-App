@@ -8,7 +8,6 @@ import { carrerasService } from '../services/carreras.service';
 import { useAdminCarreras } from '../hooks/useAdminCarreras';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { Card } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
@@ -16,6 +15,7 @@ import { CarreraEditTabs, type TabKey } from '../components/admin/CarreraEditTab
 import { PlanEstudiosEditor } from '../components/admin/PlanEstudiosEditor';
 import { CorrelativasEditor } from '../components/admin/CorrelativasEditor';
 import { CreditosEditor } from '../components/admin/CreditosEditor';
+import { PageHeader } from '../components/layout/PageHeader';
 
 const carreraSchema = z.object({
     nombre: z.string().min(3, 'Mínimo 3 caracteres').max(200, 'Máximo 200 caracteres'),
@@ -80,20 +80,20 @@ export function CarreraEditPage() {
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center gap-3">
-                <BackButton to="/admin" label="Volver a administración" />
-                <div>
-                    <p className="text-sm text-text-muted">Admin &gt; Carreras &gt; {carrera?.nombre} &gt; Editar</p>
-                    <h1 className="text-2xl font-bold text-text-default">Editar carrera</h1>
-                </div>
-            </div>
+            <PageHeader
+                title="Editar carrera"
+                description={carrera?.nombre}
+                backTo="/admin"
+                backLabel="Volver a administración"
+                breadcrumb={<span className="text-xs text-text-muted">Admin / Carreras / Editar</span>}
+            />
 
             <CarreraEditTabs active={tab} onChange={guardarTab} />
 
             {tab === 'datos' && (
-                <Card padding="lg" className="mx-auto max-w-xl">
-                    <h2 className="text-sm font-semibold text-text-default mb-1 border-l-2 border-accent-primary pl-3">Datos generales</h2>
-                    <p className="text-sm text-text-muted mb-4 pl-3">Información de la carrera</p>
+                <Card padding="md" className="mx-auto max-w-xl">
+                    <h2 className="type-card-title mb-1">Datos generales</h2>
+                    <p className="text-sm text-text-muted mb-4">Información de la carrera</p>
                     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
                         <Input
                             label="Nombre"
@@ -128,24 +128,24 @@ export function CarreraEditPage() {
             )}
 
             {tab === 'plan' && (
-                <Card>
-                    <div className="p-6">
-                        <h2 className="text-sm font-semibold text-text-default mb-1 border-l-2 border-accent-primary pl-3">Plan de estudios</h2>
-                        <p className="text-sm text-text-muted mb-4 pl-3">Materias y orden de cursado</p>
+                <Card padding="none">
+                    <div className="border-b border-hairline px-5 py-4">
+                        <h2 className="type-card-title">Plan de estudios</h2>
+                        <p className="mt-1 text-sm text-text-muted">Materias y orden de cursado</p>
                     </div>
-                    <div className="px-6 pb-6">
+                    <div className="p-5">
                         <PlanEstudiosEditor carreraId={carreraId} />
                     </div>
                 </Card>
             )}
 
             {tab === 'correlativas' && (
-                <Card>
-                    <div className="p-6">
-                        <h2 className="text-sm font-semibold text-text-default mb-1 border-l-2 border-accent-primary pl-3">Correlativas</h2>
-                        <p className="text-sm text-text-muted mb-4 pl-3">Requisitos y dependencias entre materias</p>
+                <Card padding="none">
+                    <div className="border-b border-hairline px-5 py-4">
+                        <h2 className="type-card-title">Correlativas</h2>
+                        <p className="mt-1 text-sm text-text-muted">Requisitos y dependencias entre materias</p>
                     </div>
-                    <div className="px-6 pb-6">
+                    <div className="p-5">
                         <CorrelativasEditor carreraId={carreraId} />
                     </div>
                 </Card>

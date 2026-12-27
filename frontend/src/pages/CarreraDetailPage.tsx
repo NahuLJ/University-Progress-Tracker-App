@@ -4,7 +4,6 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { PlanViewer } from '../components/carrera/PlanViewer';
 import { InscribirCarreraModal } from '../components/carrera/InscribirCarreraModal';
 import { DesinscribirCarreraModal } from '../components/carrera/DesinscribirCarreraModal';
@@ -18,6 +17,7 @@ import { creditosService } from '../services/creditos.service';
 import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard';
 import { useAuthStore } from '../store/auth.store';
 import { formatearFecha } from '../utils/formato';
+import { PageHeader } from '../components/layout/PageHeader';
 
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -122,19 +122,37 @@ export function CarreraDetailPage() {
                 iconName="search"
                 title="Carrera no encontrada"
                 description="La carrera que estás buscando no existe o no está disponible."
-                action={<Link to="/carreras" className="btn-primary">Ver otras carreras</Link>}
+                action={<Link to="/carreras"><Button size="sm">Ver otras carreras</Button></Link>}
             />
         );
     }
 
+    const materiasTotales = planEstudios.materias.length;
+    const materiasCompletadas = planEstudios.materias.filter((materia: any) => materia.estadoUsuario === 'Completada').length;
+    const porcentajeCarrera = materiasTotales > 0
+        ? Math.round((materiasCompletadas / materiasTotales) * 100)
+        : 0;
+    const creditosObtenidos = planEstudios.materias
+        .filter((materia: any) => materia.estadoUsuario === 'Completada')
+        .reduce((total: number, materia: any) => total + (materia.creditos ?? 0), 0);
+
     return (
         <div className="space-y-6">
-            <BackButton to="/carreras" label="Volver a carreras" />
-            <Card>
-                <div className="flex justify-between items-start mb-4">
-                    <div>
-                        <h1 className="text-lg font-semibold text-text-default mb-2">{planEstudios.carrera.nombre}</h1>
-                        <p className="text-text-subtle mb-4">{planEstudios.carrera.descripcion}</p>
+            <PageHeader
+                title={planEstudios.carrera.nombre}
+                description={planEstudios.carrera.descripcion ?? undefined}
+                backTo="/carreras"
+                backLabel="Volver a carreras"
+            />
+            <Card padding="md">
+                <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Badge variant="info" size="sm" className="font-mono tabular-nums">
+                            {porcentajeCarrera}% completo
+                        </Badge>
+                        <span className="text-sm text-text-subtle">
+                            {creditosObtenidos} créditos obtenidos
+                        </span>
                     </div>
                     <div className="text-right">
                         {inscripto ? (

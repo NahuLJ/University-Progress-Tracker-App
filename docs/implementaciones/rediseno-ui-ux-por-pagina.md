@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (base visual), **F1** (shell y componentes), **F2** (páginas núcleo: Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos) y **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) implementadas. **F4** (Catálogo y admin: carreras, materias, créditos, usuarios, detalle de usuario y materia, páginas de edición, 404) implementada. Pendiente **F5**.
+> **Estado:** En implementación (2026-12-27). **F0** (documento y base visual) y **F1** (shell y componentes compartidos) están cerradas. **F2** (Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos), **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) y **F4** (Catálogo y admin migrados al sistema visual, con tipografías, botones, cards, labels y tags unificados) están implementadas. Las cards de Carreras siguen el patrón interactivo de Planificación/Trayectoria, el detalle de carrera muestra porcentaje y créditos obtenidos juntos, y las tablas admin tienen padding uniforme. Resta realizar **F5** (pasada móvil y QA).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -590,20 +590,24 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 | Fase | Contenido | Esfuerzo | Depende de |
 |---|---|---|---|
-| **F0. Documento y base visual** | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>` | S–M | — |
-| **F1. Shell y componentes** | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar | M | F0 |
+| **F0. Documento y base visual** ✅ | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>`; migración de colores heredados en las superficies F4 | S–M | — |
+| **F1. Shell y componentes** ✅ | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar; botones, títulos, cards, labels y tags unificados en catálogo/admin | M | F0 |
 | **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
 | **F3. Planificación** ✅ | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
-| **F4. Catálogo y admin** ✅ | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición, 404 | L | F1 |
-| **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual | M | F2–F4 |
+| **F4. Catálogo y admin** ✅ | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición y 404 con funcionalidad completa y sistema visual migrado: `PageHeader`, `Button`, `Card` estructurada, `Badge`/`StatusBadge` y etiquetas unificadas. Las cards de Carreras usan el patrón interactivo de Planificación/Trayectoria; el detalle junta porcentaje y créditos obtenidos; las tablas admin mantienen padding uniforme en contenedor, buscador, filtros y filas | L | F1 |
+| **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual final | M | F2–F4 |
 
 Notas de secuenciación:
 
-- F1 debe cerrarse antes de F2 para no reescribir componentes dos veces.
+- F0 y F1 están cerradas: tokens, tipografía, shell y componentes compartidos están disponibles y las superficies F4 usan el sistema unificado.
+- F1 se usó como base de F2; no debe reintroducirse un sistema visual paralelo.
+- F4 está implementada funcional y visualmente: catálogo y admin usan CRUD completo y el sistema unificado de PageHeader, Button, Card, Badge/StatusBadge y etiquetas.
+- La pasada móvil no es un xtra: cada página de F2–F4 debe pasar por responsive, teclado, contraste, reduced motion y revisión visual final.
 - Los gráficos del dashboard pueden quedar para el final de F2; el hero y la jerarquía son lo primero.
 - El hub de planificación (F3) requiere decidir si `/trayectorias` redirige o conserva la ruta; se recomienda redirect para no duplicar navegación.
-- F4 ya está implementada: catálogo y admin (careras, materias, créditos, usuarios) con CRUD completo, modales, tablas con paginación/filtros y detalle de inscripción.
-- La pasada móvil no es un "extra": cada página de F2–F4 debe mergearse con su comportamiento móvil básico.
+
+
+
 
 ---
 

@@ -108,7 +108,7 @@ export function TablaUsuarios() {
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 p-4 sm:p-5">
             <div className="flex items-center gap-3">
                 <div className="relative flex-1">
                     <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -137,7 +137,7 @@ export function TablaUsuarios() {
                     {data.data.map((usuario: UsuarioAdminRow) => (
                         <div
                             key={usuario.usuarioId}
-                            className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4 hover:bg-bg-surface-secondary/60 transition-colors"
+                            className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 transition-colors hover:bg-bg-surface-secondary/60 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4"
                         >
                             <div
                                 className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-text flex items-center justify-center text-sm font-semibold shrink-0"
@@ -151,10 +151,10 @@ export function TablaUsuarios() {
                                 <p className="text-xs text-text-muted truncate mt-0.5">{usuario.email}</p>
                             </div>
 
-                            <div className="flex items-center gap-3 shrink-0">
-                                <span className="badge badge-gray">
+                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
+                                <Badge variant="default" size="sm">
                                     {formatearFecha(usuario.fechaRegistro)}
-                                </span>
+                                </Badge>
                                 <Badge variant="info" size="sm">{usuario.totalCarreras ?? 0} carreras</Badge>
                                 {filters.incluirInactivos && (
                                     <Badge variant={usuario.activo ? 'success' : 'danger'} size="sm">
@@ -163,12 +163,12 @@ export function TablaUsuarios() {
                                 )}
                             </div>
 
-                            <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
+                            <div className="flex min-h-11 items-center justify-end gap-1 border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
                                 <Link
                                     to={`/admin/usuarios/${usuario.usuarioId}`}
                                     title="Ver detalle"
                                     aria-label={`Ver detalle de ${usuario.nombre}`}
-                                    className="p-2 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-text-default hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="ver" className="w-4 h-4" />
                                 </Link>
@@ -177,7 +177,7 @@ export function TablaUsuarios() {
                                     title="Editar"
                                     aria-label={`Editar ${usuario.nombre}`}
                                     onClick={() => abrirEdicion(usuario)}
-                                    className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                    className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                 >
                                     <Icon name="edit" className="w-4 h-4" />
                                 </button>
@@ -192,7 +192,7 @@ export function TablaUsuarios() {
                                         }
                                         onClick={() => setEliminarConfirm(usuario)}
                                         disabled={usuario.usuarioId === currentUserId}
-                                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
+                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-text-muted"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>
@@ -202,7 +202,7 @@ export function TablaUsuarios() {
                                         title="Restaurar"
                                         aria-label={`Restaurar ${usuario.nombre}`}
                                         onClick={() => restaurarUsuario.mutate(usuario.usuarioId)}
-                                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                        className="inline-flex h-10 w-10 items-center justify-center sm:h-8 sm:w-8 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
                                     >
                                         <Icon name="restore" className="w-4 h-4" />
                                     </button>

@@ -274,7 +274,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                 >
                                     <span
                                         className={cn(
-                                            'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform',
+                                            'absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-text-default transition-transform',
                                             habilitado && 'translate-x-5',
                                         )}
                                     />

@@ -4,7 +4,6 @@ import { useUsuarioDetalle } from '../hooks/useUsuarioDetalle';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { BackButton } from '../components/ui/BackButton';
 import { Modal } from '../components/ui/Modal';
 import { Select } from '../components/ui/Select';
 import { Input } from '../components/ui/Input';
@@ -13,6 +12,7 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 import { formatearFecha } from '../utils/formato';
 import type { UsuarioCarrera } from '../types/carrera.types';
+import { PageHeader } from '../components/layout/PageHeader';
 
 function FilaCarrera({
     inscripcion,
@@ -147,20 +147,17 @@ export function UsuarioDetailPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <BackButton to="/admin" label="Volver a administración" />
-                    <div>
-                        <p className="text-sm text-text-muted">Admin &gt; Usuarios &gt; {perfil.data.nombre}</p>
-                        <div className="flex items-center gap-3">
-                            <h1 className="text-2xl font-bold text-text-default">{perfil.data.nombre}</h1>
-                            <Badge variant={perfil.data.activo ? 'success' : 'danger'} size="sm">
-                                {perfil.data.activo ? 'Activo' : 'Inactivo'}
-                            </Badge>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <PageHeader
+                title={perfil.data.nombre}
+                backTo="/admin"
+                backLabel="Volver a administración"
+                breadcrumb={<span className="text-xs text-text-muted">Admin / Usuarios / {perfil.data.nombre}</span>}
+                meta={
+                    <Badge variant={perfil.data.activo ? 'success' : 'danger'} size="sm">
+                        {perfil.data.activo ? 'Activo' : 'Inactivo'}
+                    </Badge>
+                }
+            />
 
             <Card title="Información general">
                 <div className="grid grid-cols-2 gap-4 text-sm">

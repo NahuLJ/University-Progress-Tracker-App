@@ -1,4 +1,5 @@
 import { Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
 
 interface DesinscribirCarreraModalProps {
     isOpen: boolean;
@@ -16,20 +17,12 @@ export function DesinscribirCarreraModal({ isOpen, onClose, onSuccess, carreraNo
                     Tu progreso guardado y fecha de inicio se mantendrán intactos si te reinscribís más adelante.
                 </p>
                 <div className="flex justify-end gap-2 pt-4">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="btn-ghost"
-                    >
+                    <Button type="button" variant="ghost" onClick={onClose}>
                         Cancelar
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => { onSuccess(); onClose(); }}
-                        className="btn-danger"
-                    >
+                    </Button>
+                    <Button type="button" variant="danger" onClick={() => { onSuccess(); onClose(); }}>
                         Desinscribirme
-                    </button>
+                    </Button>
                 </div>
             </div>
         </Modal>

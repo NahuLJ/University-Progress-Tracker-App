@@ -2,9 +2,10 @@ import { useParams, Link } from 'react-router-dom';
 import { useMateriaDetalle } from '../hooks/useMateriaDetalle';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
-import { BackButton } from '../components/ui/BackButton';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
+import { Button } from '../components/ui/Button';
+import { PageHeader } from '../components/layout/PageHeader';
 
 interface GrupoReq {
     carreraNombre: string;
@@ -65,18 +66,17 @@ export function MateriaDetailPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                    <BackButton to="/admin" label="Volver a administración" />
-                    <div>
-                        <p className="text-sm text-text-muted">Admin &gt; Materias &gt; {materia.nombre}</p>
-                        <h1 className="text-2xl font-bold text-text-default">{materia.nombre}</h1>
-                    </div>
-                </div>
-                <Link to={`/admin/materias/${materiaId}/editar`} className="btn-primary">
-                    Editar materia
-                </Link>
-            </div>
+            <PageHeader
+                title={materia.nombre}
+                backTo="/admin"
+                backLabel="Volver a administración"
+                breadcrumb={<span className="text-xs text-text-muted">Admin / Materias / {materia.nombre}</span>}
+                actions={
+                    <Link to={`/admin/materias/${materiaId}/editar`}>
+                        <Button size="sm">Editar materia</Button>
+                    </Link>
+                }
+            />
 
             <Card title="Información general">
                 <div className="grid grid-cols-2 gap-4 text-sm">
@@ -143,7 +143,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaCorrelativaId}`}
-                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                                    className="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default"
                                                 >
                                                     Ver materia
                                                 </Link>
@@ -173,7 +173,7 @@ export function MateriaDetailPage() {
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaId}`}
-                                                    className="inline-flex items-center justify-center gap-2 px-3 py-1.5 text-xs font-medium rounded-md bg-transparent text-text-muted hover:text-text-default hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                                    className="inline-flex min-h-10 items-center justify-center rounded-md px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default"
                                                 >
                                                     Ver materia
                                                 </Link>
