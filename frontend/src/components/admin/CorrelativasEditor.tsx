@@ -123,7 +123,7 @@ export function CorrelativasEditor({ carreraId }: Props) {
                                         title="Eliminar correlativa"
                                         aria-label={`Eliminar correlativa ${c.materiaCorrelativa.nombre}`}
                                         onClick={() => setEliminarConfirm({ correlativaId: c.correlativaId, nombre: c.materiaCorrelativa.nombre, codigo: c.materiaCorrelativa.codigo })}
-                                        className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ml-3"
+                                        className="ml-3 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-8 sm:w-8"
                                     >
                                         <Icon name="delete" className="w-4 h-4" />
                                     </button>

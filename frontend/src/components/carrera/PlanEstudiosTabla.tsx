@@ -15,7 +15,7 @@ interface PlanEstudiosTablaProps {
 }
 
 const COLUMNAS =
-    'xl:grid-cols-[3rem_6rem_minmax(0,1fr)_5rem_6rem_minmax(11rem,max-content)]';
+    'lg:grid-cols-[3rem_6rem_minmax(0,1fr)_5rem_6rem_minmax(11rem,max-content)]';
 const GAP = 'gap-x-5';
 
 const COLUMNAS_HEADER = [
@@ -53,7 +53,7 @@ function MateriaFila({ materia, onMateriaClick }: MateriaFilaProps) {
             <div
                 role="row"
                 className={cn(
-                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 xl:grid xl:items-center',
+                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 lg:grid lg:items-center',
                     GAP,
                     COLUMNAS,
                 )}
@@ -91,7 +91,7 @@ function MateriaFila({ materia, onMateriaClick }: MateriaFilaProps) {
 
             <div
                 role="row"
-                className="rounded-md border border-hairline bg-bg-surface p-4 xl:hidden"
+                className="rounded-md border border-hairline bg-bg-surface p-4 lg:hidden"
             >
                 <div role="cell" className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -155,9 +155,12 @@ export function PlanEstudiosTabla({
                                     role="table"
                                     aria-label={`Materias de ${anio.anio}° año, ${cuatrimestre.cuatrimestre}° cuatrimestre`}
                                 >
+                                    <span className="sr-only">
+                                        Materias de {anio.anio}° año, {cuatrimestre.cuatrimestre}° cuatrimestre
+                                    </span>
                                     <div
                                         role="rowgroup"
-                                        className="hidden border-b border-hairline xl:block"
+                                        className="hidden border-b border-hairline lg:block"
                                     >
                                         <div
                                             role="row"
@@ -180,7 +183,7 @@ export function PlanEstudiosTabla({
                                     </div>
                                     <div
                                         role="rowgroup"
-                                        className="space-y-2 p-3 xl:space-y-0 xl:p-0"
+                                        className="space-y-2 p-3 lg:space-y-0 lg:p-0"
                                     >
                                         {cuatrimestre.materias.map((materia) => (
                                             <MateriaFila

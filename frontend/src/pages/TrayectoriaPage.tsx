@@ -74,22 +74,7 @@ export function TrayectoriaPage() {
         }
     }, [trayectoriasList, trayectoriaId, navigate]);
 
-    useEffect(() => {
-        const root = document.documentElement;
-        const body = document.body;
-        const previousRootOverflow = root.style.overflow;
-        const previousBodyOverflow = body.style.overflow;
-        root.classList.add('scrollbar-none');
-        body.classList.add('scrollbar-none');
-        root.style.overflow = 'hidden';
-        body.style.overflow = 'hidden';
-        return () => {
-            root.classList.remove('scrollbar-none');
-            body.classList.remove('scrollbar-none');
-            root.style.overflow = previousRootOverflow;
-            body.style.overflow = previousBodyOverflow;
-        };
-    }, []);
+
 
     const planificaciones = trayectoria ?? [];
     const sortedPlanificaciones = [...planificaciones].sort((a, b) => {
@@ -177,8 +162,8 @@ export function TrayectoriaPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para gestionar trayectorias."
                 action={
-                    <Link to="/carreras" className="btn-primary">
-                        Ver carreras
+                    <Link to="/carreras">
+                        <Button size="sm">Ver carreras</Button>
                     </Link>
                 }
             />
@@ -186,9 +171,9 @@ export function TrayectoriaPage() {
     }
 
     return (
-        <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] flex-col gap-6 overflow-hidden md:h-[calc(100dvh-4rem)]">
+        <div className="flex flex-col gap-3 md:gap-4">
             <PageHeader
-                className="shrink-0"
+                className="shrink-0 -mb-1 md:-mb-2"
                 backTo="/planificaciones?modo=trayectorias"
                 backLabel="Volver a planificación"
                 title={trayectoriaNombre}
@@ -243,7 +228,7 @@ export function TrayectoriaPage() {
                     }
                 />
             ) : arbol && arbol.periodo ? (
-                <div className="min-h-0 flex-1">
+                <div className="h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] md:h-[calc(100dvh-6.5rem)]">
                     <ArbolTrayectoria
                         nodo={arbol}
                         onNavigate={(pid) => navigate(`/planificacion/${pid}`)}
@@ -251,7 +236,7 @@ export function TrayectoriaPage() {
                     />
                 </div>
             ) : (
-                <Skeleton className="h-72 w-full" />
+                <Skeleton className="h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] w-full md:h-[calc(100dvh-6.5rem)]" />
             )}
 
             <Modal

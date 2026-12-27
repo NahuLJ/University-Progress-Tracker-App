@@ -493,8 +493,9 @@ export function CreditosEditor({ carreraId }: Props) {
                         <button
                             type="button"
                             onClick={() => setCatModo('nueva')}
+                            aria-pressed={catModo === 'nueva'}
                             className={cn(
-                                'px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                                'min-h-11 px-3 py-2 text-sm font-medium rounded-md transition-colors sm:min-h-9',
                                 catModo === 'nueva'
                                     ? 'bg-accent-primary text-accent-foreground'
                                     : 'bg-transparent border border-hairline text-text-muted hover:text-text-default',
@@ -505,8 +506,9 @@ export function CreditosEditor({ carreraId }: Props) {
                         <button
                             type="button"
                             onClick={() => setCatModo('existente')}
+                            aria-pressed={catModo === 'existente'}
                             className={cn(
-                                'px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                                'min-h-11 px-3 py-2 text-sm font-medium rounded-md transition-colors sm:min-h-9',
                                 catModo === 'existente'
                                     ? 'bg-accent-primary text-accent-foreground'
                                     : 'bg-transparent border border-hairline text-text-muted hover:text-text-default',
@@ -599,8 +601,9 @@ export function CreditosEditor({ carreraId }: Props) {
                         <button
                             type="button"
                             onClick={() => setActModo('nueva')}
+                            aria-pressed={actModo === 'nueva'}
                             className={cn(
-                                'px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                                'min-h-11 px-3 py-2 text-sm font-medium rounded-md transition-colors sm:min-h-9',
                                 actModo === 'nueva'
                                     ? 'bg-accent-primary text-accent-foreground'
                                     : 'bg-transparent border border-hairline text-text-muted hover:text-text-default',
@@ -611,8 +614,9 @@ export function CreditosEditor({ carreraId }: Props) {
                         <button
                             type="button"
                             onClick={() => setActModo('existente')}
+                            aria-pressed={actModo === 'existente'}
                             className={cn(
-                                'px-3 py-1.5 text-xs font-medium rounded-md transition-colors',
+                                'min-h-11 px-3 py-2 text-sm font-medium rounded-md transition-colors sm:min-h-9',
                                 actModo === 'existente'
                                     ? 'bg-accent-primary text-accent-foreground'
                                     : 'bg-transparent border border-hairline text-text-muted hover:text-text-default',

@@ -136,32 +136,17 @@ export function SubjectRow({
     const accionesFicha = hayAcciones && (
         <div
             role={variant === 'responsive' ? 'cell' : undefined}
-            className="mt-3 flex flex-wrap items-center gap-2"
+            className="mt-3 grid grid-cols-2 gap-2"
         >
             {mostrarEditar && (
                 <button
                     type="button"
                     onClick={onEditar}
                     aria-label={`Editar progreso de ${nombre}`}
-                    className={CARD_BUTTON_PRIMARY}
+                    className={cn(CARD_BUTTON_PRIMARY, 'w-full justify-center')}
                 >
                     <Icon name="edit" className="h-4 w-4" />
-                    Editar progreso
-                </button>
-            )}
-            {mostrarDetalle && (
-                <button
-                    type="button"
-                    onClick={onDetalle}
-                    aria-label={`Ver detalle de ${nombre}`}
-                    title="Ver detalle"
-                    className={cn(
-                        'inline-flex h-11 w-11 items-center justify-center rounded-control border border-hairline text-text-subtle transition-colors',
-                        'hover:border-text-muted/50 hover:text-text-default',
-                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface',
-                    )}
-                >
-                    <Icon name="ver" className="h-4 w-4" />
+                    Editar
                 </button>
             )}
             {mostrarReiniciar && (
@@ -170,13 +155,34 @@ export function SubjectRow({
                     onClick={onReiniciar}
                     aria-label={`Reiniciar progreso de ${nombre}`}
                     title="Reiniciar progreso"
-                    className={cn(
-                        'inline-flex h-11 w-11 items-center justify-center rounded-control border border-hairline text-text-muted transition-colors',
-                        'hover:border-status-danger/50 hover:text-status-danger',
-                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface',
-                    )}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-muted transition-colors hover:border-status-danger/50 hover:bg-status-danger/10 hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
                 >
                     <Icon name="delete" className="h-4 w-4" />
+                    Eliminar
+                </button>
+            )}
+            {!mostrarEditar && !mostrarReiniciar && mostrarDetalle && (
+                <button
+                    type="button"
+                    onClick={onDetalle}
+                    aria-label={`Ver detalle de ${nombre}`}
+                    title="Ver detalle"
+                    className="col-span-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-subtle transition-colors hover:border-text-muted/50 hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
+                >
+                    <Icon name="ver" className="h-4 w-4" />
+                    Ver detalle
+                </button>
+            )}
+            {mostrarDetalle && (mostrarEditar || mostrarReiniciar) && (
+                <button
+                    type="button"
+                    onClick={onDetalle}
+                    aria-label={`Ver detalle de ${nombre}`}
+                    title="Ver detalle"
+                    className="col-span-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-subtle transition-colors hover:border-text-muted/50 hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
+                >
+                    <Icon name="ver" className="h-4 w-4" />
+                    Ver detalle
                 </button>
             )}
         </div>
@@ -187,7 +193,7 @@ export function SubjectRow({
             role={variant === 'responsive' ? 'row' : undefined}
             className={cn(
                 'rounded-md border border-hairline bg-bg-surface p-4',
-                variant === 'responsive' && 'xl:hidden',
+                variant === 'responsive' && 'lg:hidden',
                 className,
             )}
         >
@@ -209,7 +215,7 @@ export function SubjectRow({
                         )}
                     </div>
                 </div>
-                <StatusBadge estado={estado} className="shrink-0" />
+                <StatusBadge estado={estado} className="max-w-[45%] shrink-0 whitespace-normal text-right leading-snug" />
             </div>
             {estado === 'Completada' && (nota != null || tipoAprobacion) && (
                 <div
@@ -241,7 +247,7 @@ export function SubjectRow({
             <div
                 role="row"
                 className={cn(
-                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 xl:grid xl:items-center',
+                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 lg:grid lg:items-center',
                     SUBJECT_ROW_GAP,
                     SUBJECT_ROW_COLUMNS,
                 )}

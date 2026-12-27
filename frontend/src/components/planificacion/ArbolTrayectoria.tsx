@@ -52,7 +52,7 @@ function PeriodoCard({
             interactive
             onClick={onOpen}
             padding="sm"
-            className="h-full w-full md:w-72 md:shrink-0"
+            className="h-full w-full max-w-xl md:w-72 md:max-w-none md:shrink-0"
         >
             <div className="flex h-full flex-col">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,7 +174,22 @@ function NodoHorizontal({
     );
 }
 
-function NodoVertical({
+function generarCaminos(nodo: NodoTrayectoria): NodoTrayectoria[][] {
+    if (!nodo.periodo) return [];
+
+    const hijos = ordenarHijos(nodo.hijos);
+    if (hijos.length === 0) return [[nodo]];
+
+    const caminos: NodoTrayectoria[][] = [];
+    for (const hijo of hijos) {
+        for (const caminoHijo of generarCaminos(hijo)) {
+            caminos.push([nodo, ...caminoHijo]);
+        }
+    }
+    return caminos;
+}
+
+function CadenaMovil({
     nodo,
     onNavigate,
     onContinuar,
@@ -183,34 +198,77 @@ function NodoVertical({
     onNavigate: (periodoId: number) => void;
     onContinuar: (periodoId?: number) => void;
 }) {
-    if (!nodo.periodo) return null;
-    const periodo = nodo.periodo;
-    const hijos = ordenarHijos(nodo.hijos);
+    const caminos = generarCaminos(nodo);
+    const [caminoActivo, setCaminoActivo] = useState(0);
+    const indiceSeguro = caminos.length === 0 ? 0 : Math.min(caminoActivo, caminos.length - 1);
+    const cadena = caminos[indiceSeguro] ?? [];
 
     return (
-        <div>
-            <PeriodoCard periodo={periodo} onOpen={() => onNavigate(periodo.periodoId)} />
-            <div className="flex flex-col items-start">
-                <div className="ml-5 h-4 w-px bg-accent-primary/35" aria-hidden="true" />
-                <div className="ml-1">
-                    <BotonContinuar
-                        periodo={periodo}
-                        onClick={() => onContinuar(periodo.periodoId)}
-                    />
-                </div>
-            </div>
-            {hijos.length > 0 && (
-                <div className="ml-5 mt-2 space-y-4 border-l border-accent-primary/35 pb-1 pl-4">
-                    {hijos.map((hijo, indice) => (
-                        <NodoVertical
-                            key={hijo.periodo?.periodoId ?? indice}
-                            nodo={hijo}
-                            onNavigate={onNavigate}
-                            onContinuar={onContinuar}
-                        />
-                    ))}
+        <div className="mx-auto w-full max-w-xl space-y-4" aria-label="Caminos de planificaciones">
+            {caminos.length > 1 && (
+                <div className="scrollbar-none overflow-x-auto" role="tablist" aria-label="Caminos de la trayectoria">
+                    <div className="flex min-w-max gap-2">
+                        {caminos.map((camino, indice) => (
+                            <button
+                                key={camino.map((item) => item.periodo?.periodoId ?? 0).join('-')}
+                                type="button"
+                                role="tab"
+                                aria-selected={indiceSeguro === indice}
+                                onClick={() => setCaminoActivo(indice)}
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                                    event.preventDefault();
+                                    const direction = event.key === 'ArrowRight' ? 1 : -1;
+                                    const siguiente = (indice + direction + caminos.length) % caminos.length;
+                                    setCaminoActivo(siguiente);
+                                    event.currentTarget.parentElement
+                                        ?.querySelectorAll<HTMLButtonElement>('button')
+                                        [siguiente]?.focus();
+                                }}
+                                className={cn(
+                                    'inline-flex min-h-11 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                                    indiceSeguro === indice
+                                        ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
+                                        : 'border-hairline bg-bg-surface text-text-subtle hover:text-text-default',
+                                )}
+                            >
+                                Camino {indice + 1}
+                            </button>
+                        ))}
+                    </div>
                 </div>
             )}
+
+            <div className="space-y-0" role="tabpanel" aria-label={`Camino ${indiceSeguro + 1}`}>
+                {cadena.map((item, indice) => {
+                    const periodo = item.periodo;
+                    if (!periodo) return null;
+
+                    return (
+                        <div key={periodo.periodoId}>
+                            <PeriodoCard
+                                periodo={periodo}
+                                onOpen={() => onNavigate(periodo.periodoId)}
+                            />
+                            {indice < cadena.length - 1 && (
+                                <div className="flex flex-col items-center py-2" aria-hidden="true">
+                                    <span className="h-5 w-px bg-accent-primary/40" />
+                                    <Icon name="chevronRight" className="h-4 w-4 rotate-90 text-accent-text" />
+                                </div>
+                            )}
+                            {indice === cadena.length - 1 && (
+                                <div className="flex justify-center pt-3">
+                                    <BotonContinuar
+                                        periodo={periodo}
+                                        onClick={() => onContinuar(periodo.periodoId)}
+                                    />
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
         </div>
     );
 }
@@ -221,6 +279,8 @@ const ZOOM_PASO = 0.25;
 
 export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayectoriaProps) {
     const [zoom, setZoom] = useState(1);
+    const caminos = generarCaminos(nodo);
+    const [caminoActivo, setCaminoActivo] = useState<number | 'completo'>('completo');
     const canvasRef = useRef<HTMLDivElement>(null);
     const arrastre = useRef({
         startX: 0,
@@ -233,6 +293,28 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
     const [arrastrando, setArrastrando] = useState(false);
 
     if (!nodo.periodo) return null;
+
+    const indiceSeguro = caminoActivo === 'completo'
+        ? 0
+        : caminos.length === 0
+            ? 0
+            : Math.min(caminoActivo, caminos.length - 1);
+    const cadenaActiva = caminos[indiceSeguro] ?? [];
+    const mostrandoCompleto = caminoActivo === 'completo';
+
+    const construirArbolLineal = (cadena: NodoTrayectoria[]): NodoTrayectoria => {
+        if (cadena.length === 0) return nodo;
+        if (cadena.length === 1) return { periodo: cadena[0].periodo, hijos: [] };
+
+        const ultimo = cadena[cadena.length - 1];
+        let lineal: NodoTrayectoria = { periodo: ultimo.periodo, hijos: [] };
+        for (let i = cadena.length - 2; i >= 0; i -= 1) {
+            lineal = { periodo: cadena[i].periodo, hijos: [lineal] };
+        }
+        return lineal;
+    };
+
+    const nodoLineal = mostrandoCompleto ? nodo : construirArbolLineal(cadenaActiva);
 
     const acercar = () => setZoom((actual) => Math.min(ZOOM_MAX, Math.round((actual + ZOOM_PASO) * 100) / 100));
     const alejar = () => setZoom((actual) => Math.max(ZOOM_MIN, Math.round((actual - ZOOM_PASO) * 100) / 100));
@@ -295,12 +377,12 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
 
     return (
         <Card padding="none" className="flex h-full min-h-0 flex-col overflow-hidden">
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
-                <p className="text-xs text-text-muted">
-                    Cada nodo es una planificación; las líneas indican qué período continúa a cuál.
-                    Arrastrá el lienzo para moverte.
+            <div className="flex shrink-0 flex-col gap-2 border-b border-hairline px-4 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between md:py-2.5">
+                <p className="min-w-0 flex-1 text-xs text-text-muted">
+                    <span className="md:hidden">Abrí cada período o continuá la cadena desde el último nodo.</span>
+                    <span className="hidden md:inline">Cada nodo es una planificación; las líneas indican qué período continúa a cuál. Arrastrá el lienzo para moverte.</span>
                 </p>
-                <div className="flex items-center gap-3">
+                <div className="hidden items-center gap-3 md:flex">
                     <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
                         <span className="h-px w-4 bg-accent-primary/40" aria-hidden="true" />
                         Continuidad
@@ -340,10 +422,78 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
                 </div>
             </div>
 
-            <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto p-4 md:hidden">
-                <div style={{ zoom }}>
-                    <NodoVertical nodo={nodo} onNavigate={onNavigate} onContinuar={onContinuar} />
+            {caminos.length > 1 && (
+                <div className="hidden shrink-0 border-b border-hairline px-4 py-2 md:block">
+                    <div className="scrollbar-none overflow-x-auto" role="tablist" aria-label="Caminos de la trayectoria">
+                        <div className="flex min-w-max gap-2">
+                            <button
+                                type="button"
+                                role="tab"
+                                aria-selected={mostrandoCompleto}
+                                onClick={() => setCaminoActivo('completo')}
+                                onKeyDown={(event) => {
+                                    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                                    event.preventDefault();
+                                    const botones = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button');
+                                    if (!botones || botones.length === 0) return;
+                                    const siguiente = mostrandoCompleto
+                                        ? (event.key === 'ArrowRight' ? 1 : botones.length - 1)
+                                        : Array.from(botones).indexOf(event.currentTarget) + (event.key === 'ArrowRight' ? 1 : -1);
+                                    const siguienteSeguro = (siguiente + botones.length) % botones.length;
+                                    if (siguienteSeguro === 0) setCaminoActivo('completo');
+                                    else setCaminoActivo(siguienteSeguro - 1);
+                                    botones[siguienteSeguro]?.focus();
+                                }}
+                                className={cn(
+                                    'inline-flex min-h-10 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                                    mostrandoCompleto
+                                        ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
+                                        : 'border-hairline bg-bg-surface text-text-subtle hover:text-text-default',
+                                )}
+                            >
+                                Árbol completo
+                            </button>
+                            {caminos.map((camino, indice) => (
+                                <button
+                                    key={camino.map((item) => item.periodo?.periodoId ?? 0).join('-')}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={!mostrandoCompleto && indiceSeguro === indice}
+                                    onClick={() => setCaminoActivo(indice)}
+                                    onKeyDown={(event) => {
+                                        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                                        event.preventDefault();
+                                        const botones = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button');
+                                        if (!botones || botones.length === 0) return;
+                                        const actual = Array.from(botones).indexOf(event.currentTarget);
+                                        const siguiente = (actual + (event.key === 'ArrowRight' ? 1 : -1) + botones.length) % botones.length;
+                                        if (siguiente === 0) setCaminoActivo('completo');
+                                        else setCaminoActivo(siguiente - 1);
+                                        botones[siguiente]?.focus();
+                                    }}
+                                    className={cn(
+                                        'inline-flex min-h-10 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                                        !mostrandoCompleto && indiceSeguro === indice
+                                            ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
+                                            : 'border-hairline bg-bg-surface text-text-subtle hover:text-text-default',
+                                    )}
+                                >
+                                    Camino {indice + 1}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
+            )}
+
+            <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:hidden">
+                <CadenaMovil
+                    nodo={nodo}
+                    onNavigate={onNavigate}
+                    onContinuar={onContinuar}
+                />
             </div>
 
             <div
@@ -351,12 +501,12 @@ export function ArbolTrayectoria({ nodo, onNavigate, onContinuar }: ArbolTrayect
                 onPointerDown={handlePointerDown}
                 onClickCapture={handleClickCapture}
                 className={cn(
-                    'scrollbar-none hidden min-h-0 flex-1 touch-none select-none overflow-auto overscroll-contain p-4 pb-6 md:block',
+                    'scrollbar-none hidden min-h-0 flex-1 touch-none select-none overflow-auto overscroll-contain p-4 md:block',
                     arrastrando ? 'cursor-grabbing' : 'cursor-grab',
                 )}
             >
                 <div className="inline-flex min-w-max items-start" style={{ zoom }}>
-                    <NodoHorizontal nodo={nodo} onNavigate={onNavigate} onContinuar={onContinuar} />
+                    <NodoHorizontal nodo={nodoLineal} onNavigate={onNavigate} onContinuar={onContinuar} />
                 </div>
             </div>
         </Card>

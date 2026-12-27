@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { Icon } from '../ui/Icon';
+import { Button } from '../ui/Button';
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -30,7 +31,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         <div className="inline-flex items-center justify-center w-14 h-14 mb-4 rounded-xl bg-status-danger/15 text-status-danger">
                             <Icon name="warning" className="w-7 h-7" />
                         </div>
-                        <h1 className="text-lg font-semibold text-text-default mb-2">
+                        <h1 className="type-page-title mb-2">
                             Algo salió mal
                         </h1>
                         <p className="text-sm text-text-subtle mb-4">
@@ -39,12 +40,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                         {this.state.message && (
                             <p className="text-xs text-status-danger mb-4 break-words">{this.state.message}</p>
                         )}
-                        <button
-                            onClick={this.handleReload}
-                            className="btn-primary w-full"
-                        >
+                        <Button onClick={this.handleReload} className="w-full">
                             Recargar
-                        </button>
+                        </Button>
                     </div>
                 </div>
             );

@@ -83,7 +83,7 @@ export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: Calendario
         <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
             <Card
                 padding="none"
-                className="hidden max-h-[660px] min-h-0 flex-col overflow-hidden lg:flex"
+                className="hidden min-h-0 flex-col overflow-hidden lg:flex"
             >
                 <MateriaDisponibleList materias={materiasDisponiblesFiltradas} />
                 <div className="shrink-0 border-t border-hairline p-4">
@@ -93,7 +93,7 @@ export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: Calendario
 
             <Card
                 padding="none"
-                className="flex min-w-0 flex-col overflow-hidden lg:max-h-[660px]"
+                className="flex min-w-0 flex-col overflow-hidden"
             >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-4 py-3">
                     {materiaSeleccionada ? (
@@ -183,7 +183,7 @@ export function CalendarioSemanal({ onBeforeQuitar, idsCompletadas }: Calendario
                     </div>
                 </div>
 
-                <div className="hidden min-h-0 flex-1 overflow-auto p-3 lg:block">
+                <div className="hidden p-3 lg:block">
                     <div
                         className="grid min-w-[680px] grid-cols-[56px_repeat(6,minmax(0,1fr))] gap-1"
                         onDragLeave={handleGridDragLeave}

@@ -79,7 +79,7 @@ export function MateriaDetailPage() {
             />
 
             <Card title="Información general">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
                         <span className="text-text-muted">Código:</span>{' '}
                         <Badge variant="info">{materia.codigo}</Badge>
@@ -98,30 +98,28 @@ export function MateriaDetailPage() {
 
             {(materia as any).carreras && (materia as any).carreras.length > 0 && (
                 <Card title="Carreras que la contienen">
-                    <table className="w-full text-sm">
-                        <thead>
-                            <tr className="border-b border-hairline text-text-muted text-left">
-                                <th className="py-2 pr-4 font-medium">Carrera</th>
-                                <th className="py-2 pr-4 font-medium">Año</th>
-                                <th className="py-2 pr-4 font-medium">Cuatrimestre</th>
-                                <th className="py-2 font-medium">Orden</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                    <>
+                        <div className="hidden border-b border-hairline text-left text-xs text-text-muted sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:pb-2">
+                            <span className="label">Carrera</span>
+                            <span className="label text-center">Año</span>
+                            <span className="label text-center">Cuatrimestre</span>
+                            <span className="label text-center">Orden</span>
+                        </div>
+                        <div className="mt-2 space-y-2 sm:mt-0 sm:space-y-0">
                             {(materia as any).carreras.map((c: any) => (
-                                <tr key={c.carreraId} className="border-b border-hairline">
-                                    <td className="py-2 pr-4">
-                                        <Link to={`/carreras/${c.carreraId}`} className="text-accent-text hover:underline">
-                                            {c.nombre}
-                                        </Link>
-                                    </td>
-                                    <td className="py-2 pr-4 text-text-subtle">{c.anio}</td>
-                                    <td className="py-2 pr-4 text-text-subtle">{c.cuatrimestre}</td>
-                                    <td className="py-2 text-text-subtle">{c.orden}</td>
-                                </tr>
+                                <div key={c.carreraId} className="rounded-md border border-hairline bg-bg-surface p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:rounded-none sm:border-0 sm:border-b sm:p-3 sm:px-0">
+                                    <Link to={`/carreras/${c.carreraId}`} className="break-words text-sm font-medium text-accent-text hover:underline">
+                                        {c.nombre}
+                                    </Link>
+                                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-text-muted sm:mt-0 sm:contents">
+                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Año {c.anio}</span>
+                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Cuatrimestre {c.cuatrimestre}</span>
+                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Orden {c.orden}</span>
+                                    </div>
+                                </div>
                             ))}
-                        </tbody>
-                    </table>
+                        </div>
+                    </>
                 </Card>
             )}
 

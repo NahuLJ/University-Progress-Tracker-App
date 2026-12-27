@@ -194,8 +194,8 @@ export function PlanificacionPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Link to="/carreras" className="btn-primary">
-                        Ver carreras
+                    <Link to="/carreras">
+                        <Button size="sm">Ver carreras</Button>
                     </Link>
                 }
             />
@@ -209,8 +209,8 @@ export function PlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Link to="/planificaciones" className="btn-primary">
-                        Volver a planificaciones
+                    <Link to="/planificaciones">
+                        <Button size="sm">Volver a planificaciones</Button>
                     </Link>
                 }
             />
@@ -242,7 +242,7 @@ export function PlanificacionPage() {
     });
 
     return (
-        <div className={cn('space-y-6', store.dirty && 'pb-20')}>
+        <div className={cn('space-y-6 pb-8', store.dirty && 'pb-24')}>
             <PageHeader
                 backTo={destinoVolver}
                 backLabel={etiquetaVolver}
@@ -289,11 +289,8 @@ export function PlanificacionPage() {
                 actions={
                     <>
                         {trayectoria && (
-                            <Link
-                                to={`/planificacion/${periodoId}/progreso`}
-                                className="btn-ghost"
-                            >
-                                Ver progreso del plan
+                            <Link to={`/planificacion/${periodoId}/progreso`}>
+                                <Button variant="ghost" size="sm">Ver progreso del plan</Button>
                             </Link>
                         )}
                         <DropdownMenu

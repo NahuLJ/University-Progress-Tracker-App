@@ -18,6 +18,7 @@ import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard'
 import { useAuthStore } from '../store/auth.store';
 import { formatearFecha } from '../utils/formato';
 import { PageHeader } from '../components/layout/PageHeader';
+import { DropdownMenu } from '../components/ui/DropdownMenu';
 
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -184,31 +185,38 @@ export function CarreraDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex justify-between items-center">
-                    <div className="text-sm text-text-subtle">
+                <div className="flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0 flex-1 text-sm leading-relaxed text-text-subtle">
                         {planEstudios.anios.length} años de estudios
                         • {planEstudios.anios.reduce((acc: number, anio: { cuatrimestres: any[] }) => acc + anio.cuatrimestres.reduce((acc2: number, cuat: { materias: any[] }) => acc2 + cuat.materias.length, 0), 0)} materias totales
                         • {planEstudios.materias.reduce((acc: number, m: { creditos: number }) => acc + m.creditos, 0)} créditos totales
                     </div>
-                    <div className="flex gap-2">
-                        {inscripto ? (
+                    <div className="flex flex-wrap gap-2 sm:justify-end">
+                        {inscripto && (
                             <>
-                                <Button
-                                    variant="warning"
-                                    onClick={() => setMostrarDesinscribirModal(true)}
-                                    className="text-sm"
-                                >
-                                    Desinscribirse
-                                </Button>
-                                <Button
-                                    variant="danger"
-                                    onClick={() => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre)}
-                                    className="text-sm"
-                                >
-                                    Eliminar
-                                </Button>
+                                <Link to="/progreso">
+                                    <Button className="text-sm">Continuar progreso</Button>
+                                </Link>
+                                <DropdownMenu
+                                    label="Más acciones de inscripción"
+                                    triggerContent="Acciones"
+                                    items={[
+                                        {
+                                            label: 'Desinscribirse',
+                                            icon: 'close',
+                                            onSelect: () => setMostrarDesinscribirModal(true),
+                                        },
+                                        {
+                                            label: 'Eliminar definitivamente',
+                                            icon: 'delete',
+                                            variant: 'danger',
+                                            onSelect: () => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre),
+                                        },
+                                    ]}
+                                />
                             </>
-                        ) : desinscripto ? (
+                        )}
+                        {desinscripto && (
                             <>
                                 <Button
                                     variant="warning"
@@ -217,15 +225,20 @@ export function CarreraDetailPage() {
                                 >
                                     Volver a inscribirse
                                 </Button>
-                                <Button
-                                    variant="danger"
-                                    onClick={() => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre)}
-                                    className="text-sm"
-                                >
-                                    Eliminar definitivamente
-                                </Button>
+                                <DropdownMenu
+                                    label="Más acciones de inscripción"
+                                    triggerContent="Acciones"
+                                    items={[
+                                        {
+                                            label: 'Eliminar definitivamente',
+                                            icon: 'delete',
+                                            variant: 'danger',
+                                            onSelect: () => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre),
+                                        },
+                                    ]}
+                                />
                             </>
-                        ) : null}
+                        )}
                     </div>
                 </div>
             </Card>

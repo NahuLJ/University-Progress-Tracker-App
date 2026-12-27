@@ -32,6 +32,16 @@ export function SegmentedControl<T extends string>({
                         type="button"
                         aria-pressed={activo}
                         onClick={() => onChange(option.value)}
+                        onKeyDown={(event) => {
+                            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                            event.preventDefault();
+                            const index = options.findIndex((item) => item.value === option.value);
+                            const direction = event.key === 'ArrowRight' ? 1 : -1;
+                            const siguiente = (index + direction + options.length) % options.length;
+                            const siguienteElemento = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button')[siguiente];
+                            onChange(options[siguiente].value);
+                            siguienteElemento?.focus();
+                        }}
                         className={cn(
                             'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded px-3 text-xs font-medium transition-colors sm:min-h-10',
                             'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',

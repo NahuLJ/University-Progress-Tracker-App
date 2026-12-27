@@ -202,7 +202,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                                                             title="Editar posición"
                                                             aria-label={`Editar posición de ${m.nombre}`}
                                                             onClick={() => { setEditandoMateria(m); setEditForm({ anio: m.anio, cuatrimestre: m.cuatrimestre, orden: m.orden }); }}
-                                                            className="p-1.5 rounded-md text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                                            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-8 sm:w-8"
                                                         >
                                                             <Icon name="edit" className="w-4 h-4" />
                                                         </button>
@@ -211,7 +211,7 @@ export function PlanEstudiosEditor({ carreraId }: Props) {
                                                             title="Quitar del plan"
                                                             aria-label={`Quitar ${m.nombre} del plan`}
                                                             onClick={() => setQuitarConfirm({ carreraMateriaId: m.carreraMateriaId, nombre: m.nombre, codigo: m.codigo, orden: m.orden })}
-                                                            className="p-1.5 rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                                            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-8 sm:w-8"
                                                         >
                                                             <Icon name="delete" className="w-4 h-4" />
                                                         </button>

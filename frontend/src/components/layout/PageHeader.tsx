@@ -24,7 +24,7 @@ export function PageHeader({
     className,
 }: PageHeaderProps) {
     return (
-        <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', className)}>
+        <header className={cn('flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between', className)}>
             <div className="min-w-0 flex-1">
                 {(backTo || breadcrumb) && (
                     <div className={cn('mb-3 flex flex-wrap items-center gap-2', backTo && '-ml-2')}>
@@ -36,7 +36,7 @@ export function PageHeader({
                 {description && (
                     <p className="type-body mt-1.5 max-w-prose text-text-muted">{description}</p>
                 )}
-                {meta && <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div>}
+                {meta && <div className="mt-1.5 flex flex-wrap items-center gap-2">{meta}</div>}
             </div>
             {actions && (
                 <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">

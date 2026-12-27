@@ -32,6 +32,8 @@ export function Snackbar() {
 
   return (
     <div
+      aria-live="polite"
+      aria-atomic="false"
       className="fixed bottom-6 right-6 z-[100] flex flex-col gap-3 max-w-sm"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)', paddingRight: 'env(safe-area-inset-right)' }}
     >
@@ -46,7 +48,7 @@ export function Snackbar() {
           <button
             type="button"
             onClick={() => removeNotification(n.id)}
-            className="flex-shrink-0 text-current opacity-50 hover:opacity-100 transition-opacity rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-current opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current sm:h-9 sm:w-9"
             aria-label="Cerrar"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

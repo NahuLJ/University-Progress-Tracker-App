@@ -135,8 +135,8 @@ export function PlanificacionesPage() {
                 title="No tenés carreras registradas"
                 description="Inscribite a una carrera para planificar tus horarios."
                 action={
-                    <Link to="/carreras" className="btn-primary">
-                        Ver carreras
+                    <Link to="/carreras">
+                        <Button size="sm">Ver carreras</Button>
                     </Link>
                 }
             />

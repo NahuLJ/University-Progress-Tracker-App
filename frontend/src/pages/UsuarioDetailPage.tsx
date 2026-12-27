@@ -26,7 +26,7 @@ function FilaCarrera({
     onReactivar?: (ins: UsuarioCarrera) => void;
 }) {
     return (
-        <div className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4">
+        <div className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-4">
             <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-text-default truncate">
                     {inscripcion.carrera.nombre}
@@ -35,14 +35,14 @@ function FilaCarrera({
                     Inicio: {formatearFecha(inscripcion.fechaInicio)}
                 </p>
             </div>
-            <div className="flex items-center gap-1 shrink-0 border-l border-hairline pl-3">
+            <div className="flex min-h-11 items-center justify-end gap-1 border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
                 {onReactivar && (
                     <button
                         type="button"
                         title="Reactivar inscripción"
                         aria-label={`Reactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onReactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-accent-text hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
                     >
                         <Icon name="restore" className="w-4 h-4" />
                     </button>
@@ -53,7 +53,7 @@ function FilaCarrera({
                         title="Desactivar inscripción"
                         aria-label={`Desactivar inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onDesactivar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-warning hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
                     >
                         <Icon name="close" className="w-4 h-4" />
                     </button>
@@ -64,7 +64,7 @@ function FilaCarrera({
                         title="Eliminar definitivamente"
                         aria-label={`Eliminar definitivamente la inscripción en ${inscripcion.carrera.nombre}`}
                         onClick={() => onEliminar(inscripcion)}
-                        className="p-2 text-text-muted hover:text-status-danger hover:bg-bg-surface-secondary rounded-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
                     >
                         <Icon name="delete" className="w-4 h-4" />
                     </button>
@@ -160,7 +160,7 @@ export function UsuarioDetailPage() {
             />
 
             <Card title="Información general">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                     <div>
                         <span className="text-text-muted">Email:</span>{' '}
                         <span className="text-text-default">{perfil.data.email}</span>

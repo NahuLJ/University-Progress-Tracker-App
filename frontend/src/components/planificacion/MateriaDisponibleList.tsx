@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { usePlanificacionStore } from '../../store/planificacion.store';
-import { horasAsignadas, HORAS_POR_BLOQUE } from '../../types/planificacion.types';
+import { horasAsignadas } from '../../types/planificacion.types';
 import type { MateriaEnCelda } from '../../types/planificacion.types';
 
 interface MateriaDisponibleListProps {
@@ -72,11 +72,9 @@ export function MateriaDisponibleList({
                     No hay materias que coincidan con «{busqueda.trim()}».
                 </p>
             ) : (
-                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-4 pb-4">
+                <div className="min-h-0 max-h-[70vh] flex-1 space-y-2 overflow-y-auto px-4 pb-4 lg:max-h-none">
                     {filtradas.map((materia) => {
                         const yaAsignadas = horasAsignadas(materia.materiaId, celdas);
-                        const restan = materia.cargaHoraria - yaAsignadas;
-                        const bloquesRestantes = Math.ceil(restan / HORAS_POR_BLOQUE);
                         const seleccionada =
                             draggedMateriaId === materia.materiaId && draggedFromKey === null;
                         return (
@@ -112,10 +110,8 @@ export function MateriaDisponibleList({
                                         {materia.creditos} créditos &bull; {materia.cargaHoraria} h/sem
                                     </span>
                                     {yaAsignadas > 0 && (
-                                        <span className="text-status-warning">
-                                            &bull; {yaAsignadas} h asignadas, restan {restan} h (
-                                            {bloquesRestantes}{' '}
-                                            {bloquesRestantes === 1 ? 'bloque' : 'bloques'})
+                                        <span className="ml-auto shrink-0 text-right text-status-warning">
+                                            {yaAsignadas}/{materia.cargaHoraria} h asignadas
                                         </span>
                                     )}
                                 </div>

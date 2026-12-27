@@ -7,6 +7,7 @@ import { Snackbar } from '../components/ui/Snackbar';
 import { useAuthStore } from '../store/auth.store';
 import { useSidebarStore } from '../store/sidebar.store';
 import { cn } from '../utils/cn';
+import { Button } from '../components/ui/Button';
 
 interface NavItem {
     to: string;
@@ -176,7 +177,7 @@ export function MainLayout() {
                     className={cn(
                         'hidden items-center justify-center rounded-control text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default md:inline-flex',
                         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
-                        collapsed ? 'h-8 w-8' : 'h-9 w-9',
+                        collapsed ? 'h-10 w-10' : 'h-10 w-10',
                     )}
                     title={collapsed ? 'Desplegar' : 'Contraer'}
                     aria-label={collapsed ? 'Desplegar barra lateral' : 'Contraer barra lateral'}
@@ -212,16 +213,17 @@ export function MainLayout() {
                         </div>
                     </div>
                 )}
-                <button
+                <Button
                     type="button"
+                    variant="danger"
                     onClick={logout}
                     title={collapsed ? 'Cerrar sesión' : undefined}
                     aria-label={collapsed ? 'Cerrar sesión' : undefined}
-                    className="btn-danger w-full"
+                    className="w-full"
                 >
                     <Icon name="close" className="h-4 w-4 shrink-0" />
                     {!collapsed && 'Cerrar sesión'}
-                </button>
+                </Button>
             </div>
         </>
     );

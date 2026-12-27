@@ -10,6 +10,7 @@ import { PlanViewer } from '../components/carrera/PlanViewer';
 import { CaminoPlanificaciones } from '../components/planificacion/CaminoPlanificaciones';
 import { useProgresoPlanificacion } from '../hooks/useProgresoPlanificacion';
 import { cn } from '../utils/cn';
+import { Button } from '../components/ui/Button';
 import type {
     MateriaPlanEstudios,
     PlanEstudios,
@@ -136,8 +137,8 @@ export function ProgresoPlanificacionPage() {
                 title="Planificación no encontrada"
                 description="La planificación que buscás no existe o fue eliminada."
                 action={
-                    <Link to="/planificaciones" className="btn-primary">
-                        Ver planificaciones
+                    <Link to="/planificaciones">
+                        <Button size="sm">Ver planificaciones</Button>
                     </Link>
                 }
             />
@@ -160,11 +161,8 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación sin trayectoria"
                     description="El progreso del plan solo está disponible para planificaciones que pertenecen a una trayectoria."
                     action={
-                        <Link
-                            to={`/planificacion/${periodoId}`}
-                            className="btn-primary"
-                        >
-                            Volver a la planificación
+                        <Link to={`/planificacion/${periodoId}`}>
+                            <Button size="sm">Volver a la planificación</Button>
                         </Link>
                     }
                 />
@@ -178,8 +176,8 @@ export function ProgresoPlanificacionPage() {
                     title="Planificación no encontrada"
                     description="La planificación que buscás no existe o fue eliminada."
                     action={
-                        <Link to="/planificaciones" className="btn-primary">
-                            Ver planificaciones
+                        <Link to="/planificaciones">
+                            <Button size="sm">Ver planificaciones</Button>
                         </Link>
                     }
                 />

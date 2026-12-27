@@ -65,15 +65,15 @@ export function ResumenCarga({ className }: { className?: string }) {
                             return (
                                 <li
                                     key={materia.materiaId}
-                                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs"
+                                    className="flex items-start gap-x-3 gap-y-0.5 text-xs"
                                 >
-                                    <span className="min-w-0 break-words text-text-subtle">
+                                    <span className="min-w-0 flex-1 break-words text-text-subtle">
                                         <span className="codigo-chip mr-1.5 px-1.5 py-0 text-[10px]">
                                             {materia.codigo}
                                         </span>
                                         {materia.nombre}
                                     </span>
-                                    <span className="shrink-0 font-mono tabular-nums text-text-muted">
+                                    <span className="ml-auto shrink-0 whitespace-nowrap text-right font-mono tabular-nums text-text-muted">
                                         {asignadasMateria}/{materia.cargaHoraria} h
                                     </span>
                                     {faltan > 0 && (

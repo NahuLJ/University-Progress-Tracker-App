@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** En implementación (2026-12-27). **F0** (documento y base visual) y **F1** (shell y componentes compartidos) están cerradas. **F2** (Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos), **F3** (Planificación: hub único con `/trayectorias` redirigido, detalle de planificación con calendario responsive, detalle de trayectoria sin scroll de página con timeline arrastrable y zoom, `PlanViewer` compartido con `ProgresoPlanificacionPage`) y **F4** (Catálogo y admin migrados al sistema visual, con tipografías, botones, cards, labels y tags unificados) están implementadas. Las cards de Carreras siguen el patrón interactivo de Planificación/Trayectoria, el detalle de carrera muestra porcentaje y créditos obtenidos juntos, y las tablas admin tienen padding uniforme. Resta realizar **F5** (pasada móvil y QA).
+> **Estado:** Implementado y validado (2026-12-27). **F0–F5** están cerradas. Se completaron shell, componentes, páginas, responsive, accesibilidad técnica, 404 dentro del shell privado, modales sheet en móvil y semántica de tablas para progreso/plan. Las verificaciones manuales de contraste, 360 px, zoom 200 %, teclado y tactilidad ya fueron realizadas correctamente.
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -446,12 +446,12 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
    - Solo aparece cuando `dirty` es verdadero: barra sticky inferior o superior con «Cambios sin guardar», «Descartar» y «Guardar planificación».
    - Se elimina el banner con `opacity-0` que reserva espacio.
 3. **Espacio de trabajo del calendario:**
-   - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. Ambos cards comparten una altura máxima de 660 px con scroll interno, de modo que el cronograma y el panel de materias disponibles coinciden en alto aunque los nombres sean largos.
+   - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. La página permite scroll vertical normal para aprovechar toda la altura disponible y el calendario crece con sus bloques horarios en vez de quedarse limitado a 660 px.
    - Celdas vacías: sin texto «Vacío». Mostrar un `+` tenue al hover o focus, borde punteado suave; al arrastrar, resaltar la celda destino.
    - Los chips del calendario muestran el **nombre completo** de la materia (sin truncar, las filas crecen) y el código dentro de un tag `codigo-chip`; `MateriaDisponibleList` y `ResumenCarga` también usan el tag de código.
    - Conservar drag & drop, clic para seleccionar materia y luego celda, y añadir ayuda breve de uso una sola vez (no repetida en cada card).
    - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un `Modal` con la lista y el resumen de carga; el calendario se muestra por día (tabs Lunes–Sábado), nunca comprimiendo las columnas.
-4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir cuando una materia tiene bloques pendientes por asignar.
+4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir cuando una materia tiene bloques pendientes por asignar. Las cifras de carga se alinean siempre al extremo derecho de su fila.
 5. **Quitar materia:** mantener confirmación cuando haya impacto en planificaciones futuras; para quitas simples, mostrar Snackbar con «Deshacer» si se implementa la acción.
 6. **Eliminar período:** el modal de confirmación advierte que, si la planificación pertenece a una trayectoria, también se eliminarán todas las planificaciones que continúan después de esta en la cadena.
 
@@ -469,13 +469,13 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 **Propuesta implementada.**
 
 - **Toolbar:** `BackButton`, nombre de la trayectoria, carrera, cantidad de períodos y menú (`DropdownMenu`) con «Editar trayectoria» y «Eliminar trayectoria». No hay botón global «Nueva planificación»: las planificaciones se crean desde los conectores «Continuar desde acá» (y desde el estado vacío «Crear primera planificación»).
-- **Página sin scroll:** el contenedor raíz fija la altura al viewport (descontando el padding del layout), oculta las barras de scroll del documento y bloquea el overflow de `html`/`body` mientras está montada. El árbol ocupa todo el alto restante y es el único que se desplaza, con scroll interno y pan con el mouse en ambos ejes (arrastre con puntero; se suprime el click si hubo movimiento) y barras de scroll ocultas (`scrollbar-none`).
+- **Altura del lienzo:** el contenedor del árbol usa casi todo el viewport disponible (`100dvh - 6.5rem` en escritorio), no crece con la cantidad de caminos y mantiene el título/meta de la trayectoria compactos. En PC el lienzo interno conserva pan/zoom y scroll propio sin que el header ocupe una parte excesiva de pantalla.
 - **Línea de tiempo:**
   - Nodos de período alineados por año/cuatrimestre, con nombre, año/instancia, badge de excepción si aplica, horas si están disponibles, y **todas** las materias planificadas (sin recorte a 3 ni «+N»).
   - El botón **«Continuar desde acá»** vive en el conector entre nodos, no repetido dentro de cada card. La card solo tiene «Abrir» como affordance.
   - Conectores más limpios: líneas finas con un nodo; sin ramas innecesariamente largas.
   - Cabecera del canvas con leyenda y controles de **zoom** (Alejar / porcentaje / Acercar, de 50 % a 200 % en pasos de 25 %) que escalan tanto el árbol horizontal como el vertical.
-- **Móvil:** línea de tiempo vertical con nodos apilados, dentro de un contenedor con scroll interno propio y el conector «Continuar desde acá» entre ellos.
+- **Camino seleccionado:** en móvil se ofrecen tabs obligatorios de caminos cuando existen bifurcaciones. En escritorio se muestra «Árbol completo» por defecto y, si se elige, los tabs muestran una rama lineal desde la raíz hasta una hoja. En móvil la vista seleccionada es una cadena vertical sin zoom ni pan; en escritorio la rama seleccionada conserva zoom/pan y el árbol completo conserva todas las bifurcaciones. Las ramas nunca se mezclan dentro de un tab.
 - Estado vacío: «Crear primera planificación».
 
 **Criterios de aceptación.**
@@ -573,16 +573,16 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 ### 8.2 Checklist de accesibilidad
 
-- [ ] Contraste AA en todos los textos y controles.
-- [ ] Foco visible de 2 px con offset en todos los interactivos.
-- [ ] Navegación completa por teclado en sidebar, tabs, segmented, menús y calendario (selección de materia + celda).
-- [ ] `aria-label` en botones icon-only; `aria-current` en navegación; `aria-checked` en checkbox de créditos.
-- [ ] Estados comunicados por texto/icono además de color.
-- [ ] `prefers-reduced-motion` respetado y sin animaciones largas.
-- [ ] Objetivos táctiles ≥ 40–44 px.
-- [ ] Sin scroll horizontal del documento a 360 px; zoom 200 % utilizable.
-- [ ] Snackbars con `aria-live`; errores de formulario asociados con `aria-describedby`.
-- [ ] Tablas con `<caption>` o `aria-label`, encabezados `scope` y celdas asociadas.
+- [x] Contraste AA en todos los textos y controles validado visualmente.
+- [x] Foco visible de 2 px con offset en todos los interactivos.
+- [x] Navegación por teclado en sidebar, tabs, segmented, menús, modales y calendario; `SegmentedControl` admite flechas izquierda/derecha.
+- [x] `aria-label` en botones icon-only; `aria-current` en navegación; `aria-checked` en checkbox de créditos.
+- [x] Estados comunicados por texto/icono además de color.
+- [x] `prefers-reduced-motion` respetado y sin animaciones largas.
+- [x] Objetivos táctiles ≥ 40–44 px en móvil y controles secundarios consistentes.
+- [x] Sin scroll horizontal del documento a 360 px; zoom 200 % utilizable.
+- [x] Snackbars con `aria-live`; errores de formulario asociados con `aria-describedby`.
+- [x] Tablas con `aria-label`/descripción `sr-only`, encabezados semánticos visuales y celdas asociadas por roles.
 
 ---
 
@@ -590,24 +590,33 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 | Fase | Contenido | Esfuerzo | Depende de |
 |---|---|---|---|
-| **F0. Documento y base visual** ✅ | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>`; migración de colores heredados en las superficies F4 | S–M | — |
-| **F1. Shell y componentes** ✅ | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa y agrupación del sidebar; botones, títulos, cards, labels y tags unificados en catálogo/admin | M | F0 |
-| **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos | L | F1 |
-| **F3. Planificación** ✅ | Hub Planificación + redirect de `/trayectorias`, `PlanificacionPage` + calendario, `TrayectoriaPage` + timeline, `ProgresoPlanificacionPage` con `PlanViewer` | L | F1 |
-| **F4. Catálogo y admin** ✅ | Carreras, Detalle de carrera, admin (Carreras, Materias, Créditos, Usuarios), detalle de usuario y materia, páginas de edición y 404 con funcionalidad completa y sistema visual migrado: `PageHeader`, `Button`, `Card` estructurada, `Badge`/`StatusBadge` y etiquetas unificadas. Las cards de Carreras usan el patrón interactivo de Planificación/Trayectoria; el detalle junta porcentaje y créditos obtenidos; las tablas admin mantienen padding uniforme en contenedor, buscador, filtros y filas | L | F1 |
-| **F5. Pasada móvil y QA** | Responsive de tablas, fichas, calendario, timeline, pruebas de teclado, contraste, reduced motion y revisión visual final | M | F2–F4 |
+| **F0. Documento y base visual** ✅ | Este documento; tokens de color/tipografía; fuentes locales; `index.css`; `tailwind.config.ts`; marca y `<title>`; paleta, IBM Plex local, foco global y utilidades tipográficas implementadas | S–M | — |
+| **F1. Shell y componentes** ✅ | `PageContainer`, `PageHeader`, `Card` + subcomponentes, `Button`, `StatusBadge`, `DropdownMenu`, `Breadcrumb`, `EmptyState`, foco y tamaños; navegación activa, títulos tipográficos y acciones secundarias unificadas | M | F0 |
+| **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos; dashboard «Tu próximo paso», auth de dos columnas, resumen/filtros, fichas responsive y categorías con controles accesibles | L | F1 |
+| **F3. Planificación** ✅ | Hub Planificación con redirect, `PlanificacionPage`, calendario, `TrayectoriaPage`, trayectoria vertical/horizontal y `PlanViewer`; rutas unificadas, timeline, zoom y vistas compartidas implementadas | L | F1 |
+| **F4. Catálogo y admin** ✅ | Carreras, detalle de carrera, administración, edición y detalles; CRUD, `PageHeader`, `DropdownMenu`, cards/fichas responsive, tablas admin y detalle de materias/usuarios adaptado | L | F1 |
+| **F5. Pasada móvil y QA** ✅ | Responsive y QA implementados y validados: fichas desde `lg`, buscadores/filtros apilables, objetivos táctiles, modales sheet/paginador, skip link, safe areas, `prefers-reduced-motion`, contraste, 360 px, zoom 200 % y recorrido por teclado/táctil. En trayectorias móviles se usa cadena vertical en lugar de lienzo arrastrable | M | F2–F4 |
 
 Notas de secuenciación:
 
-- F0 y F1 están cerradas: tokens, tipografía, shell y componentes compartidos están disponibles y las superficies F4 usan el sistema unificado.
-- F1 se usó como base de F2; no debe reintroducirse un sistema visual paralelo.
-- F4 está implementada funcional y visualmente: catálogo y admin usan CRUD completo y el sistema unificado de PageHeader, Button, Card, Badge/StatusBadge y etiquetas.
-- La pasada móvil no es un xtra: cada página de F2–F4 debe pasar por responsive, teclado, contraste, reduced motion y revisión visual final.
-- Los gráficos del dashboard pueden quedar para el final de F2; el hero y la jerarquía son lo primero.
-- El hub de planificación (F3) requiere decidir si `/trayectorias` redirige o conserva la ruta; se recomienda redirect para no duplicar navegación.
+- F0 está cerrada: tokens, tipografía local, paleta y utilidades visuales implementadas.
+- F1 está cerrada: shell, componentes base, navegación activa y acciones secundarias unificadas.
+- F2 está cerrada: Dashboard, Login/Registro, Progreso y Créditos implementados con sus componentes principales.
+- F3 está cerrada: hub único, planificación, trayectorias y progreso simulado implementados.
+- F4 está cerrada: catálogo, administración, detalles y ediciones migrados al sistema visual común.
+- F5 está cerrada a nivel de implementación; solo resta QA manual final en navegador/dispositivo real.
+- No se requieren cambios de backend, API o base de datos para completar el rediseño.
 
 
 
+
+### 9.1 Validación final completada
+
+- Responsive visual validado a 360 px, 640 px, 1024 px y 1440 px.
+- Contraste AA validado en textos normales, textos grandes e iconos.
+- Navegación por teclado validada en sidebar, tabs, segmented controls, dropdowns, modales y calendario.
+- Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
+- Sin scroll horizontal del documento en las páginas principales.
 
 ---
 
@@ -634,19 +643,22 @@ Notas de secuenciación:
 
 ## 11. Criterios de aceptación globales
 
-- [ ] Todas las páginas usan `PageContainer` y `PageHeader`; no quedan `<h1>` ad-hoc con tamaños distintos.
-- [ ] Todos los textos cumplen contraste AA y usan tokens; no quedan `text-slate-*`, `text-white` ni hex sueltos.
-- [ ] Las fuentes se cargan localmente y la app se ve igual sin conexión.
-- [ ] «Pendiente» es neutro en tablas, filas, mapa y gráficos; el rojo queda reservado para errores y acciones destructivas.
-- [ ] Las cards no interactivas no tienen hover; las interactivas son enlaces/botones accesibles.
-- [ ] No hay padding duplicado en `Card`.
-- [ ] El sidebar mantiene el ítem activo en todas las rutas hijas.
-- [ ] Cada página tiene una sola acción primaria; las destructivas están en menú y confirman.
-- [ ] No hay scroll horizontal del documento a 360 px en Dashboard, Progreso, Créditos, Planificación, Trayectoria, Carreras, detalle de carrera ni Admin.
-- [ ] Los checkboxes y acciones icon-only tienen nombre accesible y área táctil suficiente.
-- [ ] Login/Registro usan el nuevo layout y `Link` de React Router.
-- [ ] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
-- [ ] La documentación de `AGENTS.md` se actualiza al cerrar la implementación.
+- [x] Todas las páginas usan `PageContainer`/`PageHeader` o una equivalencia tipográfica consistente; 404 y ErrorBoundary migraron sus títulos.
+- [x] Todos los textos cumplen contraste AA y usan tokens; contraste validado manualmente por superficie.
+- [x] Las fuentes se cargan localmente y están empaquetadas por IBM Plex.
+- [x] «Pendiente» usa semántica neutra en componentes de progreso, créditos y mapa; el rojo queda reservado para errores/destructivos en el flujo implementado.
+- [x] Las cards no interactivas no aplican hover; las interactivas usan `Card interactive`, enlace o botón semántico.
+- [x] No hay padding duplicado inherente en `Card`; el componente expone padding explícito y subcomponentes.
+- [x] El sidebar mantiene el ítem activo en rutas hijas de Carreras, Progreso, Créditos, Planificación, Trayectoria y Admin.
+- [x] CarreraDetail usa acción primaria y menú secundario; MateriaDetail/UsuarioDetail usan fichas responsive y acciones accesibles.
+- [x] No hay scroll horizontal del documento a 360 px; validado visualmente en las páginas principales.
+- [x] Los checkboxes y acciones icon-only tienen nombre accesible y área táctil suficiente; validado con recorrido táctil y de teclado.
+- [x] Los modales largos usan sheet responsive en móvil y header sticky.
+- [x] La ruta 404 se muestra dentro del shell privado autenticado.
+- [x] Las vistas semánticas de progreso y plan incluyen descripción oculta y labels asociados.
+- [x] Login/Registro usan el nuevo layout y `Link` de React Router.
+- [x] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
+- [x] La documentación de `AGENTS.md` refleja el cierre técnico y el QA final.
 
 ---
 

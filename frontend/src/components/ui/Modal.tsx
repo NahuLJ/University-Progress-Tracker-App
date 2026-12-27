@@ -170,7 +170,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
 
     return createPortal(
         <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
-            <div className="flex min-h-full items-center justify-center p-4">
+            <div className="flex min-h-full items-end justify-center sm:items-center sm:p-4">
                 <button
                     type="button"
                     className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
@@ -184,16 +184,16 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                     aria-modal="true"
                     aria-labelledby={titleId}
                     tabIndex={-1}
-                    className={cn('relative w-full card rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page', sizes[size], className)}
+                    className={cn('relative w-full card rounded-t-[10px] sm:rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page max-h-[100dvh] overflow-y-auto sm:max-h-[calc(100dvh-2rem)]', sizes[size], className)}
                 >
-                    <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-hairline">
+                    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-hairline bg-bg-surface px-4 py-3 sm:px-6 sm:py-4">
                         <h2 id={titleId} className="text-base font-semibold text-text-default">
                             {title}
                         </h2>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-9 sm:w-9"
                             aria-label="Cerrar modal"
                         >
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -201,7 +201,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
                             </svg>
                         </button>
                     </div>
-                    <div className="p-6">{children}</div>
+                    <div className="p-4 sm:p-6">{children}</div>
                 </div>
             </div>
         </div>,
