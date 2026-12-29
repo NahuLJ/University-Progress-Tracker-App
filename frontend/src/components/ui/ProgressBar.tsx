@@ -5,7 +5,7 @@ interface ProgressBarProps {
     max?: number;
     className?: string;
     showLabel?: boolean;
-    color?: 'primary' | 'cyan' | 'success' | 'warning' | 'danger';
+    color?: 'primary' | 'success' | 'warning' | 'danger';
     ariaLabel?: string;
 }
 
@@ -20,7 +20,6 @@ export function ProgressBar({
     const percentage = Math.min(Math.max((value / max) * 100, 0), 100);
     const colors = {
         primary: 'bg-accent-primary',
-        cyan: 'bg-gradient-to-r from-accent-primary to-status-celeste',
         success: 'bg-status-success',
         warning: 'bg-status-warning',
         danger: 'bg-status-danger',

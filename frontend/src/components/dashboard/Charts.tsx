@@ -29,9 +29,9 @@ import type {
 type EstadoMateria = 'Completada' | 'En Proceso' | 'Pendiente';
 
 const COLORES: Record<EstadoMateria, string> = {
-    Completada: '#34D399', // status-success
-    'En Proceso': '#FBBF24', // status-warning
-    Pendiente: '#8B97A8', // status-neutral
+    Completada: '#34D399',
+    'En Proceso': '#FBBF24',
+    Pendiente: '#8B97A8',
 };
 
 const AXIS_TICK = {
@@ -205,7 +205,7 @@ export function MateriasPorEstadoChart({
                     />
                 )}
             </div>
-            <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5">
+            <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
                 {data.map((d) => (
                     <div key={d.estado} className="flex items-center gap-1.5">
                         <span
@@ -444,50 +444,35 @@ const SKELETON_BLOCK = 'bg-bg-surface-secondary rounded motion-safe:animate-puls
 
 export function EstadisticasSkeleton() {
     return (
-        <div className="space-y-6">
-            <div className="space-y-2">
-                <div className={`h-8 w-56 ${SKELETON_BLOCK}`} />
-                <div className={`h-4 w-80 max-w-full ${SKELETON_BLOCK}`} />
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-                <Card className="lg:col-span-2">
-                    <div className="space-y-3">
-                        <div className={`h-3 w-24 ${SKELETON_BLOCK}`} />
-                        <div className={`h-6 w-48 ${SKELETON_BLOCK}`} />
-                        <div className={`h-10 w-20 ${SKELETON_BLOCK}`} />
-                        <div className={`h-4 w-full max-w-sm ${SKELETON_BLOCK}`} />
-                        <div className="flex gap-2 pt-2">
-                            <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
-                            <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
-                        </div>
-                    </div>
-                </Card>
-                <Card>
-                    <div className="space-y-3">
-                        <div className={`h-3 w-20 ${SKELETON_BLOCK}`} />
-                        <div className={`h-10 w-28 ${SKELETON_BLOCK}`} />
-                        <div className={`h-1.5 w-full ${SKELETON_BLOCK}`} />
-                        <div className={`h-4 w-36 ${SKELETON_BLOCK}`} />
-                    </div>
-                </Card>
-            </div>
-
-            <div className="rounded-card border border-hairline bg-bg-surface p-5">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                    {[...Array(4)].map((_, i) => (
-                        <div key={i} className="space-y-2">
-                            <div className={`h-3 w-24 ${SKELETON_BLOCK}`} />
-                            <div className={`h-6 w-16 ${SKELETON_BLOCK}`} />
-                        </div>
-                    ))}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <Card padding="lg" className="lg:col-span-2">
+                <div className="space-y-3">
+                    <div className={`h-8 w-56 ${SKELETON_BLOCK}`} />
+                    <div className={`h-4 w-80 max-w-full ${SKELETON_BLOCK}`} />
                 </div>
-            </div>
+            </Card>
 
-            <Card title="Avance por año">
-                <div className={`h-56 w-full ${SKELETON_BLOCK}`} />
+            <Card padding="lg">
+                <div className="space-y-3">
+                    <div className={`h-3 w-24 ${SKELETON_BLOCK}`} />
+                    <div className={`h-6 w-48 ${SKELETON_BLOCK}`} />
+                    <div className={`h-10 w-20 ${SKELETON_BLOCK}`} />
+                    <div className={`h-4 w-full max-w-sm ${SKELETON_BLOCK}`} />
+                    <div className="flex gap-2 pt-2">
+                        <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
+                        <div className={`h-10 w-36 ${SKELETON_BLOCK}`} />
+                    </div>
+                </div>
+            </Card>
+
+            <Card padding="lg" className="flex-1">
+                <div className="space-y-3">
+                    <div className={`h-3 w-20 ${SKELETON_BLOCK}`} />
+                    <div className={`h-10 w-28 ${SKELETON_BLOCK}`} />
+                    <div className={`h-1.5 w-full ${SKELETON_BLOCK}`} />
+                    <div className={`h-4 w-36 ${SKELETON_BLOCK}`} />
+                </div>
             </Card>
         </div>
     );
 }
-

@@ -245,7 +245,7 @@ export function CreditosCatalogoCategoriasTab() {
                                 type="checkbox"
                                 checked={restaurarActividades}
                                 onChange={(e) => setRestaurarActividades(e.target.checked)}
-                                className="accent-accent-cyan mt-0.5"
+                                className="text-status-celeste mt-0.5"
                             />
                             <span>
                                 Restaurar también las{' '}

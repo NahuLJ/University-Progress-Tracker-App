@@ -3,6 +3,7 @@ import { cn } from '../../utils/cn';
 export interface TabItem<T extends string> {
     key: T;
     label: string;
+    count?: number;
 }
 
 interface TabsProps<T extends string> {
@@ -14,32 +15,80 @@ interface TabsProps<T extends string> {
 }
 
 export function Tabs<T extends string>({ tabs, active, onChange, ariaLabel, className }: TabsProps<T>) {
+    const tabKeys = tabs.map((tab) => tab.key);
+
     return (
         <div
-            role="group"
+            role="tablist"
             aria-label={ariaLabel}
             className={cn('flex gap-2 border-b border-hairline', className)}
         >
             {tabs.map((tab) => {
                 const activo = tab.key === active;
+
                 return (
                     <button
                         key={tab.key}
                         type="button"
-                        aria-pressed={activo}
+                        role="tab"
+                        aria-selected={activo}
+                        aria-controls={`tab-panel-${tab.key}`}
                         onClick={() => onChange(tab.key)}
+                        tabIndex={activo ? 0 : -1}
                         className={cn(
-                            'px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px rounded-t-sm',
-                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                            'flex flex-col h-11 w-full rounded-md relative overflow-hidden focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                             activo
-                                ? 'border-accent-primary text-accent-text'
+                                ? 'border-b-2 border-accent-primary text-accent-text bg-bg-surface'
                                 : 'border-transparent text-text-muted hover:text-text-default',
                         )}
                     >
-                        {tab.label}
+                        <div className="flex items-center justify-between w-full px-2 pb-1">
+                            <span className="text-sm text-text-muted truncate">{tab.label}</span>
+                            {tab.count !== undefined && (
+                                <span className="text-[10px] text-bg-page rounded-full bg-accent-primary px-1.5 py-0.5">
+                                    {tab.count}
+                                </span>
+                            )}
+                        </div>
                     </button>
                 );
             })}
+
+            {/* Flechas de navegación para cambiar de pestaña cuándo hay muchas tabs */}
+            {tabs.length > 4 && (
+                <div className="flex items-center gap-2 w-full">
+                    <button
+                        type="button"
+                        aria-label="Pestaña anterior"
+                        onClick={() => onChange(tabKeys[tabKeys.length - 1])}
+                        className="flex-1 rounded-lg bg-bg-surface hover:bg-bg-surface-secondary"
+                    >
+                        <span className="sr-only">Pestaña anterior</span>
+                        <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                        >
+                            <path d="M5 12l5 5 5-5" stroke="currentColor" strokeWidth={2} />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        aria-label="Pestaña siguiente"
+                        onClick={() => onChange(tabKeys[0])}
+                        className="flex-1 rounded-lg bg-bg-surface hover:bg-bg-surface-secondary"
+                    >
+                        <span className="sr-only">Pestaña siguiente</span>
+                        <svg
+                            className="h-4 w-4"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                        >
+                            <path d="M15 8l-5 5-5-5" stroke="currentColor" strokeWidth={2} />
+                        </svg>
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

@@ -132,7 +132,7 @@ export function CreditosCatalogoActividadesTab() {
                 {grupos.map(({ categoria, actividades: grupoActividades }) => (
                     <div key={categoria.categoriaCreditoId}>
                         <p className="label mb-2 flex items-center gap-2 normal-case">
-                            <span className={categoria.activo ? 'text-accent-cyan' : 'text-text-muted'}>
+                            <span className={categoria.activo ? 'text-status-celeste' : 'text-text-muted'}>
                                 {categoria.nombre}
                             </span>
                             <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">

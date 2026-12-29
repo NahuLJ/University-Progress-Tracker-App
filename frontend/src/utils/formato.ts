@@ -36,14 +36,6 @@ export function formatearDuracion(anios: number | string | null | undefined): st
     return numberFormatter.format(num);
 }
 
-export function obtenerColorPromedio(promedio: number | null): string {
-    if (promedio === null || promedio === undefined) return 'text-gray-500';
-    if (promedio >= 8.5) return 'text-blue-600';
-    if (promedio >= 7) return 'text-green-600';
-    if (promedio >= 6) return 'text-yellow-600';
-    return 'text-orange-600';
-}
-
 export function obtenerEtiquetaPromedio(promedio: number | null): string {
     if (promedio === null || promedio === undefined) return 'Sin datos';
     if (promedio >= 8.5) return 'Excelente';

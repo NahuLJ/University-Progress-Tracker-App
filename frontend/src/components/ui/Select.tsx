@@ -155,7 +155,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         return (
             <div ref={containerRef} className="space-y-1 relative">
                 {label && (
-                    <label htmlFor={selectId} className="label block">
+                    <label htmlFor={selectId} className="block">
                         {label}
                     </label>
                 )}
@@ -174,7 +174,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     role="combobox"
                     className={cn(
                         'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default transition-colors duration-150 flex items-center justify-between',
-                        'focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus:border-accent-primary',
+                        'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                         error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
                         disabled && 'opacity-50 cursor-not-allowed',
                         className,

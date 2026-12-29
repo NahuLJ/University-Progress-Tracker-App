@@ -23,6 +23,7 @@ export function LoginForm() {
                 inputMode="email"
                 spellCheck={false}
                 placeholder="tu@email.com…"
+                autoFocus
                 error={errors.email?.message}
                 {...register('email')}
             />

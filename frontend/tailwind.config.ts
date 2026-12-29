@@ -21,7 +21,6 @@ export default {
                     hover: '#4338CA',
                     foreground: '#FFFFFF',
                     text: '#A5B4FC',
-                    cyan: '#38BDF8',
                 },
                 status: {
                     success: '#34D399',

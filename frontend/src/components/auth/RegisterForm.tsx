@@ -41,6 +41,7 @@ export function RegisterForm() {
                 inputMode="email"
                 spellCheck={false}
                 placeholder="tu@email.com…"
+                autoFocus
                 error={errors.email?.message}
                 {...register('email')}
             />

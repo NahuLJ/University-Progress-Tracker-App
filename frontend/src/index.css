@@ -29,7 +29,7 @@
     }
     /* Fallback global de foco: 2px con offset. Los componentes con ring propio lo mantienen. */
     :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-        outline: 2px solid #A5B4FC;
+        outline: 2px solid rgb(165, 180, 252);
         outline-offset: 2px;
     }
     @media (prefers-reduced-motion: reduce) {
@@ -175,10 +175,6 @@
     .progress-fill {
         @apply h-full bg-accent-primary rounded-full transition-[width] duration-500 ease-in-out;
     }
-    .progress-fill-gradient {
-        @apply bg-gradient-to-r from-accent-primary to-status-celeste;
-    }
-
     /* ---------- Mapa de correlativas ---------- */
     .mapa-nodo {
         @apply flex flex-col rounded-card border border-hairline p-3 text-left

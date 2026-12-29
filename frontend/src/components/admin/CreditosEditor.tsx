@@ -360,7 +360,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                 className="flex items-center justify-between gap-4 bg-bg-surface-secondary/60 rounded-md px-3 py-2"
                             >
                                 <div className="flex items-center gap-2 min-w-0">
-                                    <Icon name="circle" className="w-4 h-4 text-accent-cyan shrink-0" />
+                                    <Icon name="circle" className="w-4 h-4 text-status-celeste shrink-0" />
                                     <span className="text-sm font-medium text-text-default truncate">
                                         {c.nombre}
                                     </span>
@@ -433,7 +433,7 @@ export function CreditosEditor({ carreraId }: Props) {
                     <div className="px-6 pb-6 space-y-5">
                         {[...actividadesPorCategoria.entries()].map(([categoriaNombre, lista]) => (
                             <div key={categoriaNombre}>
-                                <p className="label mb-2 text-accent-cyan normal-case">{categoriaNombre}</p>
+                                <p className="label mb-2 text-status-celeste normal-case">{categoriaNombre}</p>
                                 <div className="space-y-2">
                                     {lista.map((a) => (
                                         <div
@@ -696,7 +696,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                                         : prev.filter((id) => id !== m.materiaId),
                                                 )
                                             }
-                                            className="accent-accent-cyan"
+                                            className="text-status-celeste"
                                         />
                                         <span className="truncate">{m.nombre}</span>
                                         <Badge variant="info" size="sm" className="ml-auto shrink-0">
@@ -821,7 +821,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                                         : prev.filter((id) => id !== m.materiaId),
                                                 )
                                             }
-                                            className="accent-accent-cyan"
+                                            className="text-status-celeste"
                                         />
                                         <span className="truncate">{m.nombre}</span>
                                         <Badge variant="info" size="sm" className="ml-auto shrink-0">

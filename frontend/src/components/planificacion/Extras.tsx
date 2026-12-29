@@ -8,7 +8,7 @@ const COLORES = [
     'bg-status-warning/15 text-status-warning',
     'bg-status-danger/15 text-status-danger',
     'bg-bg-surface-secondary text-text-default',
-    'bg-accent-cyan/15 text-accent-cyan',
+    'bg-status-celeste/15 text-status-celeste',
 ];
 
 export function LeyendaHorarios({ materias }: { materias: MateriaEnCelda[] }) {

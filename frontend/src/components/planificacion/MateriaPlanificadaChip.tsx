@@ -78,7 +78,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                 onDragStart={handleDragStart}
                 onDragEnd={handleDragEnd}
                 onClick={handleSeleccionar}
-                className={`flex h-full min-h-12 w-full flex-col items-start justify-center gap-1 px-1.5 py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text ${
+                className={`flex h-full min-h-12 w-full flex-col items-start justify-center gap-1 px-1.5 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page ${
                     esCompletada ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
                 }`}
             >
@@ -91,7 +91,7 @@ export function MateriaPlanificadaChip({ materia, onQuitar, onBeforeQuitar, esCo
                     {materia.nombre}
                 </span>
                 {esCompletada && (
-                    <span className="text-[11px] leading-tight text-status-success/80">
+                    <span className="text-xs leading-tight text-status-success/80">
                         Completada
                     </span>
                 )}

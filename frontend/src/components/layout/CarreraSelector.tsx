@@ -112,7 +112,7 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                         onClick={() => seleccionarCarrera(c.usuarioCarreraId)}
                         className={cn(
                             'flex w-full items-center gap-2 truncate rounded-control px-3 py-2 text-left text-sm transition-colors',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                            'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                             activa
                                 ? 'bg-accent-primary/10 text-accent-text'
                                 : 'text-text-default hover:bg-bg-surface-secondary',
@@ -142,7 +142,7 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                     aria-haspopup="menu"
                     aria-expanded={abierto}
                     aria-label="Cambiar carrera"
-                    className="flex w-full items-center justify-center rounded-control border border-hairline px-2 py-2 text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                    className="flex w-full items-center justify-center rounded-control border border-hairline px-2 py-2 text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                     title={carreraActiva?.carrera?.nombre ?? 'Seleccionar carrera'}
                 >
                     <Icon name="school" className="h-5 w-5 text-accent-text" />
@@ -165,14 +165,14 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
 
     return (
         <div className="relative" ref={contenedorRef}>
-            <p className="label mb-1.5 px-1">Carrera activa</p>
+            <p className="mb-1.5 px-1">Carrera activa</p>
             <button
                 ref={triggerRef}
                 type="button"
                 onClick={() => setAbierto((v) => !v)}
                 aria-haspopup="menu"
                 aria-expanded={abierto}
-                className="flex w-full items-center gap-2 rounded-control border border-hairline px-3 py-2 text-left text-sm font-medium text-text-default transition-colors hover:bg-bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                className="flex w-full items-center gap-2 rounded-control border border-hairline px-3 py-2 text-left text-sm font-medium text-text-default transition-colors hover:bg-bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                 title={carreraActiva?.carrera?.nombre ?? 'Seleccionar carrera'}
             >
                 <Icon name="school" className="h-4 w-4 shrink-0 text-accent-text" />

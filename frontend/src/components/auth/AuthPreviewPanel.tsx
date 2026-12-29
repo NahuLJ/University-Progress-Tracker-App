@@ -33,7 +33,7 @@ const MATERIAS_EJEMPLO = [
 
 export function AuthPreviewPanel() {
     return (
-        <aside className="hidden h-full min-h-0 w-[54%] flex-col justify-center overflow-hidden border-l border-hairline bg-bg-surface p-6 lg:flex xl:p-10">
+        <aside className="h-full min-h-0 w-[54%] flex-col justify-center overflow-hidden border-l border-hairline bg-bg-surface p-6 lg:flex xl:p-10 [@media(max-height:700px):hidden]">
             <div className="mx-auto flex w-full max-w-md flex-col gap-5">
                 <div>
                     <p className="label">Tu expediente académico</p>
@@ -48,7 +48,7 @@ export function AuthPreviewPanel() {
                     padding="sm"
                     inert
                     aria-hidden="true"
-                    className="bg-bg-page/40 [@media(max-height:700px)]:hidden"
+                    className="bg-bg-page/40"
                 >
                     <div className="mb-3 flex items-center justify-between gap-2">
                         <span className="label">1.º año · 1.º cuatrimestre</span>

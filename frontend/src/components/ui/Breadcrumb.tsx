@@ -33,7 +33,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
                             ) : (
                                 <Link
                                     to={item.to}
-                                    className="rounded-sm transition-colors hover:text-text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                                    className="rounded-sm transition-colors hover:text-text-default focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                                 >
                                     {item.label}
                                 </Link>

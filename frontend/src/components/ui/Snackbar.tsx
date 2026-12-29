@@ -39,7 +39,7 @@ export function Snackbar() {
       {notifications.map((n) => (
         <div
           key={n.id}
-          className={`flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg animate-fade-in ${styles[n.type]}`}
+          className={`flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg ${styles[n.type]}`}
           role={n.type === 'error' ? 'alert' : 'status'}
         >
           <div className="shrink-0">{icons[n.type]}</div>

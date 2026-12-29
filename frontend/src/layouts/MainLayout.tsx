@@ -50,7 +50,11 @@ function iniciales(nombre: string): string {
 const FOCUSABLE_SELECTOR =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function MainLayout() {
+interface MainLayoutProps {
+    bleed?: boolean;
+}
+
+export function MainLayout({ bleed = false }: MainLayoutProps) {
     const logout = useAuthStore((s) => s.logout);
     const usuario = useAuthStore((s) => s.usuario);
     const { collapsed, toggle } = useSidebarStore();
@@ -155,7 +159,7 @@ export function MainLayout() {
                         aria-label="Seguimiento Universitario — Ir al inicio"
                         title="Seguimiento Universitario"
                         onClick={() => setMobileOpen(false)}
-                        className="rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                        className="rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                     >
                         {monograma}
                     </Link>
@@ -163,7 +167,7 @@ export function MainLayout() {
                     <Link
                         to="/dashboard"
                         onClick={() => setMobileOpen(false)}
-                        className="flex min-w-0 items-center gap-2 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text"
+                        className="flex min-w-0 items-center gap-2 rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                     >
                         {monograma}
                         <span className="truncate text-sm font-semibold leading-tight text-text-default">
@@ -176,7 +180,7 @@ export function MainLayout() {
                     onClick={toggle}
                     className={cn(
                         'hidden items-center justify-center rounded-control text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-text-default md:inline-flex',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                        'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                         collapsed ? 'h-10 w-10' : 'h-10 w-10',
                     )}
                     title={collapsed ? 'Desplegar' : 'Contraer'}
@@ -305,7 +309,7 @@ export function MainLayout() {
                     collapsed ? 'md:ml-20' : 'md:ml-56',
                 )}
             >
-                <PageContainer>
+                <PageContainer bleed={bleed}>
                     <Outlet />
                 </PageContainer>
             </main>

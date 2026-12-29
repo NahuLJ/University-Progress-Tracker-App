@@ -44,7 +44,7 @@ export function SegmentedControl<T extends string>({
                         }}
                         className={cn(
                             'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded px-3 text-xs font-medium transition-colors sm:min-h-10',
-                            'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
+                            'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                             activo
                                 ? 'bg-accent-primary text-accent-foreground'
                                 : 'text-text-muted hover:text-text-default',
