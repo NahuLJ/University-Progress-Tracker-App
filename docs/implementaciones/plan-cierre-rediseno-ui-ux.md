@@ -1,0 +1,446 @@
+# Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
+
+> **Estado:** Plan pendiente de ejecución (2026-12-29).
+> **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
+> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. La auditoría concluyó **PARCIAL (~80 %)**, no 100 %: F0/F1 ~87 %, F2 ~90 %, F3 ~90 % y F4/F5 ~60 %.
+> **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
+> **Regla de oro:** no confiar en el estado «Implementado» del documento base hasta re-auditar cada criterio contra el código y el QA visual.
+
+---
+
+## 1. Cómo usar este plan
+
+1. Las **decisiones de diseño están cerradas (§2)**; ejecutar según lo decidido allí.
+2. Ejecutar los workstreams en el orden sugerido (§6): primero base transversal y componentes compartidos, luego páginas.
+3. Marcar cada tarea solo cuando el código y la verificación correspondiente estén hechos.
+4. Al terminar cada lote: `cd frontend && npm run lint && npm run build` y revisar los criterios de aceptación del workstream.
+5. Al cerrar todo: ejecutar el QA de §7 y actualizar §11 del documento base, `AGENTS.md` y este plan.
+
+### Convenciones técnica del repo
+
+- React 19 + Vite 8 + Tailwind CSS 3 + TypeScript 6 + React Router 7 + React Query 5 + zustand 5 + React Hook Form 7 + Zod 4.
+- `npm` como package manager; Node 20 LTS.
+- Componentes UI existentes en `frontend/src/components/ui/`; layout en `frontend/src/components/layout/` y `frontend/src/layouts/`; páginas en `frontend/src/pages/`.
+- Estilos por tokens de `frontend/tailwind.config.ts` e `frontend/src/index.css`; no introducir hex ni clases de paleta Tailwind por defecto (`slate`, `gray`, `blue`, `green`, `yellow`, `orange`, `white`).
+- Texto mínimo absoluto: **12 px**.
+- Foco global: **2 px con offset de 2 px** en todos los interactivos (no anular con `focus:outline-none` + `ring-2` sin `ring-offset-2`).
+- Objetivos táctiles: **44×44 px en móvil** y mínimo 40×40 px en escritorio/controles secundarios.
+- Iconos solos: solo si la acción es universal y siempre con `aria-label`, `title` y área táctil suficiente.
+- Acción destructiva nunca al mismo nivel visual que la acción primaria.
+
+---
+
+## 2. Decisiones tomadas (cerradas 2026-12-29)
+
+> Todas las decisiones se resolvieron según la opción recomendada en la revisión del plan. No quedan decisiones abiertas.
+
+### 2.1 Breakpoint de tablas densas (`lg` vs `xl`) — decisión: `xl`
+
+Situación actual:
+
+- `SubjectRow` / `ProgresoTableHeader`: la fila de escritorio se activa con `lg:` pero la plantilla de columnas solo existe en `xl:` → **grilla rota entre 1024 y 1279 px**.
+- `PlanEstudiosTabla` usa `lg:` cuando la nota del doc 7.10 afirma `xl:`; a su vez el doc F5 dice «fichas desde `lg`».
+
+Decisión tomada:
+
+- Usar **`xl` (≥1280 px)** como breakpoint para tablas densas con encabezado semántico: `SubjectRow` + `ProgresoTableHeader` + `PlanEstudiosTabla`.
+- Usar `lg` para grillas de cards y layouts generales.
+- Actualizar la línea de F5 del doc base para no contradecir a 7.5/7.10 (aclarar que las tablas densas de Progreso y Plan pasan a fichas por debajo de `xl`).
+
+Tareas:
+
+- [ ] `frontend/src/components/progreso/ProgresoTableHeader.tsx`: cambiar `hidden lg:block` a `hidden xl:block`.
+- [ ] `frontend/src/components/ui/SubjectRow.tsx`: cambiar `lg:hidden`/`lg:grid` a `xl:hidden`/`xl:grid`.
+- [ ] `frontend/src/components/carrera/PlanEstudiosTabla.tsx`: mover los `lg:` de grilla/ficha/encabezado a `xl:`.
+- [ ] Revisar cualquier otro componente que dependa de `lg` para filas de tabla (`grep -R "lg:grid\|lg:hidden\|lg:block" frontend/src/components`).
+- [ ] Actualizar el documento base donde corresponda.
+
+### 2.2 «Ver progreso del plan» en planificaciones sin trayectoria — decisión: mantener condicional y corregir el doc
+
+El backend exige que la planificación pertenezca a una trayectoria (`backend/src/modules/planificacion/planificacion.service.ts:197-201`, `planificacion.service.spec.ts:219`); si no, devuelve 400 y `ProgresoPlanificacionPage` muestra «Planificación sin trayectoria». Por eso el enlace se oculta cuando no hay trayectoria.
+
+Decisión tomada:
+
+- **No** mostrar un enlace que lleva a un error. Mantener el condicional y cambiar la variante `ghost` → `outline` (acción secundaria visible) en `PlanificacionPage`.
+- Actualizar el doc 7.8 para decir «Ver progreso del plan (secundaria, cuando la planificación pertenece a una trayectoria)».
+- No se amplía el backend en este plan; no simularlo en frontend.
+
+Tareas:
+
+- [ ] `frontend/src/pages/PlanificacionPage.tsx`: cambiar `variant="ghost"` a `variant="outline"`.
+- [ ] Actualizar el texto del doc base.
+
+### 2.3 Guardado en la cabecera de Planificación — decisión: mantener barra sticky
+
+El doc pide «la acción primaria es Guardar cambios, sticky cuando hay cambios». La implementación actual muestra la barra sticky solo con `dirty` (`PlanificacionPage.tsx:337-367`) y no muestra un botón deshabilitado en la cabecera. Es un comportamiento válido; la observación de la auditoría es de redacción.
+
+Decisión tomada:
+
+- Mantener el comportamiento actual.
+- Aclarar en el doc que «Guardar cambios» vive en la barra sticky de cambios sin guardar y no se duplica en el `PageHeader` limpio.
+
+### 2.4 Componentes `Toolbar` y `DataTable` — decisión: implementarlos como componentes compartidos
+
+El doc §5 los lista como componentes nuevos y Admin/Progreso los necesitan para unificar búsqueda/filtros/tabla responsive. Se implementan versiones mínimas y reutilizables, sin sobre-ingeniería:
+
+- `Toolbar`: contenedor responsive de búsqueda, filtros y acciones/`SegmentedControl`, con envoltura a dos filas en móvil.
+- `DataTable`: patrón semántico de tabla/lista para Admin (roles de tabla, encabezado visible/sticky, fila responsive a ficha en móvil, acciones al final); puede actuar sobre datos ya cargados y aceptar render por fila/ficha.
+
+Decisión tomada: crear ambos componentes compartidos y adoptarlos en las secciones de Admin y donde Progreso los necesite.
+
+Tareas:
+
+- [ ] Crear `frontend/src/components/ui/Toolbar.tsx` y adoptarlo en las secciones de Admin y en Progreso cuando corresponda.
+- [ ] Crear `frontend/src/components/ui/DataTable.tsx` y migrar `TablaCarreras`, `TablaMaterias`, `TablaUsuarios` y tabs de créditos.
+- [ ] Documentar ambos componentes en §5 del doc base.
+
+### 2.5 Tamaños de botón — decisión: escritorio 32/36/44, móvil mínimo 44
+
+El doc pide `sm` 32 / `md` 36 / `lg` 44, pero §6.6 exige 44 px en móvil. Implementación actual (`buttonStyles.ts:16-20`): `sm` 36/44, `md` 40/44, `lg` 48/44.
+
+Decisión tomada:
+
+- Escritorio (`sm:`): `sm` = `h-8` (32 px), `md` = `h-9` (36 px), `lg` = `h-11` (44 px).
+- Móvil (base): mínimo táctil `h-11` (44 px) para `sm`/`md`/`lg`.
+- Documentar explícitamente esta regla en el doc base para que no parezca incumplimiento.
+
+Tareas:
+
+- [ ] Actualizar `frontend/src/components/ui/buttonStyles.ts` con la regla anterior.
+- [ ] Verificar CTAs principales: en móvil deben poder ser `w-full` cuando corresponda (p. ej. `AdminPage` CTA y vacíos), sin forzarlo en todos los botones.
+
+### 2.6 Vista Correlativas en móvil — decisión: habilitarla con scroll propio
+
+Decisión tomada: habilitar la vista Correlativas en `ProgresoPage` y `PlanViewer` también en móvil, dentro de un contenedor con scroll horizontal propio e indicador visible; el documento nunca debe ganar scroll horizontal.
+
+### 2.7 Resumen del progreso simulado — decisión: 4 métricas
+
+Decisión tomada: dejar las 4 métricas del doc (completadas, en proceso, pendientes, créditos). `completadasEnPeriodo` se integra dentro de «Completadas» o se muestra como detalle; no se agrega una quinta métrica. Si se explicita la etiqueta, usar «Completadas en período» y reflejarlo en el doc.
+
+### 2.8 Badge de categoría no cumplida en Créditos — decisión: «Pendiente»
+
+Decisión tomada: `CategoriaCreditosCard` debe mostrar un badge textual «Pendiente» cuando la categoría no está cumplida, además de la fracción obtenidos/mínimo.
+
+### 2.9 Snackbar «Deshacer» al quitar materia — decisión: implementarlo para quitas sin impacto
+
+Decisión tomada: implementar Snackbar con acción «Deshacer» en `PlanificacionPage` para quitas sin impacto futuro; mantener el modal de confirmación cuando la quita impacta planificaciones futuras. Documentar el comportamiento en el doc base.
+
+### 2.10 Contadores en `AdminTabs` — decisión: usar totales existentes, sin backend
+
+Decisión tomada: usar los totales de las queries existentes, sin cambios de backend. Si un total no está disponible, mostrar el tab sin número (nunca `NaN`) y no bloquear la UI.
+
+### 2.11 Badge `Activa/Inactiva` en tablas de Admin — decisión: siempre visible
+
+Decisión tomada: mostrar el badge de estado siempre que el dato exista, sin condicionarlo a `filtros.incluirInactivos`.
+
+### 2.12 Confirmación de cambios sin guardar — decisión: modales y Cancelar de edición
+
+Decisión tomada: confirmar `dirty` al cerrar/cancelar modales de creación y en páginas de edición mediante un diálogo reutilizable. No se exige bloquear la navegación de ruta con `useBlocker`.
+
+### 2.13 Acciones por fila en móvil (`SubjectRow`) — decisión: icon-only accesibles
+
+Decisión tomada: acciones icon-only con `aria-label`/`title` y 44 px de área táctil; renombrar la acción de reinicio como «Reiniciar progreso» (no «Eliminar»). Sin textos visibles «Editar»/«Ver detalle»/«Eliminar» en la ficha móvil.
+
+### 2.14 Panel Auth a alturas ≤700 px — decisión: ocultar el aside completo
+
+Decisión tomada: ocultar el `<aside>` completo del `AuthPreviewPanel` (frase + `<dl>` + Card) a alturas ≤700 px; en móvil queda solo la cabecera compacta de marca.
+
+---
+
+## 3. Workstreams
+
+### W1 — Tokens, foco, tipografía y limpieza transversal (F0/F1)
+
+Referencias de los hallazgos: `tailwind.config.ts:24`, `index.css:68-70`, `MateriaPlanificadaChip.tsx:94`, `Input.tsx:15`, `PasswordInput.tsx:28`, `Select.tsx:177`, `SegmentedControl.tsx:47`, `Tabs.tsx:33`, `Breadcrumb.tsx:36`, `MainLayout.tsx:122,158,166,179,288`, `CarreraSelector.tsx:115,145,175`, `ErrorBoundary.tsx:31`, `utils/formato.ts:39-45`, `Charts.tsx:32-51`, `ChartTooltip.tsx:35`.
+
+- [ ] **Eliminar `accent-cyan` como acento general**: quitarlo de `tailwind.config.ts` y reemplazar sus usos en `CreditosEditor.tsx:363,436,699,824`, `CreditosCatalogoCategoriasTab.tsx:248`, `CreditosCatalogoActividadesTab.tsx:135`, `Extras.tsx:11` por tokens semánticos/`accent-text`/estado que corresponda. Verificar con `grep -R "accent-cyan" frontend/src frontend/tailwind.config.ts`.
+- [ ] **Corregir texto de 11 px**: `MateriaPlanificadaChip.tsx:94` `text-[11px]` → `text-xs` (12 px) o superior. Buscar `text-[10px]`, `text-[11px]` en todo `frontend/src`.
+- [ ] **Foco unificado 2 px + offset 2 px**: reemplazar `focus:outline-none`/`focus-visible:outline-none` + `ring-2` sin offset por `focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page` (o `bg-surface` según contexto) en todos los componentes listados y buscar el patrón en el resto. Quitar `ring-inset` en `Accordion.tsx:39` y `CategoriaCreditosCard.tsx:38` si anula el offset.
+- [ ] **`.label` solo para códigos/cifras/encabezados de tabla**: sacar `.label` de labels de formularios (`Input.tsx:23`, `PasswordInput.tsx:17`, `Select.tsx:158`, `CarreraSelector.tsx:168`) y de cualquier párrafo/ayuda; usar clase de label de formulario en sentence case y 12–13 px.
+- [ ] **Limpiar restos fuera de tokens**:
+  - [ ] `ErrorBoundary.tsx:31`: quitar `rounded-xl`.
+  - [ ] `utils/formato.ts:39-45`: eliminar `obtenerColorPromedio` (código muerto).
+  - [ ] `Charts.tsx:32-51`, `ChartTooltip.tsx:35`, `index.css:32,45`, `public/favicon.svg`: reemplazar hex literales por tokens/constantes centralizadas; si un SVG estático no puede usar variables, documentar excepción.
+  - [ ] `ProgressBar.tsx:23` + `index.css:178-180`: retirar variante `cyan` con gradiente y `.progress-fill-gradient` sin uso.
+- [ ] **Variantes faltantes de UI**:
+  - [ ] `Metric.tsx`: agregar variante `serif` (cifras-hito con IBM Plex Serif) o prop equivalente documentada.
+  - [ ] `EmptyState.tsx`: agregar variante `compact` y usarla en vacíos de filtros/listas.
+  - [ ] `Snackbar.tsx:42`: quitar `animate-fade-in` residual o respetar `prefers-reduced-motion` explícitamente.
+- [ ] **PageContainer `bleed`**: usarlo en las vistas de mapa/correlativas y calendario (ver W5/W8) y verificar que el documento no gane scroll horizontal.
+- [ ] **Revisar `Modal` móvil**: pasar a pantalla completa real en `<640 px` (`h-full`/`inset-0` o sheet full-screen) con scroll interno, header sticky según doc; ver W7 para foco/dirty.
+
+**Aceptación W1:** `grep` sin `accent-cyan`, sin `text-[11px]`, sin `text-slate-`/`text-white`/`bg-slate-`, sin `rounded-xl` en ErrorBoundary, sin `opacity-0` de banners; foco con offset en los controles tocados; lint/build OK.
+
+---
+
+### W2 — Shell, Auth, componentes base y skeletons
+
+- [ ] **Auth — autofocus**: agregar `autoFocus` al input email en `LoginForm.tsx:18-28` y `RegisterForm.tsx:36-46` (verificar que el foco inicial no se pise con el focus trap del layout).
+- [ ] **AuthPreviewPanel**: en `AuthPreviewPanel.tsx:46-52`, a `@media (max-height: 700px)` ocultar el `<aside>` completo (frase + `<dl>` + Card), no solo la Card; en móvil ya debe quedar solo la cabecera de marca compacta.
+- [ ] **Tabs accesibles**: refactorizar `frontend/src/components/ui/Tabs.tsx` a `role="tablist"` + botones `role="tab"` con `aria-selected`, `aria-controls`/`tabIndex` roving y flechas izquierda/derecha; altura táctil ≥44 px en móvil (`py-3` o `min-h-11`).
+- [ ] **AdminTabs con contadores**: ampliar `TabItem`/`AdminTabs` para mostrar contador por sección (Carreras, Materias, Créditos, Usuarios). Obtener totales de las queries existentes sin tocar backend ni bloquear la UI; si un total no está disponible, mostrar el tab sin número, nunca `NaN`.
+- [ ] **Skeleton Dashboard**: alinear `EstadisticasSkeleton` (`Charts.tsx:445-491`) con la estructura real del Dashboard (padding `lg`, dos cards de créditos, hero). Opcional refactor de skeletons por página para que coincidan con el layout nuevo.
+- [ ] **Skeleton Créditos**: `CreditosPage.tsx:147` debe usar una sola columna (`grid-cols-1`), igual que el listado real de categorías (`:101-113`).
+- [ ] **Documento/AGENTS**: no tocar aún el estado global hasta cerrar QA (ver W9).
+
+**Aceptación W2:** login/registro enfocan email; a ≤700 px se oculta el `<aside>` completo; `Tabs` se navega con flechas/Enter y anuncia tab seleccionado; contadores de Admin visibles con totales existentes; skeletons coinciden visualmente con la carga real.
+
+---
+
+### W3 — Progreso y Créditos (F2)
+
+#### Progreso (`ProgresoPage`, `SubjectRow`, filtros, correlativas)
+
+- [ ] **Breakpoint**: aplicar decisión §2.1 en `SubjectRow` y `ProgresoTableHeader`.
+- [ ] **Acciones de fila**: en `SubjectRow.tsx:136-189`, en ficha móvil renderizar acciones como botones icon-only con `aria-label`/`title` (sin textos «Editar», «Ver detalle», «Eliminar» visibles), manteniendo 44 px de área táctil. El botón de reinicio debe rotular «Reiniciar progreso» (aria-label y title), no «Eliminar». Quitar cualquier texto «Detalle» visible en móvil.
+- [ ] **Sincronización URL bidireccional**: en `ResumenProgreso.tsx:25-32` y `Filtros.tsx:18-26`, reaccionar a cambios de `searchParams` también en atrás/adelante (no solo restaurar una vez con `restoredRef`); evitar loops con comparación de valores.
+- [ ] **Limpiar filtros**: `ProgresoPage.tsx:147-159` debe cancelar el debounce pendiente de `FiltroBusqueda` (exponer `cancel()` o limpiar el timer) antes de limpiar estado/URL.
+- [ ] **Correlativas en móvil**: quitar la exclusión de `correlativas` en `ProgresoPage.tsx:54-61`; en su lugar permitir la vista con contenedor de scroll horizontal propio (`overflow-x-auto`) y un indicador visible de scroll; verificar que el documento no gane scroll horizontal.
+- [ ] **Revisar semántica de estados**: confirmar que «Pendiente» es neutro en `StatusBadge`, `SubjectRow`, mapa y tabla `sr-only`; revisar glows del mapa y leyendas.
+- [ ] **Vacío filtrado**: mantener mensaje + «Limpiar filtros» con foco accesible.
+
+#### Créditos (`CreditosPage`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`)
+
+- [ ] **Badge de estado en categoría**: `CategoriaCreditosCard.tsx:52-58` debe mostrar el badge textual «Pendiente» para categoría no cumplida, además de la fracción; no usar solo la fracción.
+- [ ] **Skeleton**: una columna (ver W2).
+- [ ] **Revisar categorías/actividades**: validar que categorías sigan orden estable, checkbox accesible 44 px, motivo inline de requisitos y fila deshabilitada con explicación; si algo falla, corregir.
+- [ ] **SistemaCreditosCard**: confirmar plegable y con enlace a `/creditos` en detalle de carrera (ver W5).
+
+**Aceptación W3:** en 1024–1279 px la tabla de Progreso no queda sin columnas; en móvil las acciones son iconos accesibles; atrás/adelante restaura filtros; limpiar no dispara búsqueda posterior; Correlativas disponible en móvil con scroll interno; categoría pendiente tiene badge textual; lint/build OK.
+
+---
+
+### W4 — Carreras (`CarrerasPage`, `CarreraCard`)
+
+Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard.tsx`.
+
+- [ ] **Arreglar bug de desinscriptas**: `CarrerasPage.tsx:37-48` ya consulta `inactivas` (`obtenerCarrerasInactivasDelUsuarioPaginado`), pero nunca usa `inactivas.data`. Derivar `inactivasDelUsuario` de `inactivas.data?.pages.flatMap(p => p.data) ?? []` y `totalInactivas` de `inactivas.data?.pages[0]?.total ?? 0`. Incluir `inactivas` en loading/error/retry y en invalidaciones. Eliminar el filtro inválido sobre `activasList` (`:92`).
+- [ ] **Bloque plegable «Desinscriptas (n)»**: reemplazar el `<h3>` fijo + grilla (`:139-156`) por un bloque plegable (usar `Accordion` o `<details>` accesible) cerrado por defecto, con cards más sobrias; la acción «Ver plan» y reactivación desde el detalle.
+- [ ] **Card de carrera activa**: `CarreraCard.tsx:43-79` debe incluir barra de avance con `ProgressBar`, texto `x de y materias`, badge de estado, fecha de inicio y dos acciones claras:
+  - [ ] CTA principal **«Continuar progreso»** → `/progreso` asegurando que la carrera quede como activa en `useCarreraStore` (setear `usuarioCarreraId = insc.usuarioCarreraId` antes de navegar o vía handler).
+  - [ ] Enlace secundario **«Ver plan»** → `/carreras/:id`.
+  - [ ] Evitar `<Link>` anidado dentro de `Card to=...`: para la card activa usar `Card` sin `to` y botones/enlaces semánticos; para la card explorable puede seguir siendo card-enlace completo si no hay acciones anidadas.
+  - [ ] Pasar a `CarreraCard` `materiasAprobadas`, `materiasTotales` o el objeto de progreso que ya viene en `insc.carrera`; si no viene, obtenerlo del campo ya disponible (`carrera.materiasAprobadas`/`materiasTotales` según API existente) sin agregar backend.
+- [ ] **Modo Explorar**: crear variante más liviana de card (nombre, descripción 2 líneas, duración, CTA «Ver plan») sin reutilizar la card rica de Mis carreras, o parametrizar `variant="explorar"`. Mostrar nota de alcance de la búsqueda local (p. ej. «Buscás en las carreras disponibles cargadas») y mantener búsqueda por nombre/código; los filtros quedan para más adelante según §10.1 del doc.
+- [ ] **Estados vacíos con acción**: usar `EmptyState` con CTA:
+  - [ ] Mis carreras sin inscripciones → «Explorá carreras disponibles» (cambia a tab Explorar o enlaza).
+  - [ ] Búsqueda sin resultados → «Limpiar búsqueda» o mensaje con acción.
+- [ ] **Skeletons**: alinear `CarrerasSkeleton` con las cards nuevas.
+
+**Aceptación W4:** carreras desinscriptas aparecen al desinscribirse y se muestran en bloque plegable con contador; activas muestran progreso real y CTA «Continuar progreso»; explorar se distingue visualmente; vacíos tienen acción; no hay links anidados; lint/build OK.
+
+---
+
+### W5 — Detalle de carrera y visor de plan (`CarreraDetailPage`, `PlanViewer`, `PlanEstudiosTabla`)
+
+- [ ] **Hero de carrera**: integrar en `CarreraDetailPage.tsx:143-245` un hero único con `BackButton`/breadcrumb, título, badge de estado, descripción breve y metadatos (años, materias totales, créditos totales, fecha de inscripción). Estado:
+  - [ ] Inscripto: acción primaria «Continuar progreso» (a `/progreso` con carrera activa) + menú secundario.
+  - [ ] No inscripto: acción primaria «Inscribirse a esta carrera».
+  - [ ] Menú `DropdownMenu` con «Desinscribirse» y «Eliminar definitivamente» según estado, con confirmación que explique diferencia e impacto en progreso. Confirmar que no haya botones destructivos sueltos junto a la primaria.
+- [ ] **Sistema de créditos**: mantener `SistemaCreditosCard` como resumen plegable, con enlace a `/creditos`, sin competir con el plan.
+- [ ] **PlanViewer encabezado**: mover `SegmentedControl` de vistas a la misma fila del encabezado del plan (`PlanViewer.tsx:94-131`), envolviendo en móvil (`flex-wrap`), con título y conteo de materias en la misma barra.
+- [ ] **Correlativas en móvil**: quitar la exclusión (`PlanViewer.tsx:61-65`) y usar `PageContainer bleed` con contenedor de scroll horizontal propio + indicador visible, sin scroll horizontal del documento.
+- [ ] **PlanEstudiosTabla**:
+  - [ ] Aplicar decisión de breakpoint §2.1.
+  - [ ] Toda la fila debe ser clickeable (no solo el botón del nombre), con foco visible y activación por teclado (Enter/Espacio) en escritorio y móvil.
+  - [ ] En móvil mostrar columnas esenciales: materia, código, estado, nota; el resto (orden, créditos, carga, tipo) se expande con un control accesible.
+- [ ] **Expandir/Contraer**: confirmar que solo se muestran en vista árbol (actualmente en `PlanViewer` depende de `vistaActiva === 'arbol'`; verificar).
+- [ ] **Bleed**: usar `PageContainer bleed` con contenedor de scroll propio para mapa/correlativas y vistas anchas.
+- [ ] **Reutilización**: confirmar que `PlanViewer` sigue siendo usado por `CarreraDetailPage` y `ProgresoPlanificacionPage`; no duplicar lógica.
+
+**Aceptación W5:** hero con una sola primaria y destructivas solo en menú + confirmación; selector de vistas en la fila del encabezado; Correlativas disponible en móvil sin overflow del documento; tabla con fila completa clickeable, columnas esenciales y expansión en móvil; lint/build OK.
+
+---
+
+### W6 — Administración (`AdminPage`, `AdminTabs`, tablas, créditos admin)
+
+- [ ] **AdminTabs**: contadores por sección (ver W2).
+- [ ] **Panel de trabajo único**: mantener `Card padding="none"` con `CardBody`; usar el componente compartido `Toolbar` (§2.4) en cada sección con título, búsqueda, filtros y CTA contextual en la misma zona (hoy título/CTA en `AdminPage.tsx:43-49` y búsqueda/filtros dentro de `TablaCarreras.tsx:96,171-180`). Aplicar a Carreras, Materias, Usuarios y Créditos.
+- [ ] **Patrón de tabla/lista con `DataTable`** (§2.4):
+  - [ ] Encabezado sticky/visible y semántica (`role="table"`/`row`/`columnheader`/`cell` o `<table>` real con `aria-label`/descripción `sr-only`) en `TablaCarreras.tsx:121-157`, `TablaMaterias.tsx`, `TablaUsuarios.tsx`.
+  - [ ] Filas con hover, acciones al final en `DropdownMenu` con texto visible; en móvil cada fila se convierte en ficha apilada con bloque de acciones (ya existe; preservar).
+  - [ ] Badge de estado `Activa/Inactiva` siempre visible cuando el dato exista, sin condicionarlo a `filtros.incluirInactivos`: en `TablaCarreras.tsx:131-135`, `TablaMaterias.tsx:137`, `TablaUsuarios.tsx:160`.
+  - [ ] Paginación, límite, orden y filtros de Usuarios intactos.
+- [ ] **Estados vacíos con CTA contextual**: reemplazar `<div>`/`<p>` planos por `EmptyState` (o patrón compacto) con acción en `TablaCarreras.tsx:152-156`, `TablaMaterias.tsx:158-161`, `TablaUsuarios.tsx:182-185`, `CreditosCatalogoCategoriasTab.tsx:170-173`, `CreditosCatalogoActividadesTab.tsx:174-176`. Mantener `QueryError` + reintento existente.
+- [ ] **Créditos admin móvil**: en `CreditosCatalogoCategoriasTab.tsx:125-167` y `CreditosCatalogoActividadesTab.tsx:143-170`, permitir `flex-wrap`/layout vertical en móvil y quitar `shrink-0` donde cause desborde; verificar con 360 px. Mantener sub-tabs Categorías/Actividades, borrado lógico y confirmación que explique que el progreso no se borra.
+- [ ] **Acciones destructivas**: garantizar etiqueta completa en menú y confirmación; en `TablaCarreras` la restauración directa no es destructiva, OK.
+
+**Aceptación W6:** tabs con contadores; sin padding duplicado; tablas con semántica y encabezado sticky; badge de estado visible; vacíos con CTA; filas de créditos sin desborde a 360 px; lint/build OK.
+
+---
+
+### W7 — Detalles de usuario/materia, edición y modales
+
+#### `UsuarioDetailPage.tsx`
+
+- [ ] Reemplazar breadcrumb manual `<span>Admin / …` (`:152-154`) por el componente `Breadcrumb` real; evaluar si `BackButton` aporta o duplica y dejar solo uno según doc 7.12.
+- [ ] Reemplazar las tres acciones destructivas icon-only (`:39-71`) por `DropdownMenu` con texto visible: «Reactivar», «Desactivar inscripción», «Eliminar definitivamente» según corresponda.
+- [ ] Agregar confirmación a «Reactivar» (`:144` hoy muta directo); desactivar/eliminar ya tienen modal (`:245-293`).
+- [ ] Mover la acción primaria «Inscribir en carrera» al `PageHeader` o a la cabecera de la sección con jerarquía clara (hoy está dentro de la Card «Carreras activas», `:179-183`).
+- [ ] «Carreras inactivas» con contador (`:175-201`).
+- [ ] Mantener `grid-cols-1 sm:grid-cols-2` y una columna en móvil.
+
+#### `MateriaDetailPage.tsx`
+
+- [ ] Reemplazar breadcrumb manual (`:71-73`) por `Breadcrumb` real y evitar doble navegación con `BackButton`.
+- [ ] Corregir `col-span-2` en grilla de una columna (`:82,87`): usar `sm:col-span-2` o envolver la descripción fuera del grid.
+- [ ] Correlativas (`:137,167`): agregar `min-w-0` y permitir wrap/truncado accesible en filas con nombre largo + enlace «Ver materia».
+- [ ] Tabla de carreras como fichas en móvil (si aún no lo está).
+- [ ] Verificar que no queden colores fuera de tokens.
+
+#### `CarreraEditPage.tsx`, `MateriaEditPage.tsx` y modales
+
+- [ ] Cambiar contenedor `mx-auto max-w-xl` (`CarreraEditPage.tsx:94`, `MateriaEditPage.tsx:84`) por `max-w-2xl` (o `max-w-3xl` con tabs) alineado al inicio, no centrado.
+- [ ] Barra de acciones consistente y sticky:
+  - [ ] `CarreraEditPage.tsx:121-125`: agregar «Cancelar» ghost (con confirmación si hay cambios) además de «Guardar cambios».
+  - [ ] `MateriaEditPage.tsx:126-134`: usar `Button`/`ButtonLink` ghost en vez de `<Link>` manual con clases de botón; barra sticky si el formulario es largo.
+- [ ] **Confirmación de cambios sin guardar**: implementar chequeo de `dirty` al cerrar/cancelar en `CrearCarreraModal.tsx:54,87` y `CrearMateriaModal.tsx:54,100`; también en el «Cancelar» de las páginas de edición mediante un diálogo de confirmación reutilizable. No se bloquea la navegación de ruta con `useBlocker`. No cerrar directo si hay cambios.
+- [ ] **Foco inicial**: en modales, enfocar el primer input en vez del botón «Cerrar modal» (`Modal.tsx:108-111,189-202`); en páginas de edición enfocar el primer campo (o usar `autoFocus`).
+- [ ] **Modal responsive**: `CrearMateriaModal.tsx:76` `grid-cols-2` → `grid-cols-1 sm:grid-cols-2`.
+- [ ] **Modal móvil pantalla completa**: `Modal.tsx:172-203` ocupar toda la pantalla en `<640 px` con scroll interno y header sticky (ver W1).
+
+**Aceptación W7:** sin breadcrumb textual manual ni acciones destructivas icon-only; reactivar pide confirmación; edición alineada al inicio con Cancelar ghost + primaria; modales no cierran con cambios sin confirmar; foco inicial en primer campo; sin `col-span-2` en una columna; lint/build OK.
+
+---
+
+### W8 — Planificación, Trayectoria y Progreso simulado (F3)
+
+#### `PlanificacionPage` / `ProgresoPlanificacionPage`
+
+- [ ] Aplicar decisión §2.2: «Ver progreso del plan» como `outline` secundaria y condicional a trayectoria; actualizar doc.
+- [ ] Confirmar que acciones destructivas siguen solo en el `DropdownMenu` (Editar período, Continuar, Excepción, Eliminar período).
+- [ ] Mantener barra sticky solo con `dirty`; confirmar que no exista banner `opacity-0` que reserve altura.
+- [ ] **Resumen de progreso simulado**: en `ProgresoPlanificacionPage.tsx:214-218,274-285`, dejar las 4 métricas del doc (completadas, en proceso, pendientes, créditos). Integrar `completadasEnPeriodo` dentro de «Completadas» con detalle; no agregar una quinta métrica. Reflejar en el doc.
+- [ ] Verificar `PlanViewer` compartido y estados (ver W5).
+- [ ] **Snackbar «Deshacer» al quitar materia**: agregar Snackbar con acción «Deshacer» en `PlanificacionPage` para quitas sin impacto futuro y mantener el modal de confirmación cuando la quita impacta planificaciones futuras. Documentar el comportamiento en el doc base.
+- [ ] Verificar celdas vacías sin «Vacío», `+` tenue, `codigo-chip`, `ResumenCarga` de 3 filas, modal móvil «Agregar materia» y tabs por día; corregir cualquier regresión detectada en QA.
+
+#### `TrayectoriaPage` / `ArbolTrayectoria`
+
+- [ ] **Alineación por año/cuatrimestre**: en `ArbolTrayectoria.tsx:20-30,119-164`, además de ordenar por año/instancia, ubicar nodos en columnas/carriles alineados por año y cuatrimestre (o grilla equivalente) de modo que la línea de tiempo sea estructural, no solo por profundidad de árbol. Mantener pan/zoom, conectores y vista móvil vertical.
+- [ ] Verificar que «Continuar desde acá» siga solo en conectores y no dentro de cards; cards solo «Abrir»; todas las materias visibles; tabs de caminos en móvil y árbol completo/ramas en escritorio.
+- [ ] Verificar altura de lienzo (`100dvh - 6.5rem`) y que no genere scroll vertical exterior inadvertido; ajustar layout si hace falta.
+- [ ] Limpiar código muerto: `PlanificacionTabs.tsx` sin importadores y `LeyendaHorarios` en `Extras.tsx` (si se confirma sin uso).
+
+**Aceptación W8:** acción de progreso coherente con backend y doc; resumen de progreso simulado con 4 métricas; Snackbar «Deshacer» en quitas sin impacto; nodos de trayectoria alineados por año/cuatrimestre; sin código muerto; lint/build OK.
+
+---
+
+### W9 — Documentación y consistencia final
+
+- [ ] Actualizar `docs/implementaciones/rediseno-ui-ux-por-pagina.md` para reflejar las decisiones cerradas de §2 (breakpoints `xl`, «Ver progreso del plan» condicional, guardado sticky, `Toolbar`/`DataTable`, tamaños de botón, Correlativas móvil, 4 métricas del progreso simulado, badge «Pendiente», «Deshacer», contadores, badge `Activa/Inactiva`, confirmación dirty, acciones móviles icon-only, aside Auth).
+- [ ] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar).
+- [ ] Actualizar `AGENTS.md`: hoy línea 30 dice «QA manual visual final pendiente» mientras el doc base declara QA cerrado. Dejar una sola versión de la verdad.
+- [ ] Revisar que `PlanificacionTabs.tsx`, `LeyendaHorarios`, `obtenerColorPromedio` y cualquier otro código muerto detectado hayan sido eliminados o justificados.
+- [ ] Confirmar que no se introdujeron dependencias nuevas innecesarias (las fuentes IBM Plex ya son locales).
+
+---
+
+## 4. Matriz de trazabilidad rápida (hallazgo → workstream)
+
+| Hallazgo | Workstream |
+|---|---|
+| `accent-cyan`, `.label` excesivo, texto 11 px, hex hardcodeados | W1 |
+| Foco sin offset, tamaños de botón, Modal móvil, Toolbar/DataTable | W1, W2 |
+| Auth sin autofocus y panel a ≤700 px | W2 |
+| SubjectRow breakpoint roto, acciones móviles con texto, URL unidireccional, debounce, Correlativas oculta | W3 |
+| Créditos: badge pendiente y skeleton de 2 columnas | W2, W3 |
+| Carreras: bug inactivas, bloque plegable, card activa, explorar, vacíos | W4 |
+| CarreraDetail hero, PlanViewer selector, Correlativas móvil, tabla fila clickeable / móvil, bleed | W5 |
+| Admin: contadores, toolbar, tablas semánticas, badges, vacíos, filas créditos | W6 |
+| Usuario/Materia detalle: breadcrumb, menú acciones, confirmación reactivar, col-span-2 | W7 |
+| Edición y modales: contenedor, acciones sticky, dirty confirm, foco, grid modal | W7 |
+| Planificación: progreso secundaria, resumen 4 métricas, deshacer | W8 |
+| Trayectoria: alineación año/cuatrimestre, código muerto | W8 |
+| Doc/AGENTS contradictorios | W9 |
+
+---
+
+## 5. Verificación por lote
+
+Después de cada workstream o lote:
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```
+
+Búsquedas de control sugeridas (desde la raíz):
+
+```bash
+grep -R "accent-cyan\|text-\[11px\]\|text-slate-\|bg-slate-\|text-white\|rounded-xl\|animate-fade-in\|opacity-0" frontend/src frontend/tailwind.config.ts
+grep -R "autoFocus" frontend/src/components/auth
+```
+
+Criterios estáticos:
+
+- [ ] `accent-cyan` eliminado de tema y usos.
+- [ ] Sin `text-[10px]`/`text-[11px]`.
+- [ ] Sin clases de paleta Tailwind por defecto en `frontend/src` (salvo constante centralizada justificada).
+- [ ] Sin `rounded-xl` residual en `ErrorBoundary`/`EmptyState`.
+- [ ] Todos los controles interactivos con foco visible de 2 px y offset.
+- [ ] Sin botones icon-only sin `aria-label`/`title` ni sin área táctil.
+- [ ] Sin componentes importados sin uso / código muerto detectado.
+
+---
+
+## 6. Orden de ejecución recomendado
+
+| Lote | Contenido | Depende de | Entregable |
+|---|---|---|---|
+| 1 | W1 + W2 (base transversal, tokens/foco, componentes compartidos, Auth, Tabs, skeletons) | Decisiones §2 cerradas | Base visual y accesible consistente |
+| 2 | W4 + W3 + W8 (Carreras, Progreso/Créditos, Planificación/Trayectoria) | Lote 1 | Páginas núcleo y bugs funcionales corregidos |
+| 3 | W5 + W6 + W7 (CarreraDetail/PlanViewer, Admin, detalles/edición/modales) | Lote 1 y W4/W8 según solapamiento | F4/F5 cerrado |
+| 4 | W9 + QA §7 | Lotes 1–3 | Documentación coherente y evidencia de QA |
+
+Se pueden paralelizar los workstreams del Lote 2 y 3 si no comparten archivos (evitar tocar a la vez `PlanViewer`/`PlanEstudiosTabla` desde W5 y W8).
+
+---
+
+## 7. QA final y criterios de cierre
+
+### 7.1 Automático
+
+- [ ] `cd frontend && npm run lint` sin warnings/errores.
+- [ ] `cd frontend && npm run build` OK.
+- [ ] Búsquedas de control de §5 sin resultados no justificados.
+- [ ] Revisar que no haya errores de consola en las rutas principales.
+
+### 7.2 Manual en navegador (obligatorio para marcar el cierre)
+
+- [ ] **Viewports:** 360 px, 640 px, 1024 px, 1440 px. En cada página principal (`/`, `/login`, `/registro`, `/progreso`, `/creditos`, `/carreras`, `/carreras/:id`, `/planificaciones`, `/planificacion/:id`, `/trayectoria/:id`, `/planificacion/:id/progreso`, `/admin`, `/admin/usuarios/:id`, `/admin/materias/:id`, edición de carrera/materia, 404):
+  - [ ] Sin scroll horizontal del documento a 360 px (`document.documentElement.scrollWidth <= window.innerWidth`); solo scroll interno en mapa/calendario.
+  - [ ] Sin solapamientos ni textos cortados con zoom de texto 200 %.
+  - [ ] Objetivos táctiles ≥44 px en móvil; acciones visibles y alcanzables.
+- [ ] **Contraste AA:** verificar visualmente o con herramienta (4,5:1 texto normal, 3:1 texto grande/iconos) en tokens y estados.
+- [ ] **Teclado:** recorrido completo por sidebar, tabs, `SegmentedControl` (flechas), `DropdownMenu` (flechas/Enter/Escape y cierre por clic externo), modales (focus trap, Escape, restauración de foco, scroll bloqueado/restaurado), calendario y tablas; orden de tabulación lógico; foco visible en todos.
+- [ ] **Lectores de pantalla:** nombres accesibles en icon-only, checkbox de créditos con rol/aria y nombre, `ProgressBar` con `aria-label`, tablas con descripción `sr-only`, Snackbar `aria-live`.
+- [ ] **Movimiento:** `prefers-reduced-motion` respetado; gráficos animan una vez por sesión; sin animaciones largas.
+- [ ] **Flujos de regresión:**
+  - [ ] Login/registro con foco inicial y navegación `Link` sin recarga.
+  - [ ] Dashboard: «Podés cursar ahora», dos cards de créditos, acordeones cerrados al cargar, «Mis carreras» solo con >1.
+  - [ ] Progreso: resumen-filtro sincronizado con URL (incluido atrás/adelante), limpiar filtros, todas las vistas incluidas Correlativas en móvil.
+  - [ ] Créditos: marcar/desmarcar actividades, requisitos inline, persistencia de orden de categorías, plegables.
+  - [ ] Carreras: activas con «Continuar progreso», desinscriptas en bloque plegable (probar desinscribir y ver el bloque), explorar con búsqueda local, estados vacíos con CTA.
+  - [ ] Detalle de carrera: inscribirse, desinscribirse y eliminar definitivamente desde menú con confirmación; plan tabla/árbol/correlativas; fila completa clickeable; móvil.
+  - [ ] Planificación: agregar/quitar materias, conflicto/ carga, guardar sticky, excepción, eliminar período con aviso de cadena, «Ver progreso del plan» solo con trayectoria.
+  - [ ] Trayectoria: árbol completo/ramas, zoom 50–200 %, pan, móvil vertical, todos los períodos/materias.
+  - [ ] Admin: CRUD carreras/materias, plan, créditos, usuarios; búsqueda/filtros/paginación; acciones destructivas en menú; confirmaciones; modales no cierran con cambios sin confirmar.
+  - [ ] 404 dentro del shell autenticado con dos acciones.
+- [ ] **Accesibilidad semántica:** encabezados jerárquicos (h1 único por página, h2/h3 coherentes), `nav aria-label="Migas de pan"` en breadcrumbs, `aria-current` en sidebar.
+
+### 7.3 Criterio de cierre global
+
+El plan puede darse por cerrado cuando **todas** las casillas de §3, §5 y §7.2 estén marcadas con evidencia (fecha, viewport y resultado), `npm run lint` y `npm run build` pasen, y `docs/implementaciones/rediseno-ui-ux-por-pagina.md` + `AGENTS.md` describan el estado real sin contradicciones.
+
+---
+
+## 8. Fuera de alcance / notas
+
+- No se agrega `RolesGuard` ni permisos por rol en backend; el ítem Admin sigue visible separado visualmente hasta que exista backend.
+- No se agregan módulos funcionales nuevos ni cambios de modelo de datos.
+- `Sidebar` no se separa en componente propio: el doc de referencia ubica el shell en `MainLayout.tsx`; no es un requisito de diseño.
+- `ProgresoGrid` no existe como componente: es el nombre usado en el diagnóstico/descripción; las implementaciones reales son `ProgresoTable`/`ProgresoTree`.
+- La ausencia de `TrayectoriasPage` es intencional: `/trayectorias` redirige a `/planificaciones?modo=trayectorias`.
+- Las observaciones de «no verificable» de la auditoría (360 px, contraste real, zoom 200 %, teclado/táctil, build/lint) se cierran en §7, no con revisión estática.
