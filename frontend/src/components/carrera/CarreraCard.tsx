@@ -2,6 +2,7 @@ import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { ButtonLink } from '../ui/ButtonLink';
 import { ProgressBar } from '../ui/ProgressBar';
+import { Skeleton } from '../ui/Skeleton';
 import { Icon } from '../ui/Icon';
 import { useCarreraStore } from '../../store/carrera.store';
 import { formatearDuracion, formatearFecha } from '../../utils/formato';
@@ -50,8 +51,10 @@ export function CarreraCard({
                 : '—';
 
     if (variant === 'activa') {
+        const totalesRaw = materiasTotales ?? carrera.materiasTotales;
+        const progresoDisponible = totalesRaw != null;
         const completadas = materiasAprobadas ?? carrera.materiasAprobadas ?? 0;
-        const totales = materiasTotales ?? carrera.materiasTotales ?? 0;
+        const totales = totalesRaw ?? 0;
         const porcentaje = totales > 0 ? Math.round((completadas / totales) * 100) : 0;
 
         const handleContinuarProgreso = () => {
@@ -79,19 +82,30 @@ export function CarreraCard({
                         {fechaInicio && <span>Inicio {formatearFecha(fechaInicio)}</span>}
                     </div>
 
-                    <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
-                            <span className="tabular-nums">
-                                {completadas} de {totales} materias
-                            </span>
-                            <span className="font-mono tabular-nums text-text-subtle">{porcentaje}%</span>
+                    {progresoDisponible ? (
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2 text-xs text-text-muted">
+                                <span className="tabular-nums">
+                                    {completadas} de {totales} materias
+                                </span>
+                                <span className="font-mono tabular-nums text-text-subtle">{porcentaje}%</span>
+                            </div>
+                            <ProgressBar
+                                value={completadas}
+                                max={totales > 0 ? totales : 100}
+                                ariaLabel={`Progreso de ${carrera.nombre}: ${completadas} de ${totales} materias (${porcentaje}%)`}
+                            />
                         </div>
-                        <ProgressBar
-                            value={completadas}
-                            max={totales > 0 ? totales : 100}
-                            ariaLabel={`Progreso de ${carrera.nombre}: ${completadas} de ${totales} materias (${porcentaje}%)`}
-                        />
-                    </div>
+                    ) : (
+                        <div className="space-y-1.5" aria-busy="true">
+                            <div className="flex items-center justify-between gap-2">
+                                <Skeleton className="h-3 w-28" />
+                                <Skeleton className="h-3 w-8" />
+                            </div>
+                            <Skeleton className="h-1.5 w-full rounded-full" />
+                            <span className="sr-only">Cargando progreso de {carrera.nombre}</span>
+                        </div>
+                    )}
 
                     <div className="mt-auto flex flex-col gap-2 border-t border-hairline pt-3 sm:flex-row sm:items-center sm:justify-end">
                         <ButtonLink

@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W4** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W5–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
+> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W5** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W6–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -201,7 +201,7 @@ Reglas:
 | `ProgressBar` | Refactor | Tokens de color; `aria-label` obligatorio; sin gradiente salvo uso puntual justificado |
 | `EmptyState` | Refactor | Sin `rounded-xl` decorativo; título, descripción y acción; variante compacta |
 | `Toolbar` | Nuevo (pendiente W6) | Componente compartido `frontend/src/components/ui/Toolbar.tsx`: agrupación responsive de búsqueda, filtros, `SegmentedControl` y acciones; envuelve a dos filas en móvil; adoptado en Admin y Progreso cuando corresponde |
-| `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Lista / Correlativas, período / trayectoria) |
+| `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Árbol / Tabla / Correlativas, período / trayectoria) |
 | `Modal` | Mantener | Se conserva la accesibilidad; en móvil, los formularios largos pueden pasar a sheet de pantalla completa |
 | `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; tarjeta compacta con icono, texto y cierre táctil de 44 px, sin padding inferior/safe area interno; opción de «Deshacer» donde aplique |
 
@@ -363,6 +363,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - Las acciones destructivas requieren abrir un menú y confirmar con texto explicativo.
 - La tabla del plan no desborda a 360 px.
 
+**Implementación (W5, 2026-12-30).** `CarreraDetailPage` usa un `PageHeader` único como hero: `BackButton`, título, descripción, badge de estado (`Inscripto`/`Desinscripto`/`Disponible`), metadatos (años, materias, créditos totales, fecha de inscripción) y acciones. La primaria es «Continuar progreso» (setea `usuarioCarreraId` en `useCarreraStore` antes de navegar a `/progreso`) o «Inscribirse a esta carrera»/«Volver a inscribirse»; «Desinscribirse» y «Eliminar definitivamente» viven en `DropdownMenu` con confirmaciones que explican la diferencia (desinscribir conserva el progreso; eliminar lo borra). `PlanViewer` ubica el `SegmentedControl` en la misma fila del encabezado del plan (con título y conteo, `flex-wrap` en móvil), muestra Correlativas también en móvil y activa `PageContainer bleed` vía `LayoutBleedContext` cuando el mapa está visible; el mapa conserva su scroll propio e indicador. `PlanEstudiosTabla` usa `xl` como breakpoint, hace clickeable la fila completa con foco visible y Enter/Espacio, y en móvil muestra materia, código, estado y nota con un control accesible (`aria-expanded`/`aria-controls`) que expande orden, créditos, carga y tipo de aprobación; en escritorio agrega columnas Nota y Tipo. «Expandir todo / Contraer todo» sigue solo en vista árbol.
+
 ### 7.5 Progreso (`ProgresoPage`, `ProgresoTree`, `ProgresoGrid`, `MateriaProgresoRow`, `Filtros`)
 
 **Actual.** Lista de carreras dentro de la página (duplicada con el selector del sidebar), card de distribución de estados, filtros y tabla de 12 columnas con encabezado fijo; en móvil las columnas se comprimen y los botones son de 24–32 px.
@@ -372,7 +374,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 1. **Cabecera:** `PageHeader` «Progreso académico» con carrera activa y estado de solo lectura si la carrera está inactiva (banner actual, integrado).
 2. **Eliminar la lista de carreras de la página.** El selector del sidebar es la fuente de verdad; si se quiere acceso rápido en móvil, mostrar la carrera como subtítulo y un botón que abra el selector.
 3. **Resumen = filtro:** reemplazar la card «Distribución de estados» por una barra de resumen con conteos que también filtra: `Todas 24 · Completadas 10 · En curso 2 · Pendientes 12`, más una barra de avance general. Reutiliza `totales` ya disponibles.
-4. **Toolbar:** búsqueda, filtro de estado (si no quedó en el resumen), `SegmentedControl` Lista / Tabla / Correlativas y acciones «Expandir / Contraer» solo en lista. En móvil todo envuelve en dos filas.
+4. **Toolbar:** búsqueda, filtro de estado (si no quedó en el resumen), `SegmentedControl` Árbol / Tabla / Correlativas y acciones «Expandir / Contraer» solo en árbol. En móvil todo envuelve en dos filas.
 5. **`SubjectRow` (renglón de expediente):**
    - Escritorio (desde `xl`): orden, código, nombre, créditos, estado, nota, tipo de aprobación y acciones, con separación amplia entre columnas y padding lateral. Encabezado de columnas semántico (`ProgresoTableHeader`).
    - Móvil: ficha apilada con nombre, código, estado, nota/tipo y acciones visibles; nada de grilla de 12 columnas.
@@ -633,7 +635,7 @@ Notas de secuenciación:
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
 
-> **Nota (2026-12-30):** tras aplicar W1–W4 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W5–W9.
+> **Nota (2026-12-30):** tras aplicar W1–W5 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W6–W9.
 
 ---
 

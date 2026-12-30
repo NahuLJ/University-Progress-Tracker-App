@@ -1,6 +1,6 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W4** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W5–W9** y el QA manual cross-viewport (§7.2) pendientes.
+> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W5** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W6–W9** y el QA manual cross-viewport (§7.2) pendientes.
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
 > **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
@@ -51,8 +51,8 @@ Tareas:
 
 - [x] `frontend/src/components/progreso/ProgresoTableHeader.tsx`: cambiar `hidden lg:block` a `hidden xl:block`. (W3)
 - [x] `frontend/src/components/ui/SubjectRow.tsx`: cambiar `lg:hidden`/`lg:grid` a `xl:hidden`/`xl:grid`. (W3)
-- [ ] `frontend/src/components/carrera/PlanEstudiosTabla.tsx`: mover los `lg:` de grilla/ficha/encabezado a `xl:`. (Pendiente W5)
-- [ ] Revisar cualquier otro componente que dependa de `lg` para filas de tabla (`grep -R "lg:grid\|lg:hidden\|lg:block" frontend/src/components`). (W3 revisó `ProgresoTable`/`ProgresoTree`; `PlanEstudiosTabla` queda para W5)
+- [x] `frontend/src/components/carrera/PlanEstudiosTabla.tsx`: mover los `lg:` de grilla/ficha/encabezado a `xl:`. (W5)
+- [x] Revisar cualquier otro componente que dependa de `lg` para filas de tabla (`grep -R "lg:grid\|lg:hidden\|lg:block" frontend/src/components`). (W3 revisó `ProgresoTable`/`ProgresoTree`; W5 revisó `PlanEstudiosTabla`)
 - [x] Actualizar el documento base donde corresponda. (2026-12-30)
 
 ### 2.2 «Ver progreso del plan» en planificaciones sin trayectoria — decisión: mantener condicional y corregir el doc
@@ -233,22 +233,22 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 
 ### W5 — Detalle de carrera y visor de plan (`CarreraDetailPage`, `PlanViewer`, `PlanEstudiosTabla`)
 
-- [ ] **Hero de carrera**: integrar en `CarreraDetailPage.tsx:143-245` un hero único con `BackButton`/breadcrumb, título, badge de estado, descripción breve y metadatos (años, materias totales, créditos totales, fecha de inscripción). Estado:
-  - [ ] Inscripto: acción primaria «Continuar progreso» (a `/progreso` con carrera activa) + menú secundario.
-  - [ ] No inscripto: acción primaria «Inscribirse a esta carrera».
-  - [ ] Menú `DropdownMenu` con «Desinscribirse» y «Eliminar definitivamente» según estado, con confirmación que explique diferencia e impacto en progreso. Confirmar que no haya botones destructivos sueltos junto a la primaria.
-- [ ] **Sistema de créditos**: mantener `SistemaCreditosCard` como resumen plegable, con enlace a `/creditos`, sin competir con el plan.
-- [ ] **PlanViewer encabezado**: mover `SegmentedControl` de vistas a la misma fila del encabezado del plan (`PlanViewer.tsx:94-131`), envolviendo en móvil (`flex-wrap`), con título y conteo de materias en la misma barra.
-- [ ] **Correlativas en móvil**: quitar la exclusión (`PlanViewer.tsx:61-65`) y usar `PageContainer bleed` con contenedor de scroll horizontal propio + indicador visible, sin scroll horizontal del documento.
-- [ ] **PlanEstudiosTabla**:
-  - [ ] Aplicar decisión de breakpoint §2.1.
-  - [ ] Toda la fila debe ser clickeable (no solo el botón del nombre), con foco visible y activación por teclado (Enter/Espacio) en escritorio y móvil.
-  - [ ] En móvil mostrar columnas esenciales: materia, código, estado, nota; el resto (orden, créditos, carga, tipo) se expande con un control accesible.
-- [ ] **Expandir/Contraer**: confirmar que solo se muestran en vista árbol (actualmente en `PlanViewer` depende de `vistaActiva === 'arbol'`; verificar).
-- [ ] **Bleed**: usar `PageContainer bleed` con contenedor de scroll propio para mapa/correlativas y vistas anchas.
-- [ ] **Reutilización**: confirmar que `PlanViewer` sigue siendo usado por `CarreraDetailPage` y `ProgresoPlanificacionPage`; no duplicar lógica.
+- [x] **Hero de carrera**: integrar en `CarreraDetailPage.tsx` un hero único con `PageHeader`/`BackButton`, título, badge de estado, descripción breve y metadatos (años, materias totales, créditos totales, fecha de inscripción). Estado:
+  - [x] Inscripto: acción primaria «Continuar progreso» (a `/progreso` con carrera activa en `useCarreraStore`) + menú secundario.
+  - [x] No inscripto: acción primaria «Inscribirse a esta carrera»; desinscripto: «Volver a inscribirse».
+  - [x] Menú `DropdownMenu` con «Desinscribirse» y «Eliminar definitivamente» según estado, con confirmación que explique diferencia e impacto en progreso. No hay botones destructivos sueltos junto a la primaria.
+- [x] **Sistema de créditos**: `SistemaCreditosCard` se mantiene como resumen plegable (`Accordion` cerrado por defecto), con enlace a `/creditos`, sin competir con el plan.
+- [x] **PlanViewer encabezado**: `SegmentedControl` de vistas movido a la misma fila del encabezado del plan, con título y conteo de materias, envolviendo con `flex-wrap` en móvil; «Expandir todo / Contraer todo» sigue solo en vista árbol.
+- [x] **Correlativas en móvil**: eliminada la exclusión por `useIsMobile`; vista disponible en móvil con contenedor de scroll horizontal propio (`MapaCorrelativas`) e indicador visible, sin scroll horizontal del documento.
+- [x] **PlanEstudiosTabla**:
+  - [x] Breakpoint §2.1 aplicado (`xl` para encabezado, filas y ficha móvil).
+  - [x] Fila completa clickeable con foco visible y activación por teclado (Enter/Espacio) en escritorio y móvil; la fila móvil incluye control accesible `aria-expanded`/`aria-controls` para detalles.
+  - [x] En móvil se muestran materias, código, estado y nota; orden, créditos, carga horaria y tipo de aprobación se expanden con el control accesible. En escritorio se agregaron columnas Nota y Tipo.
+- [x] **Expandir/Contraer**: verificado; solo se renderizan cuando `vistaActiva === 'arbol'`.
+- [x] **Bleed**: `LayoutBleedContext` permite que `PlanViewer` (y `ProgresoPage`) activen `PageContainer bleed` en la vista correlativas, con contenedor de scroll propio.
+- [x] **Reutilización**: `PlanViewer` sigue siendo usado por `CarreraDetailPage` y `ProgresoPlanificacionPage`; sin lógica duplicada.
 
-**Aceptación W5:** hero con una sola primaria y destructivas solo en menú + confirmación; selector de vistas en la fila del encabezado; Correlativas disponible en móvil sin overflow del documento; tabla con fila completa clickeable, columnas esenciales y expansión en móvil; lint/build OK.
+**Aceptación W5:** ✅ Verificado 2026-12-30: hero con una sola primaria y destructivas solo en menú + confirmación; selector de vistas en la fila del encabezado; Correlativas disponible en móvil sin overflow del documento; tabla con fila completa clickeable, columnas esenciales y expansión en móvil; `npm run lint` y `npm run build` OK.
 
 ---
 

@@ -20,6 +20,7 @@ import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
 import { useProgreso } from '../hooks/useProgreso';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useLayoutBleed } from '../layouts/LayoutBleedContext';
 import { useCarreraActiva } from '../hooks/useCarreras';
 import { useAuthStore } from '../store/auth.store';
 import type { ActualizarProgresoDto, Progreso } from '../types/progreso.types';
@@ -52,8 +53,9 @@ export function ProgresoPage() {
         ? vistaParam
         : vistaGuardada;
     const vista: VistaProgreso = vistaSeleccionada;
+    useLayoutBleed(vista === 'correlativas');
     const opcionesVista = [
-        { value: 'lista' as const, label: 'Lista' },
+        { value: 'lista' as const, label: 'Árbol' },
         { value: 'tabla' as const, label: 'Tabla' },
         { value: 'correlativas' as const, label: 'Correlativas' },
     ];

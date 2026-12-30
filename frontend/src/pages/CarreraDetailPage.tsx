@@ -5,6 +5,7 @@ import { Badge } from '../components/ui/Badge';
 import { Skeleton } from '../components/ui/Skeleton';
 import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
+import { Icon } from '../components/ui/Icon';
 import { PlanViewer } from '../components/carrera/PlanViewer';
 import { InscribirCarreraModal } from '../components/carrera/InscribirCarreraModal';
 import { DesinscribirCarreraModal } from '../components/carrera/DesinscribirCarreraModal';
@@ -17,6 +18,7 @@ import { Modal } from '../components/ui/Modal';
 import { creditosService } from '../services/creditos.service';
 import { SistemaCreditosCard } from '../components/creditos/SistemaCreditosCard';
 import { useAuthStore } from '../store/auth.store';
+import { useCarreraStore } from '../store/carrera.store';
 import { formatearFecha } from '../utils/formato';
 import { PageHeader } from '../components/layout/PageHeader';
 import { DropdownMenu } from '../components/ui/DropdownMenu';
@@ -36,6 +38,7 @@ export function CarreraDetailPage() {
     const desinscribirCarrera = useDesinscribirCarrera();
     const reactivarCarrera = useReactivarCarrera();
     const eliminarCarreraDefinitivamente = useEliminarCarreraDefinitivamente();
+    const setUsuarioCarreraId = useCarreraStore((s) => s.setUsuarioCarreraId);
 
     const inscripcionActual = usuarioCarrera.data?.find(c => c.carrera?.carreraId === parseInt(id!));
     const inscripto = inscripcionActual?.activo === true;
@@ -105,6 +108,12 @@ export function CarreraDetailPage() {
         });
     };
 
+    const handleContinuarProgreso = () => {
+        if (inscripcionActual) {
+            setUsuarioCarreraId(inscripcionActual.usuarioCarreraId);
+        }
+    };
+
     if (isLoading) {
         return <CarreraDetailSkeleton />;
     }
@@ -129,14 +138,104 @@ export function CarreraDetailPage() {
         );
     }
 
+    const aniosEstudios = planEstudios.anios.length;
     const materiasTotales = planEstudios.materias.length;
     const materiasCompletadas = planEstudios.materias.filter((materia: any) => materia.estadoUsuario === 'Completada').length;
     const porcentajeCarrera = materiasTotales > 0
         ? Math.round((materiasCompletadas / materiasTotales) * 100)
         : 0;
-    const creditosObtenidos = planEstudios.materias
-        .filter((materia: any) => materia.estadoUsuario === 'Completada')
-        .reduce((total: number, materia: any) => total + (materia.creditos ?? 0), 0);
+    const creditosTotales = planEstudios.materias.reduce(
+        (total: number, materia: any) => total + (materia.creditos ?? 0),
+        0,
+    );
+
+    const badgeEstado = inscripto ? (
+        <Badge variant="success">Inscripto</Badge>
+    ) : desinscripto ? (
+        <Badge variant="warning">Desinscripto</Badge>
+    ) : (
+        <Badge variant="info">Disponible</Badge>
+    );
+
+    const accionesHero = inscripto ? (
+        <>
+            <ButtonLink
+                to="/progreso"
+                onClick={handleContinuarProgreso}
+                className="w-full sm:w-auto"
+            >
+                Continuar progreso
+            </ButtonLink>
+            <DropdownMenu
+                label="Acciones de inscripción"
+                triggerContent={
+                    <>
+                        Acciones
+                        <Icon name="chevron" className="h-4 w-4" />
+                    </>
+                }
+                items={[
+                    {
+                        label: 'Desinscribirse',
+                        icon: 'close',
+                        onSelect: () => setMostrarDesinscribirModal(true),
+                    },
+                    {
+                        label: 'Eliminar definitivamente',
+                        icon: 'delete',
+                        variant: 'danger',
+                        onSelect: () =>
+                            handleEliminarDefinitivo(
+                                inscripcionActual!.usuarioCarreraId,
+                                planEstudios.carrera.nombre,
+                            ),
+                    },
+                ]}
+            />
+        </>
+    ) : desinscripto ? (
+        <>
+            <Button
+                onClick={() =>
+                    handleReactivar(
+                        inscripcionActual!.usuarioCarreraId,
+                        planEstudios.carrera.nombre,
+                    )
+                }
+                className="w-full sm:w-auto"
+            >
+                Volver a inscribirse
+            </Button>
+            <DropdownMenu
+                label="Acciones de inscripción"
+                triggerContent={
+                    <>
+                        Acciones
+                        <Icon name="chevron" className="h-4 w-4" />
+                    </>
+                }
+                items={[
+                    {
+                        label: 'Eliminar definitivamente',
+                        icon: 'delete',
+                        variant: 'danger',
+                        onSelect: () =>
+                            handleEliminarDefinitivo(
+                                inscripcionActual!.usuarioCarreraId,
+                                planEstudios.carrera.nombre,
+                            ),
+                    },
+                ]}
+            />
+        </>
+    ) : (
+        <Button
+            onClick={() => setMostrarInscribirModal(true)}
+            className="w-full sm:w-auto"
+        >
+            Inscribirse a esta carrera
+        </Button>
+    );
 
     return (
         <div className="space-y-6">
@@ -145,104 +244,45 @@ export function CarreraDetailPage() {
                 description={planEstudios.carrera.descripcion ?? undefined}
                 backTo="/carreras"
                 backLabel="Volver a carreras"
-            />
-            <Card padding="md">
-                <div className="flex flex-col gap-4 sm:flex-row sm:justify-between sm:items-start">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <Badge variant="info" size="sm" className="font-mono tabular-nums">
-                            {porcentajeCarrera}% completo
-                        </Badge>
-                        <span className="text-sm text-text-subtle">
-                            {creditosObtenidos} créditos obtenidos
-                        </span>
-                    </div>
-                    <div className="text-right">
-                        {inscripto ? (
-                            <div className="flex flex-col items-end gap-2">
-                                <Badge variant="success" className="mb-2 w-fit">
-                                    Inscripto
-                                </Badge>
-                                <p className="text-sm text-text-muted">
-                                    Fecha: {formatearFecha(inscripcionActual?.fechaInicio)}
-                                </p>
-                            </div>
-                        ) : desinscripto ? (
-                            <div className="flex flex-col items-end gap-2">
-                                <Badge variant="warning" className="mb-2 w-fit">
-                                    Desinscripto
-                                </Badge>
-                                <p className="text-sm text-text-muted">
-                                    Fecha: {formatearFecha(inscripcionActual?.fechaInicio)}
-                                </p>
-                            </div>
-                        ) : (
-                            <Button
-                                variant="success"
-                                onClick={() => setMostrarInscribirModal(true)}
-                            >
-                                Inscribirse a esta carrera
-                            </Button>
-                        )}
-                    </div>
-                </div>
-
-                <div className="mt-5 flex flex-col gap-4 border-t border-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0 flex-1 text-sm leading-relaxed text-text-subtle">
-                        {planEstudios.anios.length} años de estudios
-                        • {planEstudios.anios.reduce((acc: number, anio: { cuatrimestres: any[] }) => acc + anio.cuatrimestres.reduce((acc2: number, cuat: { materias: any[] }) => acc2 + cuat.materias.length, 0), 0)} materias totales
-                        • {planEstudios.materias.reduce((acc: number, m: { creditos: number }) => acc + m.creditos, 0)} créditos totales
-                    </div>
-                    <div className="flex flex-wrap gap-2 sm:justify-end">
+                status={
+                    <>
+                        {badgeEstado}
                         {inscripto && (
+                            <Badge
+                                variant="info"
+                                size="sm"
+                                className="font-mono tabular-nums"
+                            >
+                                {porcentajeCarrera}% completo
+                            </Badge>
+                        )}
+                    </>
+                }
+                meta={
+                    <>
+                        <span className="text-sm text-text-subtle">
+                            {aniosEstudios} {aniosEstudios === 1 ? 'año' : 'años'} de estudios
+                        </span>
+                        <span className="text-text-muted" aria-hidden="true">·</span>
+                        <span className="text-sm text-text-subtle">
+                            {materiasTotales} {materiasTotales === 1 ? 'materia' : 'materias'}
+                        </span>
+                        <span className="text-text-muted" aria-hidden="true">·</span>
+                        <span className="text-sm text-text-subtle">
+                            {creditosTotales} créditos totales
+                        </span>
+                        {(inscripto || desinscripto) && (
                             <>
-                                <ButtonLink to="/progreso" className="text-sm">
-                                    Continuar progreso
-                                </ButtonLink>
-                                <DropdownMenu
-                                    label="Más acciones de inscripción"
-                                    triggerContent="Acciones"
-                                    items={[
-                                        {
-                                            label: 'Desinscribirse',
-                                            icon: 'close',
-                                            onSelect: () => setMostrarDesinscribirModal(true),
-                                        },
-                                        {
-                                            label: 'Eliminar definitivamente',
-                                            icon: 'delete',
-                                            variant: 'danger',
-                                            onSelect: () => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre),
-                                        },
-                                    ]}
-                                />
+                                <span className="text-text-muted" aria-hidden="true">·</span>
+                                <span className="text-sm text-text-subtle">
+                                    Inicio: {formatearFecha(inscripcionActual?.fechaInicio)}
+                                </span>
                             </>
                         )}
-                        {desinscripto && (
-                            <>
-                                <Button
-                                    variant="warning"
-                                    onClick={() => handleReactivar(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre)}
-                                    className="text-sm"
-                                >
-                                    Volver a inscribirse
-                                </Button>
-                                <DropdownMenu
-                                    label="Más acciones de inscripción"
-                                    triggerContent="Acciones"
-                                    items={[
-                                        {
-                                            label: 'Eliminar definitivamente',
-                                            icon: 'delete',
-                                            variant: 'danger',
-                                            onSelect: () => handleEliminarDefinitivo(inscripcionActual!.usuarioCarreraId, planEstudios.carrera.nombre),
-                                        },
-                                    ]}
-                                />
-                            </>
-                        )}
-                    </div>
-                </div>
-            </Card>
+                    </>
+                }
+                actions={accionesHero}
+            />
 
             {configCreditos?.sistemaCreditos && (
                 <SistemaCreditosCard config={configCreditos} />
@@ -255,101 +295,102 @@ export function CarreraDetailPage() {
                 mostrarNota={false}
             />
 
-<InscribirCarreraModal
-    isOpen={mostrarInscribirModal}
-    onClose={() => setMostrarInscribirModal(false)}
-    onSuccess={() => {
-        setMostrarInscribirModal(false);
-        refetch();
-    }}
-    carreraId={parseInt(id!)}
-    carreraNombre={planEstudios?.carrera.nombre || ''}
-/>
+            <InscribirCarreraModal
+                isOpen={mostrarInscribirModal}
+                onClose={() => setMostrarInscribirModal(false)}
+                onSuccess={() => {
+                    setMostrarInscribirModal(false);
+                    refetch();
+                }}
+                carreraId={parseInt(id!)}
+                carreraNombre={planEstudios?.carrera.nombre || ''}
+            />
 
-<DesinscribirCarreraModal
-    isOpen={mostrarDesinscribirModal}
-    onClose={() => setMostrarDesinscribirModal(false)}
-    onSuccess={handleDesinscribirConfirmado}
-    carreraNombre={planEstudios?.carrera.nombre || ''}
-/>
+            <DesinscribirCarreraModal
+                isOpen={mostrarDesinscribirModal}
+                onClose={() => setMostrarDesinscribirModal(false)}
+                onSuccess={handleDesinscribirConfirmado}
+                carreraNombre={planEstudios?.carrera.nombre || ''}
+            />
 
-<Modal isOpen={!!confirmDelete} onClose={() => setConfirmDelete(null)} title="Eliminar inscripción definitivamente" size="md">
-    <div className="space-y-4">
-        <p>
-            ¿Estás seguro de que querés eliminar definitivamente tu inscripción a <strong>{confirmDelete?.carreraNombre}</strong>?
-        </p>
-        <p className="text-sm text-text-subtle">
-            Esto eliminará todo tu progreso académico y planificación asociada a esta carrera. <strong>Esta acción no se puede deshacer.</strong>
-        </p>
-        <div className="flex justify-end gap-2 pt-4">
-            <Button
-                variant="ghost"
-                onClick={() => setConfirmDelete(null)}
+            <Modal
+                isOpen={!!confirmDelete}
+                onClose={() => setConfirmDelete(null)}
+                title="Eliminar inscripción definitivamente"
+                size="md"
             >
-                Cancelar
-            </Button>
-            <Button
-                variant="danger"
-                onClick={handleConfirmDelete}
-            >
-                Eliminar definitivamente
-            </Button>
-        </div>
-    </div>
-</Modal>
+                <div className="space-y-4">
+                    <p>
+                        ¿Estás seguro de que querés eliminar definitivamente tu inscripción a <strong>{confirmDelete?.carreraNombre}</strong>?
+                    </p>
+                    <p className="text-sm text-text-subtle">
+                        Eliminar definitivamente borra tu inscripción, todo tu progreso académico y las planificaciones asociadas a esta carrera. En cambio, desinscribirse conserva tu progreso y podés volver a inscribirte más adelante. <strong className="text-text-default">Esta acción no se puede deshacer.</strong>
+                    </p>
+                    <div className="flex justify-end gap-2 pt-4">
+                        <Button
+                            variant="ghost"
+                            onClick={() => setConfirmDelete(null)}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            variant="danger"
+                            onClick={handleConfirmDelete}
+                        >
+                            Eliminar definitivamente
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
 
-<Modal isOpen={!!confirmReactivar} onClose={() => setConfirmReactivar(null)} title="Volver a inscribirse" size="sm">
-    <div className="space-y-4">
-        <p>
-            ¿Estás seguro de que querés volver a inscribirte en <strong>{confirmReactivar?.carreraNombre}</strong>?
-        </p>
-        <div className="flex justify-end gap-2 pt-4">
-            <Button
-                variant="ghost"
-                onClick={() => setConfirmReactivar(null)}
+            <Modal
+                isOpen={!!confirmReactivar}
+                onClose={() => setConfirmReactivar(null)}
+                title="Volver a inscribirse"
+                size="sm"
             >
-                Cancelar
-            </Button>
-            <Button
-                variant="warning"
-                onClick={handleReactivarConfirmed}
-            >
-                Confirmar
-            </Button>
-        </div>
-    </div>
-</Modal>
-
+                <div className="space-y-4">
+                    <p>
+                        ¿Estás seguro de que querés volver a inscribirte en <strong>{confirmReactivar?.carreraNombre}</strong>?
+                    </p>
+                    <p className="text-sm text-text-subtle">
+                        Tu progreso guardado y tu fecha de inicio se mantienen.
+                    </p>
+                    <div className="flex justify-end gap-2 pt-4">
+                        <Button
+                            variant="ghost"
+                            onClick={() => setConfirmReactivar(null)}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button
+                            onClick={handleReactivarConfirmed}
+                        >
+                            Confirmar
+                        </Button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 }
 
 function CarreraDetailSkeleton() {
     return (
-        <div className="space-y-6">
-            <Card>
-                <Skeleton className="h-8 w-64 mb-4" />
-                <Skeleton className="h-4 w-96 mb-4" />
-                <div className="flex justify-between items-start">
-                    <div className="space-y-2">
-                        <Skeleton className="h-4 w-48" />
-                        <Skeleton className="h-3 w-64" />
-                    </div>
-                    <Skeleton className="h-20 w-32" />
+        <div className="space-y-6" aria-busy="true">
+            <div className="space-y-2">
+                <Skeleton className="h-8 w-64 max-w-full" />
+                <Skeleton className="h-4 w-96 max-w-full" />
+                <Skeleton className="h-4 w-80 max-w-full" />
+            </div>
+            <Card padding="none">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-11 w-64 max-w-full rounded-control sm:h-10" />
                 </div>
-            </Card>
-            <Card>
-                <Skeleton className="h-8 w-48 mb-4" />
-                <div className="space-y-3">
-                    {[...Array(10)].map((_, i) => (
-                        <div key={i} className="flex gap-4 py-3 border-b">
-                            <Skeleton className="h-4 w-20" />
-                            <Skeleton className="h-4 w-64" />
-                            <Skeleton className="h-4 w-16" />
-                            <Skeleton className="h-4 w-20" />
-                            <Skeleton className="h-4 w-16" />
-                            <Skeleton className="h-4 w-12" />
-                        </div>
+                <div className="space-y-2 p-4">
+                    {[...Array(6)].map((_, i) => (
+                        <Skeleton key={i} className="h-14 w-full" />
                     ))}
                 </div>
             </Card>

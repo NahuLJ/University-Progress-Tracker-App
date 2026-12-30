@@ -74,7 +74,7 @@
 |---|---|
 | `frontend/src/pages/PlanificacionPage.tsx` | Editor del período; muestra breadcrumb de trayectoria y botón `+ Continuar` solo si `trayectoria` existe |
 | `frontend/src/pages/CarreraDetailPage.tsx` | Detalle del plan con `Vista árbol \| Vista tabla \| Vista correlativas` |
-| `frontend/src/pages/ProgresoPage.tsx` | Progreso real con `Vista lista \| Vista correlativas` |
+| `frontend/src/pages/ProgresoPage.tsx` | Progreso real con `Árbol \| Tabla \| Correlativas` |
 | `frontend/src/components/correlativas/MapaCorrelativas.tsx` | Grafo horizontal reutilizable; acepta `mostrarNota`, `onMateriaClick`, `onEditarProgreso` y Focus por card |
 | `frontend/src/components/correlativas/NodoMateriaMapa.tsx` | Card del grafo; hoy mapea `Completada`, `En Proceso`, `Pendiente` |
 | `frontend/src/components/correlativas/LeyendaMapaCorrelativas.tsx` | Leyenda de estados, arista y contador |

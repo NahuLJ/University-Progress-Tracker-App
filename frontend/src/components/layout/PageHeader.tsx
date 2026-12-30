@@ -8,6 +8,8 @@ interface PageHeaderProps {
     backTo?: string;
     backLabel?: string;
     breadcrumb?: ReactNode;
+    /** Etiquetas de estado en su propia zona, arriba del título. */
+    status?: ReactNode;
     meta?: ReactNode;
     actions?: ReactNode;
     className?: string;
@@ -19,6 +21,7 @@ export function PageHeader({
     backTo,
     backLabel,
     breadcrumb,
+    status,
     meta,
     actions,
     className,
@@ -31,6 +34,9 @@ export function PageHeader({
                         {backTo && <BackButton to={backTo} label={backLabel} />}
                         {breadcrumb && <div className="min-w-0">{breadcrumb}</div>}
                     </div>
+                )}
+                {status && (
+                    <div className="mb-2 flex flex-wrap items-center gap-2">{status}</div>
                 )}
                 <h1 className="type-page-title">{title}</h1>
                 {description && (

@@ -31,6 +31,8 @@ export function useInscribirCarrera() {
             queryClient.invalidateQueries({ queryKey: ['carreras', 'activas', usuarioId] });
             queryClient.invalidateQueries({ queryKey: ['carreras', 'inactivas', usuarioId] });
             queryClient.invalidateQueries({ queryKey: ['carreras', 'disponibles', usuarioId] });
+            queryClient.invalidateQueries({ queryKey: ['plan-estudios'] });
+            queryClient.invalidateQueries({ queryKey: ['estadisticas', 'carreras-resumen', usuarioId] });
             addNotification('Inscripción exitosa', 'success');
         },
         onError: () => {

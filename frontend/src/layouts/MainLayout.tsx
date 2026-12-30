@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { CarreraSelector } from '../components/layout/CarreraSelector';
 import { PageContainer } from '../components/layout/PageContainer';
+import { LayoutBleedContext } from './LayoutBleedContext';
 import { Snackbar } from '../components/ui/Snackbar';
 import { useAuthStore } from '../store/auth.store';
 import { useSidebarStore } from '../store/sidebar.store';
@@ -60,6 +61,9 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
     const { collapsed, toggle } = useSidebarStore();
     const location = useLocation();
     const [mobileOpen, setMobileOpen] = useState(false);
+    const [bleedContenido, setBleedContenido] = useState(false);
+    const bleedContextValue = useMemo(() => ({ setBleed: setBleedContenido }), []);
+    const bleedActivo = bleed || bleedContenido;
     const mobileAsideRef = useRef<HTMLElement>(null);
     const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -309,8 +313,10 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                     collapsed ? 'md:ml-20' : 'md:ml-56',
                 )}
             >
-                <PageContainer bleed={bleed}>
-                    <Outlet />
+                <PageContainer bleed={bleedActivo}>
+                    <LayoutBleedContext.Provider value={bleedContextValue}>
+                        <Outlet />
+                    </LayoutBleedContext.Provider>
                 </PageContainer>
             </main>
 

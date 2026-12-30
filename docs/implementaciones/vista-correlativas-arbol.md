@@ -42,7 +42,7 @@ habilitan a cuáles. El grafo horizontal hace visible ese camino y el avance rea
 - Componente reutilizable `MapaCorrelativas`.
 - Subcomponentes de nodo, leyenda y control segmentado de vistas.
 - Integración en `CarreraDetailPage` como tercera vista: `Vista árbol | Vista tabla | Vista correlativas`.
-- Integración en `ProgresoPage` como vista alternativa: `Vista lista | Vista correlativas`.
+- Integración en `ProgresoPage` como vista alternativa: `Árbol | Tabla | Correlativas`.
 - Estilos de estado con glow suave en `index.css`.
 - Drag-to-scroll horizontal y vertical (mismo patrón ya usado en `ArbolTrayectoria`).
 - Accesibilidad básica: cards como `<button>`, leyenda, `aria-label`, foco visible.
@@ -1356,7 +1356,7 @@ cd frontend && npm run build
 ## 22. Criterios de aceptación
 
 1. `/carreras/:id` ofrece `Vista árbol`, `Vista tabla` y `Vista correlativas`.
-2. `/progreso` ofrece `Vista lista` y `Vista correlativas`.
+2. `/progreso` ofrece `Árbol`, `Tabla` y `Correlativas`.
 3. El grafo muestra **todas** las materias del plan exactamente una vez.
 4. Cada correlativa se representa con **una flecha** desde el requisito hacia la dependiente.
 5. Las columnas respetan el recorrido `Año → Cuatrimestre` de izquierda a derecha.

@@ -9,7 +9,7 @@ import { PlanEstudiosTabla } from './PlanEstudiosTabla';
 import { MateriaDetailModal } from './MateriaDetailModal';
 import { MapaCorrelativas } from '../correlativas/MapaCorrelativas';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { useIsMobile } from '../../hooks/useIsMobile';
+import { useLayoutBleed } from '../../layouts/LayoutBleedContext';
 import type { MateriaPlanEstudios, PlanEstudios } from '../../types/carrera.types';
 
 export type VistaPlan = 'arbol' | 'tabla' | 'correlativas';
@@ -46,7 +46,6 @@ export function PlanViewer({
     className,
 }: PlanViewerProps) {
     const [searchParams, setSearchParams] = useSearchParams();
-    const isMobile = useIsMobile();
     const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaPlan>(storageKey, vistaPorDefecto);
     const vistaParam = searchParams.get('vista');
     const vistaSeleccionada: VistaPlan = esVistaPlan(vistaParam)
@@ -54,14 +53,11 @@ export function PlanViewer({
         : VISTAS_VALIDAS.includes(vistaGuardada)
             ? vistaGuardada
             : vistaPorDefecto;
-    const vistaAlternativa = vistaPorDefecto === 'correlativas' ? 'arbol' : vistaPorDefecto;
-    const vistaActiva = isMobile && vistaSeleccionada === 'correlativas'
-        ? vistaAlternativa
-        : vistaSeleccionada;
+    const vistaActiva = vistaSeleccionada;
     const opcionesVista = [
         { value: 'arbol' as const, label: 'Vista árbol' },
         { value: 'tabla' as const, label: 'Vista tabla' },
-        ...(!isMobile ? [{ value: 'correlativas' as const, label: 'Vista correlativas' }] : []),
+        { value: 'correlativas' as const, label: 'Vista correlativas' },
     ];
 
     const [materiaSeleccionada, setMateriaSeleccionada] =
@@ -88,30 +84,32 @@ export function PlanViewer({
     );
     const hayMaterias = planEstudios.anios.length > 0;
     const mostrarVistas = hayMaterias && planEstudios.materias.length > 0;
+    const mostrarMapa = mostrarVistas && vistaActiva === 'correlativas';
+
+    useLayoutBleed(mostrarMapa);
 
     return (
         <div className={className ? `space-y-3 ${className}` : 'space-y-3'}>
-            {mostrarSelector && mostrarVistas && (
-                <div className="flex justify-end">
-                    <SegmentedControl
-                        ariaLabel="Vista del plan de estudios"
-                        value={vistaActiva}
-                        onChange={cambiarVista}
-                        options={opcionesVista}
-                    />
-                </div>
-            )}
-
             <Card padding="none" className="relative overflow-hidden">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <h3 className="text-sm font-semibold text-text-default">{titulo}</h3>
-                        <span className="badge badge-info">
-                            {totalMaterias} {totalMaterias === 1 ? 'materia' : 'materias'}
-                        </span>
+                <div className="border-b border-hairline px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-3">
+                            <h3 className="text-sm font-semibold text-text-default">{titulo}</h3>
+                            <span className="badge badge-info">
+                                {totalMaterias} {totalMaterias === 1 ? 'materia' : 'materias'}
+                            </span>
+                        </div>
+                        {mostrarSelector && mostrarVistas && (
+                            <SegmentedControl
+                                ariaLabel="Vista del plan de estudios"
+                                value={vistaActiva}
+                                onChange={cambiarVista}
+                                options={opcionesVista}
+                            />
+                        )}
                     </div>
                     {mostrarVistas && vistaActiva === 'arbol' && hayMaterias && (
-                        <div className="flex gap-2">
+                        <div className="mt-3 flex flex-wrap justify-end gap-2">
                             <Button
                                 variant="outline"
                                 size="sm"

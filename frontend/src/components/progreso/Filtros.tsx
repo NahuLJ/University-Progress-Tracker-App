@@ -1,7 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useDebounce } from '../../utils/debounce';
-import { Icon } from '../ui/Icon';
 
 interface FiltroBusquedaProps {
     busqueda: string;
@@ -55,14 +54,6 @@ export const FiltroBusqueda = forwardRef<FiltroBusquedaHandle, FiltroBusquedaPro
             });
         };
 
-        const handleClear = () => {
-            cancel();
-            setValor('');
-            setBusqueda('');
-            updateQueryParam('');
-            inputRef.current?.focus();
-        };
-
         return (
             <div className="relative w-full lg:w-64">
                 <input
@@ -82,19 +73,8 @@ export const FiltroBusqueda = forwardRef<FiltroBusquedaHandle, FiltroBusquedaPro
                             updateQueryParam(value);
                         }, nextValue);
                     }}
-                    className="input min-h-11 w-full pr-12 focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:min-h-10"
+                    className="input min-h-11 w-full focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:min-h-10"
                 />
-                {valor && (
-                    <button
-                        type="button"
-                        onClick={handleClear}
-                        aria-label="Limpiar búsqueda"
-                        title="Limpiar búsqueda"
-                        className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control text-text-muted transition-colors hover:bg-bg-surface hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:h-10 sm:w-10"
-                    >
-                        <Icon name="close" className="h-4 w-4" />
-                    </button>
-                )}
             </div>
         );
     },
