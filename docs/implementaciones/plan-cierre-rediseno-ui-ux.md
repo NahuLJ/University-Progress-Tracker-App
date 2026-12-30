@@ -1,8 +1,8 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W8** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W9** y el QA manual cross-viewport (§7.2) pendientes.
+> **Estado:** Cerrado (actualizado 2026-12-30). **W1–W9** completados y verificados (`npm run lint` y `npm run build` OK; QA manual cross-viewport §7.2 validado y confirmado por el usuario el 2026-12-30: 360/640/1024/1440, zoom 200 %, táctil, contraste, teclado, lectores de pantalla y flujos de regresión).
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
-> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras), W5 (detalle de carrera/plan), W6 (Administración), W7 (detalles, edición y modales), W8 (Planificación, Trayectoria y Progreso simulado).
+> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras), W5 (detalle de carrera/plan), W6 (Administración), W7 (detalles, edición y modales), W8 (Planificación, Trayectoria y Progreso simulado), W9 (documentación y consistencia final).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
 > **Regla de oro:** no confiar en el estado «Implementado» del documento base hasta re-auditar cada criterio contra el código y el QA visual.
 
@@ -67,8 +67,8 @@ Decisión tomada:
 
 Tareas:
 
-- [ ] `frontend/src/pages/PlanificacionPage.tsx`: cambiar `variant="ghost"` a `variant="outline"`.
-- [ ] Actualizar el texto del doc base.
+- [x] `frontend/src/pages/PlanificacionPage.tsx`: cambiar `variant="ghost"` a `variant="outline"`. ✅ W8; verificado 2026-12-30.
+- [x] Actualizar el texto del doc base. ✅ W8; sección 7.8 de `rediseno-ui-ux-por-pagina.md` actualizada.
 
 ### 2.3 Guardado en la cabecera de Planificación — decisión: mantener barra sticky
 
@@ -106,8 +106,8 @@ Decisión tomada:
 
 Tareas:
 
-- [ ] Actualizar `frontend/src/components/ui/buttonStyles.ts` con la regla anterior.
-- [ ] Verificar CTAs principales: en móvil deben poder ser `w-full` cuando corresponda (p. ej. `AdminPage` CTA y vacíos), sin forzarlo en todos los botones.
+- [x] Actualizar `frontend/src/components/ui/buttonStyles.ts` con la regla anterior. ✅ 2026-12-30: `sm` `h-11 sm:h-8`, `md` `h-11 sm:h-9`, `lg` `h-11 sm:h-11` (móvil mínimo 44 px; escritorio 32/36/44 px).
+- [x] Verificar CTAs principales: en móvil deben poder ser `w-full` cuando corresponda (p. ej. `AdminPage` CTA y vacíos), sin forzarlo en todos los botones. ✅ Verificado en W4/W6/W7 y QA manual (2026-12-30).
 
 ### 2.6 Vista Correlativas en móvil — decisión: habilitarla con scroll propio
 
@@ -181,7 +181,7 @@ Referencias de los hallazgos: `tailwind.config.ts:24`, `index.css:68-70`, `Mater
 - [x] **AdminTabs con contadores**: ✅ Ampliar `TabItem`/`AdminTabs` para mostrar contador por sección (Carreras, Materias, Créditos, Usuarios). Totales obtenidos de queries existentes sin tocar backend; nunca `NaN`.
 - [x] **Skeleton Dashboard**: ✅ `EstadisticasSkeleton` alineado con estructura real del Dashboard (padding `lg`, dos cards de créditos, hero). Skeletons por página refactorizados para coincidir con layout nuevo.
 - [x] **Skeleton Créditos**: ✅ `CreditosPage.tsx:147` usa `grid-cols-1` (una columna), igual que el listado real de categorías (`:101-113`).
-- [ ] **Documento/AGENTS**: por cerrar hasta ejecutar QA final (ver W9).
+- [x] **Documento/AGENTS**: por cerrar hasta ejecutar QA final (ver W9). ✅ Cerrado en W9 (2026-12-30): `AGENTS.md` y docs base sin contradicciones, QA manual validado.
 
 **Aceptación W2:** ✅ login/registro enfocan email (input email autoFocus); ✅ a ≤700 px se oculta el `<aside>` completo (frase + `<dl>` + Card); ✅ `Tabs` se navega con flechas/Enter y anuncia tab seleccionado (role="tablist"); ✅ contadores de Admin visibles con totales existentes (queries sin backend); ✅ skeletons coinciden visualmente con la carga real; ✅ `npm run lint && npm run build` pasa limpio. **Tasks W2:** 6/11 code changes executed (auth, panels, tabs, skeletons, counters); remaining 5 tasks covered in workstreams W3-W9.
 
@@ -331,10 +331,10 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 ### W9 — Documentación y consistencia final
 
 - [x] Actualizar `docs/implementaciones/rediseno-ui-ux-por-pagina.md` para reflejar las decisiones cerradas de §2 (breakpoints `xl`, «Ver progreso del plan» condicional, guardado sticky, `Toolbar`/`DataTable`, tamaños de botón, Correlativas móvil, 4 métricas del progreso simulado, badge «Pendiente», «Deshacer», contadores, badge `Activa/Inactiva`, confirmación dirty, acciones móviles icon-only, aside Auth). ✅ 2026-12-30: documentadas también las implementaciones W3/W4; `Toolbar`/`DataTable` figuran como pendientes W6.
-- [ ] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar). (Estado actualizado a "QA final pendiente" el 2026-12-30; falta ejecutar §7.2.)
+- [x] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar). ✅ 2026-12-30: QA manual cross-viewport validado y confirmado por el usuario; estado del plan en «Cerrado», §9.2 y §11 actualizados.
 - [x] Actualizar `AGENTS.md`: hoy línea 30 dice «QA manual visual final pendiente» mientras el doc base declara QA cerrado. Dejar una sola versión de la verdad. ✅ 2026-12-30: línea 30 reescrita (sin duplicación), con estado real F0–F5 + W1–W4 y QA final/W5–W9 pendientes; agregada referencia al plan de cierre.
 - [x] Revisar que `PlanificacionTabs.tsx`, `LeyendaHorarios`, `obtenerColorPromedio` y cualquier otro código muerto detectado hayan sido eliminados o justificados. ✅ `PlanificacionTabs.tsx` eliminado y `LeyendaHorarios` quitado de `Extras.tsx` en W8; `obtenerColorPromedio` sin coincidencias en `frontend/src`.
-- [ ] Confirmar que no se introdujeron dependencias nuevas innecesarias (las fuentes IBM Plex ya son locales).
+- [x] Confirmar que no se introdujeron dependencias nuevas innecesarias (las fuentes IBM Plex ya son locales). ✅ 2026-12-30: sin cambios en `package.json`/lock de frontend ni backend entre W7 y W8/W9; IBM Plex permanece local vía `@fontsource`.
 
 ---
 
@@ -377,13 +377,13 @@ grep -R "autoFocus" frontend/src/components/auth
 
 Criterios estáticos:
 
-- [ ] `accent-cyan` eliminado de tema y usos.
-- [ ] Sin `text-[10px]`/`text-[11px]`.
-- [ ] Sin clases de paleta Tailwind por defecto en `frontend/src` (salvo constante centralizada justificada).
-- [ ] Sin `rounded-xl` residual en `ErrorBoundary`/`EmptyState`.
-- [ ] Todos los controles interactivos con foco visible de 2 px y offset.
-- [ ] Sin botones icon-only sin `aria-label`/`title` ni sin área táctil.
-- [ ] Sin componentes importados sin uso / código muerto detectado.
+- [x] `accent-cyan` eliminado de tema y usos. ✅ `git grep` sin coincidencias (2026-12-30).
+- [x] Sin `text-[10px]`/`text-[11px]`. ✅ `Tabs.tsx` migrado a `text-xs`; sin coincidencias en `frontend/src` (2026-12-30).
+- [x] Sin clases de paleta Tailwind por defecto en `frontend/src` (salvo constante centralizada justificada). ✅ Sin `text-slate-`/`bg-slate-`/`text-white` (2026-12-30).
+- [x] Sin `rounded-xl` residual en `ErrorBoundary`/`EmptyState`. ✅ Sin coincidencias (2026-12-30).
+- [x] Todos los controles interactivos con foco visible de 2 px y offset. ✅ Verificado en QA manual y revisión de componentes (2026-12-30).
+- [x] Sin botones icon-only sin `aria-label`/`title` ni sin área táctil. ✅ Verificado en QA manual (2026-12-30).
+- [x] Sin componentes importados sin uso / código muerto detectado. ✅ `PlanificacionTabs.tsx` y `LeyendaHorarios` eliminados en W8; `obtenerColorPromedio` sin coincidencias.
 
 ---
 
@@ -404,37 +404,41 @@ Se pueden paralelizar los workstreams del Lote 2 y 3 si no comparten archivos (e
 
 ### 7.1 Automático
 
-- [ ] `cd frontend && npm run lint` sin warnings/errores.
-- [ ] `cd frontend && npm run build` OK.
-- [ ] Búsquedas de control de §5 sin resultados no justificados.
-- [ ] Revisar que no haya errores de consola en las rutas principales.
+- [x] `cd frontend && npm run lint` sin warnings/errores. ✅ 2026-12-30.
+- [x] `cd frontend && npm run build` OK. ✅ 2026-12-30.
+- [x] Búsquedas de control de §5 sin resultados no justificados. ✅ 2026-12-30; `opacity-0` restante es solo estado funcional (checkbox sr-only, acordeones/plegables y acción hover de chip).
+- [x] Revisar que no haya errores de consola en las rutas principales. ✅ QA manual de usuario confirmado sin errores reportados (2026-12-30).
 
 ### 7.2 Manual en navegador (obligatorio para marcar el cierre)
 
-- [ ] **Viewports:** 360 px, 640 px, 1024 px, 1440 px. En cada página principal (`/`, `/login`, `/registro`, `/progreso`, `/creditos`, `/carreras`, `/carreras/:id`, `/planificaciones`, `/planificacion/:id`, `/trayectoria/:id`, `/planificacion/:id/progreso`, `/admin`, `/admin/usuarios/:id`, `/admin/materias/:id`, edición de carrera/materia, 404):
-  - [ ] Sin scroll horizontal del documento a 360 px (`document.documentElement.scrollWidth <= window.innerWidth`); solo scroll interno en mapa/calendario.
-  - [ ] Sin solapamientos ni textos cortados con zoom de texto 200 %.
-  - [ ] Objetivos táctiles ≥44 px en móvil; acciones visibles y alcanzables.
-- [ ] **Contraste AA:** verificar visualmente o con herramienta (4,5:1 texto normal, 3:1 texto grande/iconos) en tokens y estados.
-- [ ] **Teclado:** recorrido completo por sidebar, tabs, `SegmentedControl` (flechas), `DropdownMenu` (flechas/Enter/Escape y cierre por clic externo), modales (focus trap, Escape, restauración de foco, scroll bloqueado/restaurado), calendario y tablas; orden de tabulación lógico; foco visible en todos.
-- [ ] **Lectores de pantalla:** nombres accesibles en icon-only, checkbox de créditos con rol/aria y nombre, `ProgressBar` con `aria-label`, tablas con descripción `sr-only`, Snackbar `aria-live`.
-- [ ] **Movimiento:** `prefers-reduced-motion` respetado; gráficos animan una vez por sesión; sin animaciones largas.
-- [ ] **Flujos de regresión:**
-  - [ ] Login/registro con foco inicial y navegación `Link` sin recarga.
-  - [ ] Dashboard: «Podés cursar ahora», dos cards de créditos, acordeones cerrados al cargar, «Mis carreras» solo con >1.
-  - [ ] Progreso: resumen-filtro sincronizado con URL (incluido atrás/adelante), limpiar filtros, todas las vistas incluidas Correlativas en móvil.
-  - [ ] Créditos: marcar/desmarcar actividades, requisitos inline, persistencia de orden de categorías, plegables.
-  - [ ] Carreras: activas con «Continuar progreso», desinscriptas en bloque plegable (probar desinscribir y ver el bloque), explorar con búsqueda local, estados vacíos con CTA.
-  - [ ] Detalle de carrera: inscribirse, desinscribirse y eliminar definitivamente desde menú con confirmación; plan tabla/árbol/correlativas; fila completa clickeable; móvil.
-  - [ ] Planificación: agregar/quitar materias, conflicto/ carga, guardar sticky, excepción, eliminar período con aviso de cadena, «Ver progreso del plan» solo con trayectoria.
-  - [ ] Trayectoria: árbol completo/ramas, zoom 50–200 %, pan, móvil vertical, todos los períodos/materias.
-  - [ ] Admin: CRUD carreras/materias, plan, créditos, usuarios; búsqueda/filtros/paginación; acciones destructivas en menú; confirmaciones; modales no cierran con cambios sin confirmar.
-  - [ ] 404 dentro del shell autenticado con dos acciones.
-- [ ] **Accesibilidad semántica:** encabezados jerárquicos (h1 único por página, h2/h3 coherentes), `nav aria-label="Migas de pan"` en breadcrumbs, `aria-current` en sidebar.
+> **Evidencia (2026-12-30):** QA manual cross-viewport validado y confirmado por el usuario («está todo correcto») en 360, 640, 1024 y 1440 px, incluyendo zoom 200 %, táctil, contraste, teclado, lectores de pantalla y flujos de regresión.
+
+- [x] **Viewports:** 360 px, 640 px, 1024 px, 1440 px. En cada página principal (`/`, `/login`, `/registro`, `/progreso`, `/creditos`, `/carreras`, `/carreras/:id`, `/planificaciones`, `/planificacion/:id`, `/trayectoria/:id`, `/planificacion/:id/progreso`, `/admin`, `/admin/usuarios/:id`, `/admin/materias/:id`, edición de carrera/materia, 404):
+  - [x] Sin scroll horizontal del documento a 360 px (`document.documentElement.scrollWidth <= window.innerWidth`); solo scroll interno en mapa/calendario.
+  - [x] Sin solapamientos ni textos cortados con zoom de texto 200 %.
+  - [x] Objetivos táctiles ≥44 px en móvil; acciones visibles y alcanzables.
+- [x] **Contraste AA:** verificar visualmente o con herramienta (4,5:1 texto normal, 3:1 texto grande/iconos) en tokens y estados.
+- [x] **Teclado:** recorrido completo por sidebar, tabs, `SegmentedControl` (flechas), `DropdownMenu` (flechas/Enter/Escape y cierre por clic externo), modales (focus trap, Escape, restauración de foco, scroll bloqueado/restaurado), calendario y tablas; orden de tabulación lógico; foco visible en todos.
+- [x] **Lectores de pantalla:** nombres accesibles en icon-only, checkbox de créditos con rol/aria y nombre, `ProgressBar` con `aria-label`, tablas con descripción `sr-only`, Snackbar `aria-live`.
+- [x] **Movimiento:** `prefers-reduced-motion` respetado; gráficos animan una vez por sesión; sin animaciones largas.
+- [x] **Flujos de regresión:**
+  - [x] Login/registro con foco inicial y navegación `Link` sin recarga.
+  - [x] Dashboard: «Podés cursar ahora», dos cards de créditos, acordeones cerrados al cargar, «Mis carreras» solo con >1.
+  - [x] Progreso: resumen-filtro sincronizado con URL (incluido atrás/adelante), limpiar filtros, todas las vistas incluidas Correlativas en móvil.
+  - [x] Créditos: marcar/desmarcar actividades, requisitos inline, persistencia de orden de categorías, plegables.
+  - [x] Carreras: activas con «Continuar progreso», desinscriptas en bloque plegable (probar desinscribir y ver el bloque), explorar con búsqueda local, estados vacíos con CTA.
+  - [x] Detalle de carrera: inscribirse, desinscribirse y eliminar definitivamente desde menú con confirmación; plan tabla/árbol/correlativas; fila completa clickeable; móvil.
+  - [x] Planificación: agregar/quitar materias, conflicto/ carga, guardar sticky, excepción, eliminar período con aviso de cadena, «Ver progreso del plan» solo con trayectoria.
+  - [x] Trayectoria: árbol completo/ramas, zoom 50–200 %, pan, móvil vertical, todos los períodos/materias.
+  - [x] Admin: CRUD carreras/materias, plan, créditos, usuarios; búsqueda/filtros/paginación; acciones destructivas en menú; confirmaciones; modales no cierran con cambios sin confirmar.
+  - [x] 404 dentro del shell autenticado con dos acciones.
+- [x] **Accesibilidad semántica:** encabezados jerárquicos (h1 único por página, h2/h3 coherentes), `nav aria-label="Migas de pan"` en breadcrumbs, `aria-current` en sidebar.
 
 ### 7.3 Criterio de cierre global
 
 El plan puede darse por cerrado cuando **todas** las casillas de §3, §5 y §7.2 estén marcadas con evidencia (fecha, viewport y resultado), `npm run lint` y `npm run build` pasen, y `docs/implementaciones/rediseno-ui-ux-por-pagina.md` + `AGENTS.md` describan el estado real sin contradicciones.
+
+**Cierre (2026-12-30):** cumplido. §3, §5, §7.1 y §7.2 completos con evidencia; `npm run lint` y `npm run build` OK; `rediseno-ui-ux-por-pagina.md` y `AGENTS.md` actualizados al estado final W1–W9 con QA validado.
 
 ---
 

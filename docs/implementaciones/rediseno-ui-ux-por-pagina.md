@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W7** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W8–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
+> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W9** completado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA manual cross-viewport validado y confirmado por el usuario (360/640/1024/1440, zoom 200 %, teclado, lectores de pantalla y flujos de regresión); ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -471,7 +471,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - No aparece la palabra «Vacío» 42 veces.
 - En 360 px se puede asignar una materia sin scroll horizontal del documento.
 
-**Implementación (W8, 2026-12-30).** «Ver progreso del plan» usa `variant="outline"` y solo se muestra si la planificación pertenece a una trayectoria. Las acciones destructivas y de gestión siguen únicamente en el `DropdownMenu`; la barra sticky aparece solo con `dirty` (sin banner `opacity-0`). Al quitar una materia sin impacto futuro se muestra un Snackbar con acción «Deshacer» que restaura celdas, materias disponibles, `removidas` y `dirty`; si hubo otro cambio posterior, la acción no pisa ese cambio. El Snackbar se eleva sobre la barra sticky sin bloquear sus botones (contenedor `pointer-events-none`, cards `pointer-events-auto` y offset `bottom-24` en el contenedor, no por notificación; notificaciones apiladas con `gap-3` compacto). Si la quita impacta planificaciones futuras se conserva el modal de confirmación en cascada. Se revisó el calendario: celdas vacías con `+` tenue sin «Vacío», `codigo-chip`, `ResumenCarga` de tres filas, modal móvil «Agregar materia» y tabs por día; sin regresiones detectadas en código (QA visual final pendiente §7.2 del plan de cierre).
+**Implementación (W8, 2026-12-30).** «Ver progreso del plan» usa `variant="outline"` y solo se muestra si la planificación pertenece a una trayectoria. Las acciones destructivas y de gestión siguen únicamente en el `DropdownMenu`; la barra sticky aparece solo con `dirty` (sin banner `opacity-0`). Al quitar una materia sin impacto futuro se muestra un Snackbar con acción «Deshacer» que restaura celdas, materias disponibles, `removidas` y `dirty`; si hubo otro cambio posterior, la acción no pisa ese cambio. El Snackbar se eleva sobre la barra sticky sin bloquear sus botones (contenedor `pointer-events-none`, cards `pointer-events-auto` y offset `bottom-24` en el contenedor, no por notificación; notificaciones apiladas con `gap-3` compacto). Si la quita impacta planificaciones futuras se conserva el modal de confirmación en cascada. Se revisó el calendario: celdas vacías con `+` tenue sin «Vacío», `codigo-chip`, `ResumenCarga` de tres filas, modal móvil «Agregar materia» y tabs por día; sin regresiones detectadas en código ni en QA visual final (validado 2026-12-30).
 
 ### 7.9 Detalle de trayectoria (`TrayectoriaPage`, `ArbolTrayectoria`)
 
@@ -618,7 +618,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 | **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos; dashboard «Tu próximo paso», auth de dos columnas, resumen/filtros, fichas responsive y categorías con controles accesibles | L | F1 |
 | **F3. Planificación** ✅ | Hub Planificación con redirect, `PlanificacionPage`, calendario, `TrayectoriaPage`, trayectoria vertical/horizontal y `PlanViewer`; rutas unificadas, timeline, zoom y vistas compartidas implementadas | L | F1 |
 | **F4. Catálogo y admin** ✅ | Carreras, detalle de carrera, administración, edición y detalles; CRUD, `PageHeader`, `DropdownMenu`, cards/fichas responsive, tablas admin y detalle de materias/usuarios adaptado | L | F1 |
-| **F5. Pasada móvil y QA** ✅ | Responsive y QA implementados: fichas en tablas densas de Progreso y Plan por debajo de `xl` (grillas de cards desde `lg`), buscadores/filtros apilables, objetivos táctiles, modales sheet/paginador, skip link, safe areas, `prefers-reduced-motion`, contraste, 360 px, zoom 200 % y recorrido por teclado/táctil. En trayectorias móviles se usa cadena vertical en lugar de lienzo arrastrable. QA manual cross-viewport pendiente de re-ejecutar tras W1–W4 (ver nota §9.2) | M | F2–F4 |
+| **F5. Pasada móvil y QA** ✅ | Responsive y QA implementados: fichas en tablas densas de Progreso y Plan por debajo de `xl` (grillas de cards desde `lg`), buscadores/filtros apilables, objetivos táctiles, modales sheet/paginador, skip link, safe areas, `prefers-reduced-motion`, contraste, 360 px, zoom 200 % y recorrido por teclado/táctil. En trayectorias móviles se usa cadena vertical en lugar de lienzo arrastrable. QA manual cross-viewport re-ejecutado y validado tras W1–W9 (2026-12-30) | M | F2–F4 |
 
 Notas de secuenciación:
 
@@ -648,7 +648,7 @@ Notas de secuenciación:
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
 
-> **Nota (2026-12-30):** tras aplicar W1–W8 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`, detalles de usuario/materia, edición y modales, Planificación/Trayectoria/Progreso simulado) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W9.
+> **Nota (2026-12-30):** tras aplicar W1–W9 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`, detalles de usuario/materia, edición y modales, Planificación/Trayectoria/Progreso simulado y cierre documental) se verificó `npm run lint` + `npm run build` y se validó el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %), confirmado por el usuario. El plan de cierre queda cerrado.
 
 ---
 
@@ -690,7 +690,7 @@ Notas de secuenciación:
 - [x] Las vistas semánticas de progreso y plan incluyen descripción oculta y labels asociados.
 - [x] Login/Registro usan el nuevo layout y `Link` de React Router.
 - [x] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
-- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W7; QA final y W8–W9 pendientes).
+- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W9; QA manual cross-viewport validado 2026-12-30).
 
 ---
 

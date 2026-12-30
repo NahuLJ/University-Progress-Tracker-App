@@ -45,7 +45,7 @@ export function Tabs<T extends string>({ tabs, active, onChange, ariaLabel, clas
                         <div className="flex items-center justify-between w-full px-2 pb-1">
                             <span className="text-sm text-text-muted truncate">{tab.label}</span>
                             {tab.count !== undefined && (
-                                <span className="text-[10px] text-bg-page rounded-full bg-accent-primary px-1.5 py-0.5">
+                                <span className="text-xs text-bg-page rounded-full bg-accent-primary px-1.5 py-0.5">
                                     {tab.count}
                                 </span>
                             )}
