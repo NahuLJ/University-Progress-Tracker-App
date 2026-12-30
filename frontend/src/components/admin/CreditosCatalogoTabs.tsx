@@ -26,14 +26,15 @@ export function CreditosCatalogoTabs() {
     };
 
     return (
-        <div className="space-y-5">
-            <Tabs
-                tabs={TABS}
-                active={tab}
-                onChange={handleTabChange}
-                ariaLabel="Catálogo de créditos"
-                className="mb-4"
-            />
+        <div>
+            <div className="px-4 pt-4 sm:px-5 sm:pt-4">
+                <Tabs
+                    tabs={TABS}
+                    active={tab}
+                    onChange={handleTabChange}
+                    ariaLabel="Catálogo de créditos"
+                />
+            </div>
 
             {tab === 'categorias' && <CreditosCatalogoCategoriasTab />}
             {tab === 'actividades' && <CreditosCatalogoActividadesTab />}

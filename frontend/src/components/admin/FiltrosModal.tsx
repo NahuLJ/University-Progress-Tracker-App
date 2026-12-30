@@ -6,7 +6,6 @@ import { Select } from '../ui/Select';
 export interface FiltrosState {
     sortBy: string;
     sortOrder: 'ASC' | 'DESC';
-    incluirInactivos: boolean;
 }
 
 interface FiltrosModalProps {
@@ -15,32 +14,28 @@ interface FiltrosModalProps {
     onApply: (filters: FiltrosState) => void;
     sortOptions: { value: string; label: string }[];
     defaultValues?: FiltrosState;
-    incluirLabel?: string;
 }
 
-export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultValues, incluirLabel = 'Incluir inactivas' }: FiltrosModalProps) {
+export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultValues }: FiltrosModalProps) {
     const [sortBy, setSortBy] = useState(defaultValues?.sortBy ?? 'nombre');
     const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC'>(defaultValues?.sortOrder ?? 'ASC');
-    const [incluirInactivos, setIncluirInactivos] = useState(defaultValues?.incluirInactivos ?? false);
 
     useEffect(() => {
         if (isOpen) {
             setSortBy(defaultValues?.sortBy ?? 'nombre');
             setSortOrder(defaultValues?.sortOrder ?? 'ASC');
-            setIncluirInactivos(defaultValues?.incluirInactivos ?? false);
         }
     }, [isOpen, defaultValues]);
 
     const handleApply = () => {
-        onApply({ sortBy, sortOrder, incluirInactivos });
+        onApply({ sortBy, sortOrder });
         onClose();
     };
 
     const handleClear = () => {
         setSortBy('nombre');
         setSortOrder('ASC');
-        setIncluirInactivos(false);
-        onApply({ sortBy: 'nombre', sortOrder: 'ASC', incluirInactivos: false });
+        onApply({ sortBy: 'nombre', sortOrder: 'ASC' });
         onClose();
     };
 
@@ -63,18 +58,6 @@ export function FiltrosModal({ isOpen, onClose, onApply, sortOptions, defaultVal
                             </option>
                         ))}
                     </Select>
-                </div>
-                <div className="flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        id="incluirInactivos"
-                        checked={incluirInactivos}
-                        onChange={(e) => setIncluirInactivos(e.target.checked)}
-                        className="rounded bg-bg-surface-secondary border-hairline text-accent-text"
-                    />
-                    <label htmlFor="incluirInactivos" className="text-sm text-text-subtle">
-                        {incluirLabel}
-                    </label>
                 </div>
                 <div className="flex justify-end gap-3 pt-2">
                     <Button variant="ghost" onClick={handleClear}>Limpiar</Button>

@@ -2,13 +2,21 @@
 
 > **Estado de implementación:** ✅ Completa. Módulo para gestión del catálogo académico
 > accedido vía nav `Admin` (ruta `/admin`, privada). `AdminPage` orquesta 4 tabs (Carreras /
-> Materias / Créditos / Usuarios) con `CrearCarreraModal`, `CrearMateriaModal`. Las tablas
-> (`TablaCarreras`, `TablaMaterias`, `TablaUsuarios`) persisten tab activo, página y límite en
-> `localStorage`.
-> Cada fila se renderiza como **card independiente** (no `<table>`) con `badge badge-info`
-> para códigos, `badge` para metadatos y botones de acción con `hover:bg-bg-surface-secondary`.
+> Materias / Créditos / Usuarios) con `CrearCarreraModal`, `CrearMateriaModal`. El tab activo
+> persiste en `localStorage` (`admin-tab`) y la página/límite en la URL (`page`, `limit`).
+> Cada sección usa un panel `Card padding="none"` + `CardBody padding="none"` con el componente
+> compartido `Toolbar` (`Toolbar` + `ToolbarSearch`) con la búsqueda a la izquierda, filtros y CTA
+> a la derecha (sin títulos de sección redundantes con los tabs), y `DataTable`
+> (`components/ui/DataTable.tsx`) para el listado: tabla semántica (`role="table"` +
+> `aria-label`, encabezado `sticky top-0` en `lg+`, cabecera de acciones `sr-only`) con filas
+> hover y acciones al final en `DropdownMenu`; por debajo de `lg` cada fila se convierte en ficha
+> apilada con `flex-wrap`/`break-words`. Las listas incluyen inactivas por defecto
+> (`incluirInactivos: true`) y el badge de estado `Activa/Inactiva` (o `Activo/Inactivo` en
+> Usuarios) se muestra siempre que el dato exista. `FiltrosModal` solo gestiona ordenamiento. Los
+> estados vacíos usan `EmptyState` compacto con CTA contextual y los errores mantienen `QueryError`
+> + reintento.
 > El código de materia usa `<Badge variant="info">` (badge info).
-> El nombre de la fila **no es clickeable**; la navegación al detalle es solo por botón "Ver".
+> El nombre de la fila **no es clickeable**; la navegación al detalle es solo desde el menú de acciones ("Ver detalle").
 > Usa `useAdminCarreras`/`useAdminMaterias` (React Query) sobre los servicios
 > `carrerasService`/`materiasAdminService`. Verificado end-to-end contra el backend.
 > El tab **Créditos** gestiona el catálogo global de categorías y actividades con borrado lógico
@@ -91,24 +99,28 @@ MainLayout
 └── AdminPage
     ├── Header "Administración académica" + descripción
     ├── AdminTabs (Carreras | Materias | Créditos | Usuarios) — tab activo persistido en localStorage
-    ├── [Tab Carreras]      Card + botón "Nueva carrera" → CrearCarreraModal
-    │                        └── TablaCarreras (page + limit persistidos en localStorage)
-    ├── [Tab Materias]      Card + botón "Nueva materia" → CrearMateriaModal
-    │                        └── TablaMaterias (page + limit persistidos en localStorage)
-    ├── [Tab Créditos]      Card → CreditosCatalogoTabs (sub-tab en localStorage `admin-creditos-tab`)
-    │                        ├── [Categorías] CreditosCatalogoCategoriasTab
-    │                        │                  ├── CreditoCategoriaModal (crear/editar)
-    │                        │                  └── Modal de confirmación de baja (Alert warning)
-    │                        └── [Actividades] CreditosCatalogoActividadesTab
-    │                                           ├── CreditoActividadModal (crear/editar)
-    │                                           └── Modal de confirmación de baja (Alert warning)
-    ├── [Tab Usuarios]      Card → TablaUsuarios (page + limit persistidos en localStorage)
-    │                        ├── Búsqueda + FiltrosModal (incluirLabel "Incluir usuarios inactivos")
-    │                        ├── Fila: avatar inicial, nombre, email, fecha de registro, totalCarreras,
-    │                        │          badge Activo/Inactivo
-    │                        ├── Acciones: Ver → /admin/usuarios/:id · Editar (modal nombre)
-    │                        │              Desactivar (modal confirmación) / Restaurar
-    │                        └── Modal de edición de nombre (Input, minLength 2)
+    ├── [Tab Carreras]      Card padding="none" → CardBody padding="none"
+    │                        └── TablaCarreras: Toolbar (búsqueda, Filtrar a la izquierda, CTA "Nueva carrera"
+    │                            → CrearCarreraModal) + DataTable + Paginador (page/limit en URL)
+    ├── [Tab Materias]      Card padding="none" → CardBody padding="none"
+    │                        └── TablaMaterias: Toolbar (búsqueda, Filtrar a la izquierda, CTA "Nueva materia"
+    │                            → CrearMateriaModal) + DataTable + Paginador (page/limit en URL)
+    ├── [Tab Créditos]      Card padding="none" → CardBody padding="none"
+    │                        └── CreditosCatalogoTabs (sub-tab en localStorage `admin-creditos-tab`)
+    │                            ├── [Categorías] CreditosCatalogoCategoriasTab: Toolbar + DataTable
+    │                            │                  ├── CreditoCategoriaModal (crear/editar)
+    │                            │                  └── Modales de confirmación de baja/restauración
+    │                            └── [Actividades] CreditosCatalogoActividadesTab: Toolbar + DataTable
+    │                                               ├── CreditoActividadModal (crear/editar)
+    │                                               └── Modal de confirmación de baja
+    ├── [Tab Usuarios]      Card padding="none" → CardBody padding="none"
+    │                        └── TablaUsuarios: Toolbar (búsqueda, Filtrar a la izquierda) + DataTable + Paginador
+    │                            ├── FiltrosModal (ordenamiento; inactivos siempre incluidos)
+    │                            ├── Fila: avatar inicial, nombre, email, fecha de registro, totalCarreras,
+    │                            │          badge Activo/Inactivo siempre visible
+    │                            ├── Acciones: Ver detalle → /admin/usuarios/:id · Editar nombre (modal)
+    │                            │              Desactivar (modal confirmación) / Restaurar
+    │                            └── Modal de edición de nombre (Input, minLength 2)
     ├── CrearCarreraModal · CrearMateriaModal
 ```
 
@@ -119,10 +131,10 @@ MainLayout
 > `useUsuarioDetalle` (queries perfil/activas/inactivas/disponibles + mutations de inscripciones).
 
 > **Persistencia:** `AdminPage` lee/escribe el tab activo en `localStorage` bajo clave
-> `admin-tab`. `TablaCarreras` persiste `page` (`admin-carreras-page`) y `limit`
-> (`admin-carreras-limit`). `TablaMaterias` persiste `page` (`admin-materias-page`) y
-> `limit` (`admin-materias-limit`). Al volver de una página de detalle, la última página
-> y el tamaño de página se restauran automáticamente.
+> `admin-tab` (y el parámetro `tab` de la URL). `TablaCarreras`, `TablaMaterias` y
+> `TablaUsuarios` persisten `page` y `limit` en los search params de la URL (`page`, `limit`;
+> defaults 1 y 20). Al volver de una página de detalle, la última página y el tamaño de página
+> se restauran automáticamente.
 > `CarreraEditPage` persiste su tab activo en `localStorage` bajo clave `carrera-edit-tab`
 > (validado contra `TabKey`, se guarda al cambiar).
 > El debounce de búsqueda usa `search === debouncedSearch` (en lugar del patrón `isFirstRender`)

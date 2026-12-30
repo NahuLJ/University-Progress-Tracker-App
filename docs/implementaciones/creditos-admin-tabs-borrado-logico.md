@@ -498,39 +498,48 @@ Mutations (todas notifican success/error):
 #### `CreditosCatalogoTabs.tsx`
 
 Sub-tabs **Categorías | Actividades** (patrón de `AdminTabs`), persistidos en
-`localStorage` bajo `admin-creditos-tab`. Renderiza las dos tablas.
+`localStorage` bajo `admin-creditos-tab` (y parámetro `creditosTab` de la URL). Renderiza las dos
+tablas. Desde W6 (2026-12-30) cada sub-tab usa el panel `Card padding="none"` + `CardBody padding="none"`
+de `AdminPage` y los componentes compartidos `Toolbar`/`ToolbarSearch` y `DataTable`
+(`frontend/src/components/ui/`).
 
 #### `CreditosCatalogoCategoriasTab.tsx`
 
-- Card con header "Categorías de créditos" + botón "Nueva categoría" (abre `CreditoCategoriaModal` en modo crear).
-- Búsqueda con debounce (300ms) sobre `nombre`/`descripcion`.
-- Lista de filas como cards (`bg-bg-surface-secondary/30 border border-hairline rounded-md`):
-  - Nombre + `<Badge variant={activo ? 'success' : 'danger'}>{activo ? 'Activa' : 'Inactiva'}</Badge>` (badge siempre, no solo con filtro).
+- `Toolbar` con búsqueda a la izquierda con debounce (300 ms) sobre `nombre`/`descripcion` y
+  CTA "Nueva categoría" (abre `CreditoCategoriaModal` en modo crear) a la derecha.
+- `DataTable` semántico (`role="table"` + `aria-label`, encabezado sticky en `lg+`, filas hover,
+  acciones al final) que en móvil se convierte en fichas apiladas con `flex-wrap`/`break-words`:
+  - Categoría: nombre + `<Badge variant={activo ? 'success' : 'danger'}>{activo ? 'Activa' : 'Inactiva'}</Badge>` (badge siempre, no solo con filtro).
   - Descripción (si existe, `text-text-muted`).
-  - Cantidad de actividades activas/inactivas (contar de `['creditos','actividades']`).
-  - Acciones: icono `edit` (abre modal edición), y toggle `delete`/`restore` (igual que `TablaMaterias`,
-  pero el `restore` abre un **modal de confirmación** con checkbox "Restaurar también las N actividades
-  inactivas"; solo la categoría se restaura si no se marca).
-- Modal de confirmación de baja (`Alert` tipo warning):
+  - Actividades: total + activas/inactivas (contar de `['creditos','actividades']`).
+  - Acciones en `DropdownMenu` con etiquetas completas: «Editar categoría» (abre modal edición) y
+    «Desactivar categoría» / «Restaurar categoría» (el `restore` abre un **modal de confirmación**
+    con checkbox "Restaurar también las N actividades inactivas"; solo la categoría se restaura si
+    no se marca).
+- Estado vacío con `EmptyState` compacto y acción contextual («Nueva categoría» o «Limpiar búsqueda»);
+  error de carga con `QueryError` + reintento.
+- Modal de confirmación de baja (explica que el progreso no se borra):
 
-> "Se marcará la categoría **{nombre}** como inactiva junto con todas sus actividades. El catálogo
-> seguirá conservándose, el progreso de los usuarios **no se borra** y las carreras que ya la usan la
-> conservan. Podés restaurarla después desde esta misma lista."
+> "Se marcará la categoría **{nombre}** como inactiva junto con todas sus actividades. El progreso
+> de los usuarios no se borra y las carreras que ya la usan la conservan. Mientras esté inactiva no
+> aparece para los usuarios ni suma créditos. Podés restaurarla después desde esta misma lista."
 
 - Botón `variant="danger"` para confirmar.
 
 #### `CreditosCatalogoActividadesTab.tsx`
 
-- Card con header "Actividades de créditos" + botón "Nueva actividad" (abre `CreditoActividadModal` en modo crear).
-- Filtros: búsqueda debounce (`nombre`) + `Select` de categoría (todas, incluyendo inactivas).
-- Lista de filas:
-  - Nombre (sin tachado) + badge `+{creditos} créditos` (`Badge variant="info"`) + `<Badge>` de activo/inactivo.
-  - Categoría (chip/`text-text-muted`).
-  - Acciones: `edit` (modal), `delete`/`restore` (toggle).
-- Modal de confirmación de baja:
+- `Toolbar` con búsqueda a la izquierda con debounce (`nombre`), `Select` de categoría (todas,
+  incluyendo inactivas) y CTA "Nueva actividad" a la derecha (abre `CreditoActividadModal` en modo crear).
+- `DataTable` agrupado por categoría (inactivas al final, orden estable):
+  - Actividad: nombre (sin tachado) + badge `+{creditos} créditos` (`Badge variant="info"`) + `<Badge>` de activo/inactivo.
+  - Acciones en `DropdownMenu`: «Editar actividad», «Desactivar actividad» / «Restaurar actividad».
+- Estado vacío con `EmptyState` compacto y acción contextual: «Nueva actividad», «Limpiar filtros»
+  o «Crear una categoría» (enlace a la sub-tab Categorías cuando no hay categorías activas).
+- Modal de confirmación de baja (explica que el progreso no se borra):
 
-> "Se marcará la actividad **{nombre}** como inactiva. El progreso de los usuarios **no se borra** y
-> las carreras que ya la usan la conservan. Podés restaurarla después."
+> "Se marcará la actividad **{nombre}** como inactiva. El progreso de los usuarios no se borra y
+> las carreras que ya la usan la conservan. Mientras esté inactiva no aparece para los usuarios ni
+> suma créditos. Podés restaurarla después desde esta misma lista."
 
 #### `CreditoCategoriaModal.tsx` y `CreditoActividadModal.tsx`
 
@@ -546,29 +555,30 @@ proyecto (estado local `useState`, no RHF):
 
 ### 5.4 Integración en `/admin`
 
-`frontend/src/components/admin/AdminTabs.tsx`:
+`frontend/src/components/admin/AdminTabs.tsx` (W6: contadores por sección con totales reales):
 
 ```typescript
-export type TabKey = 'carreras' | 'materias' | 'creditos';
+export type TabKey = 'carreras' | 'materias' | 'creditos' | 'usuarios';
 
 const TABS = [
   { key: 'carreras', label: 'Carreras' },
   { key: 'materias', label: 'Materias' },
   { key: 'creditos', label: 'Créditos' },
+  { key: 'usuarios', label: 'Usuarios' },
 ];
 ```
 
-`frontend/src/pages/AdminPage.tsx`: importa `TabKey` (exportado de `AdminTabs`) y agrega:
+`frontend/src/pages/AdminPage.tsx` (W6: panel único `Card padding="none"` + `CardBody padding="none"`):
 
 ```tsx
 {tab === 'creditos' && (
-  <Card className="p-6">
-    <CreditosCatalogoTabs />
+  <Card padding="none">
+    <CardBody padding="none"><CreditosCatalogoTabs /></CardBody>
   </Card>
 )}
 ```
 
-El subtítulo de la página puede ampliarse: "Gestioná el catálogo de carreras, materias, créditos y correlativas."
+El subtítulo de la página es: "Gestioná el catálogo de carreras, materias, créditos, correlativas y usuarios."
 
 ### 5.5 UX adicional (opcional pero recomendado)
 

@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useAdminCreditosCatalogo } from '../../hooks/useAdminCreditosCatalogo';
-import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
+import { ButtonLink } from '../ui/ButtonLink';
 import { Badge } from '../ui/Badge';
 import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
+import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
+import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { EmptyState } from '../common/EmptyState';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
 import { CreditoActividadModal } from './CreditoActividadModal';
@@ -60,6 +63,14 @@ export function CreditosCatalogoActividadesTab() {
         }))
         .filter((grupo) => grupo.actividades.length > 0);
 
+    const hayFiltros = Boolean(debouncedSearch) || categoriaFiltro !== 0;
+
+    const limpiarFiltros = () => {
+        setSearch('');
+        setDebouncedSearch('');
+        setCategoriaFiltro(0);
+    };
+
     const abrirCrear = () => {
         crearActividad.reset();
         actualizarActividad.reset();
@@ -79,102 +90,172 @@ export function CreditosCatalogoActividadesTab() {
         });
     };
 
+    const renderAcciones = (actividad: ActividadCredito) => (
+        <DropdownMenu
+            triggerLabel={`Acciones para ${actividad.nombre}`}
+            items={[
+                { label: 'Editar actividad', icon: 'edit', onSelect: () => abrirEditar(actividad) },
+                actividad.activo
+                    ? { label: 'Desactivar actividad', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(actividad) }
+                    : { label: 'Restaurar actividad', icon: 'restore', onSelect: () => restaurarActividad.mutate(actividad.actividadCreditoId) },
+            ]}
+        />
+    );
+
+    const columns: DataTableColumn<ActividadCredito>[] = [
+        {
+            key: 'actividad',
+            header: 'Actividad',
+            render: (actividad) => (
+                <span className="break-words font-medium text-text-default">{actividad.nombre}</span>
+            ),
+        },
+        {
+            key: 'creditos',
+            header: 'Créditos',
+            render: (actividad) => (
+                <Badge variant="info" size="sm">
+                    +{actividad.creditos} créditos
+                </Badge>
+            ),
+        },
+        {
+            key: 'estado',
+            header: 'Estado',
+            render: (actividad) => (
+                <Badge variant={actividad.activo ? 'success' : 'danger'} size="sm">
+                    {actividad.activo ? 'Activa' : 'Inactiva'}
+                </Badge>
+            ),
+        },
+    ];
+
+    const emptyAction = hayFiltros ? (
+        <Button variant="outline" size="sm" onClick={limpiarFiltros}>
+            Limpiar filtros
+        </Button>
+    ) : categoriasActivas.length > 0 ? (
+        <Button size="sm" onClick={abrirCrear}>
+            Nueva actividad
+        </Button>
+    ) : (
+        <ButtonLink
+            to="/admin?tab=creditos&creditosTab=categorias"
+            variant="outline"
+            size="sm"
+        >
+            Crear una categoría
+        </ButtonLink>
+    );
+
+    const emptyDescription = hayFiltros
+        ? 'Probá con otra búsqueda o limpiá los filtros aplicados.'
+        : categoriasActivas.length === 0
+          ? 'Creá una categoría primero para poder agregar actividades.'
+          : 'Todavía no hay actividades cargadas. Creá la primera para empezar.';
+
     return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-                <div className="relative flex-1 max-w-sm">
-                    <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input
-                        type="search"
-                        aria-label="Buscar actividades por nombre"
-                        name="buscar-actividades-credito"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Buscar actividades por nombre…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="input pl-10"
-                    />
+        <>
+            <Toolbar
+                actions={
+                    <Button
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        onClick={abrirCrear}
+                        disabled={categoriasActivas.length === 0}
+                    >
+                        Nueva actividad
+                    </Button>
+                }
+            >
+                <ToolbarSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar actividades por nombre…"
+                    ariaLabel="Buscar actividades por nombre"
+                    name="buscar-actividades-credito"
+                />
+                <div className="w-full sm:w-48">
+                    <Select
+                        aria-label="Filtrar por categoría"
+                        name="categoriaFiltro"
+                        value={categoriaFiltro}
+                        onChange={(e) => setCategoriaFiltro(Number(e.target.value))}
+                    >
+                        <option value={0}>Todas las categorías</option>
+                        {categoriasOrdenadas.map((c) => (
+                            <option key={c.categoriaCreditoId} value={c.categoriaCreditoId}>
+                                {c.nombre} {c.activo ? '' : '(inactiva)'}
+                            </option>
+                        ))}
+                    </Select>
                 </div>
-                <Button size="sm" onClick={abrirCrear} disabled={categoriasActivas.length === 0}>
-                    Nueva actividad
-                </Button>
-            </div>
+            </Toolbar>
 
-            <div className="max-w-xs">
-                <Select
-                    label="Categoría"
-                    name="categoriaFiltro"
-                    value={categoriaFiltro}
-                    onChange={(e) => setCategoriaFiltro(Number(e.target.value))}
-                >
-                    <option value={0}>Todas las categorías</option>
-                    {categoriasOrdenadas.map((c) => (
-                        <option key={c.categoriaCreditoId} value={c.categoriaCreditoId}>
-                            {c.nombre} {c.activo ? '' : '(inactiva)'}
-                        </option>
-                    ))}
-                </Select>
-            </div>
-
-            {categoriasActivas.length === 0 && (
-                <p className="text-sm text-text-muted">
-                    Creá una categoría primero para poder agregar actividades.
-                </p>
-            )}
-
-            {actividadesQuery.isLoading && <LoadingSpinner />}
+            {actividadesQuery.isLoading && <LoadingSpinner className="py-8" />}
             {actividadesQuery.isError && (
-                <QueryError error={actividadesQuery.error} onRetry={() => actividadesQuery.refetch()} />
+                <div className="p-4 sm:p-5">
+                    <QueryError error={actividadesQuery.error} onRetry={() => actividadesQuery.refetch()} />
+                </div>
             )}
 
-            <div className="space-y-5">
-                {grupos.map(({ categoria, actividades: grupoActividades }) => (
-                    <div key={categoria.categoriaCreditoId}>
-                        <p className="label mb-2 flex items-center gap-2 normal-case">
-                            <span className={categoria.activo ? 'text-status-celeste' : 'text-text-muted'}>
-                                {categoria.nombre}
-                            </span>
-                            <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">
-                                {categoria.activo ? 'Activa' : 'Inactiva'}
-                            </Badge>
-                        </p>
-                        <div className="space-y-2">
-                            {grupoActividades.map((actividad) => (
-                                <div
-                                    key={actividad.actividadCreditoId}
-                                    className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4 hover:bg-bg-surface-secondary/60 transition-colors"
+            {actividadesQuery.data && (
+                <div>
+                    {grupos.map(({ categoria, actividades: grupoActividades }) => (
+                        <section key={categoria.categoriaCreditoId} aria-label={`Actividades de ${categoria.nombre}`}>
+                            <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
+                                <h3
+                                    className={`text-sm font-semibold ${
+                                        categoria.activo ? 'text-status-celeste' : 'text-text-muted'
+                                    }`}
                                 >
-                                    <div className="flex-1 min-w-0 flex items-center gap-3">
-                                        <span className="text-sm font-medium text-text-default truncate">
+                                    {categoria.nombre}
+                                </h3>
+                                <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">
+                                    {categoria.activo ? 'Activa' : 'Inactiva'}
+                                </Badge>
+                            </div>
+                            <DataTable
+                                rows={grupoActividades}
+                                columns={columns}
+                                rowKey={(actividad) => actividad.actividadCreditoId}
+                                ariaLabel={`Actividades de ${categoria.nombre}`}
+                                gridTemplate="grid-cols-[minmax(0,1fr)_8rem_7rem_2.5rem]"
+                                actions={renderAcciones}
+                                renderMobileCard={(actividad) => (
+                                    <div className="flex flex-col gap-3">
+                                        <span className="break-words text-sm font-medium text-text-default">
                                             {actividad.nombre}
                                         </span>
-                                        <Badge variant="info" size="sm">+{actividad.creditos} créditos</Badge>
-                                        <Badge variant={actividad.activo ? 'success' : 'danger'} size="sm">
-                                            {actividad.activo ? 'Activa' : 'Inactiva'}
-                                        </Badge>
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <Badge variant="info" size="sm">
+                                                +{actividad.creditos} créditos
+                                            </Badge>
+                                            <Badge variant={actividad.activo ? 'success' : 'danger'} size="sm">
+                                                {actividad.activo ? 'Activa' : 'Inactiva'}
+                                            </Badge>
+                                        </div>
+                                        <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2">
+                                            {renderAcciones(actividad)}
+                                        </div>
                                     </div>
-
-                                    <div className="flex items-center shrink-0 border-l border-hairline pl-3">
-                                        <DropdownMenu
-                                            triggerLabel={`Acciones para ${actividad.nombre}`}
-                                            items={[
-                                                { label: 'Editar actividad', icon: 'edit', onSelect: () => abrirEditar(actividad) },
-                                                actividad.activo
-                                                    ? { label: 'Desactivar actividad', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(actividad) }
-                                                    : { label: 'Restaurar actividad', icon: 'restore', onSelect: () => restaurarActividad.mutate(actividad.actividadCreditoId) },
-                                            ]}
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+                                )}
+                            />
+                        </section>
+                    ))}
+                    {grupos.length === 0 && (
+                        <div className="p-4 sm:p-5">
+                            <EmptyState
+                                variant="compact"
+                                iconName="briefcase"
+                                title="No se encontraron actividades"
+                                description={emptyDescription}
+                                action={emptyAction}
+                            />
                         </div>
-                    </div>
-                ))}
-                {grupos.length === 0 && (
-                    <div className="py-8 text-center text-text-muted">No se encontraron actividades</div>
-                )}
-            </div>
+                    )}
+                </div>
+            )}
 
             <CreditoActividadModal
                 key={
@@ -225,6 +306,6 @@ export function CreditosCatalogoActividadesTab() {
                     </div>
                 </div>
             </Modal>
-        </div>
+        </>
     );
 }

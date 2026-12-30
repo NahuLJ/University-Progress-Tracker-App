@@ -12,12 +12,8 @@ const TABS: TabItem<TabKey>[] = [
     { key: 'usuarios', label: 'Usuarios' },
 ];
 
-function safeLength(data: any): number {
-    if (!data) return 0;
-    if (Array.isArray(data)) return data.length;
-    if (typeof data === 'object' && 'data' in data && Array.isArray(data.data)) return data.data.length;
-    if (typeof data === 'object' && 'length' in data) return data.length;
-    return 0;
+function totalFromPaginated(data: { total?: number } | undefined): number | undefined {
+    return typeof data?.total === 'number' ? data.total : undefined;
 }
 
 export function AdminTabs({
@@ -27,15 +23,18 @@ export function AdminTabs({
     active: TabKey;
     onChange: (key: TabKey) => void;
 }) {
-    const { listarCarreras } = useAdminCarreras();
-    const { listarMaterias } = useAdminMaterias();
-    const { listarUsuarios } = useAdminUsuarios();
+    const { listarCarreras } = useAdminCarreras({ incluirInactivos: true });
+    const { listarMaterias } = useAdminMaterias({ incluirInactivos: true });
+    const { listarUsuarios } = useAdminUsuarios({ incluirInactivos: true });
     const { categorias, actividades } = useAdminCreditosCatalogo();
 
-    const totalCarreras = safeLength(listarCarreras?.data?.data);
-    const totalMaterias = safeLength(listarMaterias?.data?.data);
-    const totalUsuarios = safeLength(listarUsuarios?.data?.data);
-    const totalCreditos = safeLength(categorias) + safeLength(actividades);
+    const totalCarreras = totalFromPaginated(listarCarreras.data);
+    const totalMaterias = totalFromPaginated(listarMaterias.data);
+    const totalUsuarios = totalFromPaginated(listarUsuarios.data);
+    const totalCreditos =
+        categorias.data && actividades.data
+            ? categorias.data.length + actividades.data.length
+            : undefined;
 
     // Update tab items with counts
     const tabsWithCounts: TabItem<TabKey>[] = TABS.map((tab) => {

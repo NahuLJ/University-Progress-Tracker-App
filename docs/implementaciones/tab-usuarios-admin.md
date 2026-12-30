@@ -6,6 +6,11 @@
 > **restauración**, de modo que el progreso de cada usuario **nunca se borre**.
 > Patrón de referencia: `docs/implementaciones/creditos-admin-tabs-borrado-logico.md` y el tab
 > existente de Carreras/Materias (`TablaCarreras`/`TablaMaterias`).
+> **Actualización W6 (2026-12-30):** el listado de usuarios usa `Toolbar` + `DataTable`, incluye
+> inactivos siempre (`incluirInactivos: true`), muestra el badge `Activo/Inactivo` siempre que el
+> dato exista y `FiltrosModal` solo gestiona ordenamiento (se quitó el checkbox «Incluir
+> inactivas»). La página/límite se persisten en la URL (`page`, `limit`), no en `localStorage`.
+> Las referencias a `incluirLabel`/`incluirInactivos` en §3.7 y §5.4 son históricas.
 
 ## 1. Problema
 
@@ -465,8 +470,8 @@ Clonar la estructura de `TablaMaterias.tsx`:
   - Avatar con inicial del nombre (círculo `bg-accent-primary/10 text-accent-primary`).
   - `nombre` (bold) + `email` debajo (`text-text-muted text-xs truncate`).
   - Badges: `formatearFecha(fechaRegistro)` (`badge badge-gray`), `totalCarreras` carreras
-    (`Badge variant="info"`), y badge Activo/Inactivo cuando `filters.incluirInactivos`
-    (`Badge variant={activo ? 'success' : 'danger'}`).
+    (`Badge variant="info"`), y badge Activo/Inactivo siempre visible
+    (`Badge variant={activo ? 'success' : 'danger'}`; W6).
   - Acciones (separadas por `border-l border-hairline pl-3`):
     - `ver` (opcional, fase 2): navega a `/admin/usuarios/:id`.
     - `edit`: abre modal de edición de nombre.

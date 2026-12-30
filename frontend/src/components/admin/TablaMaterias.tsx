@@ -5,6 +5,9 @@ import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Paginador } from '../ui/Paginador';
+import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
+import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { EmptyState } from '../common/EmptyState';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { Modal } from '../ui/Modal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
@@ -21,7 +24,16 @@ const SORT_OPTIONS = [
     { value: 'cargaHoraria-DESC', label: 'Carga horaria (mayor a menor)' },
 ];
 
-export function TablaMaterias() {
+const FILTROS_DEFAULT: FiltrosState = {
+    sortBy: 'nombre',
+    sortOrder: 'ASC',
+};
+
+interface TablaMateriasProps {
+    onCrear?: () => void;
+}
+
+export function TablaMaterias({ onCrear }: TablaMateriasProps) {
     const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -45,11 +57,7 @@ export function TablaMaterias() {
         setSearchParams(next, { replace: true });
     };
 
-    const [filters, setFilters] = useState<FiltrosState>({
-        sortBy: 'nombre',
-        sortOrder: 'ASC',
-        incluirInactivos: false,
-    });
+    const [filters, setFilters] = useState<FiltrosState>(FILTROS_DEFAULT);
     const [filtrosOpen, setFiltrosOpen] = useState(false);
     const [eliminarConfirm, setEliminarConfirm] = useState<MateriaAdminRow | null>(null);
 
@@ -70,7 +78,7 @@ export function TablaMaterias() {
     }, [search, debouncedSearch, setSearchParams]);
 
     const { listarMaterias, eliminarMateria, restaurarMateria } = useAdminMaterias(
-        { ...filters, search: debouncedSearch || undefined },
+        { ...filters, incluirInactivos: true, search: debouncedSearch || undefined },
         page,
         limit,
     );
@@ -87,91 +95,189 @@ export function TablaMaterias() {
     const handlePageChange = (p: number) => setPage(p);
     const handleLimitChange = (l: number) => setLimit(l);
 
-    return (
-        <div className="space-y-4 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input
-                        type="search"
-                        aria-label="Buscar materias por nombre o código"
-                        name="buscar-materias"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Buscar materias por nombre o código…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="input pl-10"
-                    />
+    const hayFiltros = Boolean(debouncedSearch);
+
+    const limpiarFiltros = () => {
+        setSearch('');
+        setDebouncedSearch('');
+        setFilters(FILTROS_DEFAULT);
+        setPage(1);
+    };
+
+    const renderAcciones = (materia: MateriaAdminRow) => (
+        <DropdownMenu
+            triggerLabel={`Acciones para ${materia.nombre}`}
+            items={[
+                { label: 'Ver detalle', to: `/admin/materias/${materia.materiaId}`, icon: 'ver' },
+                { label: 'Editar materia', to: `/admin/materias/${materia.materiaId}/editar`, icon: 'edit' },
+                materia.activo
+                    ? { label: 'Desactivar materia', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(materia) }
+                    : { label: 'Restaurar materia', icon: 'restore', onSelect: () => restaurarMateria.mutate(materia.materiaId) },
+            ]}
+        />
+    );
+
+    const columns: DataTableColumn<MateriaAdminRow>[] = [
+        {
+            key: 'materia',
+            header: 'Materia',
+            render: (materia) => (
+                <div className="flex min-w-0 items-center gap-3">
+                    <Badge variant="info" size="sm" className="shrink-0">
+                        {materia.codigo}
+                    </Badge>
+                    <span className="truncate font-medium text-text-default">{materia.nombre}</span>
                 </div>
-                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setFiltrosOpen(true)}>
-                    <Icon name="filter" className="w-4 h-4 mr-1" /> Filtrar
+            ),
+        },
+        {
+            key: 'carga',
+            header: 'Carga',
+            render: (materia) => (
+                <Badge variant="default" size="sm">
+                    {materia.cargaHoraria} horas
+                </Badge>
+            ),
+        },
+        {
+            key: 'creditos',
+            header: 'Créditos',
+            render: (materia) => (
+                <Badge variant="default" size="sm">
+                    {materia.creditos} créditos
+                </Badge>
+            ),
+        },
+        {
+            key: 'carreras',
+            header: 'Carreras',
+            render: (materia) => (
+                <Badge variant="info" size="sm">
+                    {materia.totalCarreras ?? 0} carreras
+                </Badge>
+            ),
+        },
+        {
+            key: 'estado',
+            header: 'Estado',
+            render: (materia) => (
+                <Badge variant={materia.activo ? 'success' : 'danger'} size="sm">
+                    {materia.activo ? 'Activa' : 'Inactiva'}
+                </Badge>
+            ),
+        },
+    ];
+
+    return (
+        <>
+            <Toolbar
+                actions={
+                    onCrear && (
+                        <Button size="sm" className="w-full sm:w-auto" onClick={onCrear}>
+                            Nueva materia
+                        </Button>
+                    )
+                }
+            >
+                <ToolbarSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar materias por nombre o código…"
+                    ariaLabel="Buscar materias por nombre o código"
+                    name="buscar-materias"
+                />
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => setFiltrosOpen(true)}
+                >
+                    <Icon name="filter" className="h-4 w-4" /> Filtrar
                 </Button>
-            </div>
+            </Toolbar>
 
-            {isLoading && <LoadingSpinner />}
-            {isError && <QueryError error={error} onRetry={() => refetch()} />}
-
-            {data && (
-                <div className="space-y-2">
-                    {data.data.map((materia: MateriaAdminRow) => (
-                        <div
-                            key={materia.materiaId}
-                            className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 transition-colors hover:bg-bg-surface-secondary/60 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4"
-                        >
-                            <div className="flex-1 min-w-0 flex items-center gap-4">
-                                <Badge variant="info" size="sm">{materia.codigo}</Badge>
-                                <span className="text-sm font-medium text-text-default truncate">
-                                    {materia.nombre}
-                                </span>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
-                                <Badge variant="default" size="sm">
-                                    {materia.cargaHoraria} horas
-                                </Badge>
-                                <Badge variant="default" size="sm">
-                                    {materia.creditos} créditos
-                                </Badge>
-                                <Badge variant="info" size="sm">{materia.totalCarreras ?? 0} carreras</Badge>
-                                {filters.incluirInactivos && (
-                                    <Badge variant={materia.activo ? 'success' : 'danger'} size="sm">
-                                        {materia.activo ? 'Activa' : 'Inactiva'}
-                                    </Badge>
-                                )}
-                            </div>
-
-                            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                <DropdownMenu
-                                    triggerLabel={`Acciones para ${materia.nombre}`}
-                                    items={[
-                                        { label: 'Ver detalle', to: `/admin/materias/${materia.materiaId}`, icon: 'ver' },
-                                        { label: 'Editar materia', to: `/admin/materias/${materia.materiaId}/editar`, icon: 'edit' },
-                                        materia.activo
-                                            ? { label: 'Desactivar materia', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(materia) }
-                                            : { label: 'Restaurar materia', icon: 'restore', onSelect: () => restaurarMateria.mutate(materia.materiaId) },
-                                    ]}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                    {data.data.length === 0 && (
-                        <div className="py-8 text-center text-text-muted">
-                            No se encontraron materias
-                        </div>
-                    )}
+            {isLoading && <LoadingSpinner className="py-8" />}
+            {isError && (
+                <div className="p-4 sm:p-5">
+                    <QueryError error={error} onRetry={() => refetch()} />
                 </div>
             )}
 
             {data && (
-                <Paginador
-                    page={data.page}
-                    limit={data.limit}
-                    total={data.total}
-                    totalPages={data.totalPages}
-                    onPageChange={handlePageChange}
-                    onLimitChange={handleLimitChange}
-                />
+                <>
+                    <DataTable
+                        rows={data.data}
+                        columns={columns}
+                        rowKey={(materia) => materia.materiaId}
+                        ariaLabel="Listado de materias"
+                        gridTemplate="grid-cols-[minmax(0,1fr)_7rem_7rem_7rem_6rem_2.5rem]"
+                        actions={renderAcciones}
+                        renderMobileCard={(materia) => (
+                            <div className="flex flex-col gap-3">
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                                    <Badge variant="info" size="sm">
+                                        {materia.codigo}
+                                    </Badge>
+                                    <span className="min-w-0 break-words text-sm font-medium text-text-default">
+                                        {materia.nombre}
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Badge variant="default" size="sm">
+                                        {materia.cargaHoraria} horas
+                                    </Badge>
+                                    <Badge variant="default" size="sm">
+                                        {materia.creditos} créditos
+                                    </Badge>
+                                    <Badge variant="info" size="sm">
+                                        {materia.totalCarreras ?? 0} carreras
+                                    </Badge>
+                                    <Badge variant={materia.activo ? 'success' : 'danger'} size="sm">
+                                        {materia.activo ? 'Activa' : 'Inactiva'}
+                                    </Badge>
+                                </div>
+                                <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2">
+                                    {renderAcciones(materia)}
+                                </div>
+                            </div>
+                        )}
+                        emptyState={
+                            <EmptyState
+                                variant="compact"
+                                iconName="books"
+                                title="No se encontraron materias"
+                                description={
+                                    hayFiltros
+                                        ? 'Probá con otra búsqueda o limpiá los filtros aplicados.'
+                                        : 'Todavía no hay materias cargadas. Creá la primera para empezar.'
+                                }
+                                action={
+                                    hayFiltros ? (
+                                        <Button variant="outline" size="sm" onClick={limpiarFiltros}>
+                                            Limpiar filtros
+                                        </Button>
+                                    ) : (
+                                        onCrear && (
+                                            <Button size="sm" onClick={onCrear}>
+                                                Nueva materia
+                                            </Button>
+                                        )
+                                    )
+                                }
+                            />
+                        }
+                    />
+                    <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <Paginador
+                            page={data.page}
+                            limit={data.limit}
+                            total={data.total}
+                            totalPages={data.totalPages}
+                            onPageChange={handlePageChange}
+                            onLimitChange={handleLimitChange}
+                        />
+                    </div>
+                </>
             )}
 
             <FiltrosModal
@@ -214,6 +320,6 @@ export function TablaMaterias() {
                     </div>
                 )}
             </Modal>
-        </div>
+        </>
     );
 }

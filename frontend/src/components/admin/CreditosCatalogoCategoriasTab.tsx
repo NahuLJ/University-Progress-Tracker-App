@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useAdminCreditosCatalogo } from '../../hooks/useAdminCreditosCatalogo';
-import { Icon } from '../ui/Icon';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
+import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
+import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { EmptyState } from '../common/EmptyState';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
 import { CreditoCategoriaModal } from './CreditoCategoriaModal';
@@ -46,6 +48,21 @@ export function CreditosCatalogoCategoriasTab() {
             (c.descripcion ?? '').toLowerCase().includes(query),
     );
 
+    const hayFiltros = Boolean(debouncedSearch);
+
+    const limpiarBusqueda = () => {
+        setSearch('');
+        setDebouncedSearch('');
+    };
+
+    const resumenActividades = (categoriaCreditoId: number) => {
+        const total = actividades.filter((a) => a.categoriaCreditoId === categoriaCreditoId).length;
+        const activas = actividades.filter(
+            (a) => a.categoriaCreditoId === categoriaCreditoId && a.activo,
+        ).length;
+        return { total, activas, inactivas: total - activas };
+    };
+
     const abrirCrear = () => {
         crearCategoria.reset();
         actualizarCategoria.reset();
@@ -84,95 +101,154 @@ export function CreditosCatalogoCategoriasTab() {
     const inactivasDeCategoria = (categoriaCreditoId: number) =>
         actividades.filter((a) => a.categoriaCreditoId === categoriaCreditoId && !a.activo).length;
 
-    return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-                <div className="relative flex-1 max-w-sm">
-                    <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input
-                        type="search"
-                        aria-label="Buscar categorías por nombre o descripción"
-                        name="buscar-categorias-credito"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Buscar categorías por nombre o descripción…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="input pl-10"
-                    />
-                </div>
-                <Button size="sm" onClick={abrirCrear}>
-                    Nueva categoría
-                </Button>
-            </div>
+    const renderAcciones = (categoria: CategoriaCredito) => (
+        <DropdownMenu
+            triggerLabel={`Acciones para ${categoria.nombre}`}
+            items={[
+                { label: 'Editar categoría', icon: 'edit', onSelect: () => abrirEditar(categoria) },
+                categoria.activo
+                    ? { label: 'Desactivar categoría', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(categoria) }
+                    : { label: 'Restaurar categoría', icon: 'restore', onSelect: () => abrirRestaurar(categoria) },
+            ]}
+        />
+    );
 
-            {categoriasQuery.isLoading && <LoadingSpinner />}
+    const columns: DataTableColumn<CategoriaCredito>[] = [
+        {
+            key: 'categoria',
+            header: 'Categoría',
+            render: (categoria) => (
+                <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="break-words font-medium text-text-default">
+                            {categoria.nombre}
+                        </span>
+                        <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">
+                            {categoria.activo ? 'Activa' : 'Inactiva'}
+                        </Badge>
+                    </div>
+                    {categoria.descripcion && (
+                        <p className="mt-1 line-clamp-2 text-xs text-text-muted">
+                            {categoria.descripcion}
+                        </p>
+                    )}
+                </div>
+            ),
+        },
+        {
+            key: 'actividades',
+            header: 'Actividades',
+            render: (categoria) => {
+                const { total, activas, inactivas } = resumenActividades(categoria.categoriaCreditoId);
+                return (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="info" size="sm">
+                            {total} actividades
+                        </Badge>
+                        {total > 0 && (
+                            <span className="text-xs text-text-muted">
+                                {activas} activas / {inactivas} inactivas
+                            </span>
+                        )}
+                    </div>
+                );
+            },
+        },
+    ];
+
+    return (
+        <>
+            <Toolbar
+                actions={
+                    <Button size="sm" className="w-full sm:w-auto" onClick={abrirCrear}>
+                        Nueva categoría
+                    </Button>
+                }
+            >
+                <ToolbarSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar categorías…"
+                    ariaLabel="Buscar categorías por nombre o descripción"
+                    name="buscar-categorias-credito"
+                />
+            </Toolbar>
+
+            {categoriasQuery.isLoading && <LoadingSpinner className="py-8" />}
             {categoriasQuery.isError && (
-                <QueryError error={categoriasQuery.error} onRetry={() => categoriasQuery.refetch()} />
+                <div className="p-4 sm:p-5">
+                    <QueryError error={categoriasQuery.error} onRetry={() => categoriasQuery.refetch()} />
+                </div>
             )}
 
-            <div className="space-y-2">
-                {filtradas.map((categoria) => {
-                    const totalActividades = actividades.filter(
-                        (a) => a.categoriaCreditoId === categoria.categoriaCreditoId,
-                    ).length;
-                    const activas = actividades.filter(
-                        (a) => a.categoriaCreditoId === categoria.categoriaCreditoId && a.activo,
-                    ).length;
-                    const inactivas = totalActividades - activas;
-
-                    return (
-                        <div
-                            key={categoria.categoriaCreditoId}
-                            className="flex items-center gap-4 bg-bg-surface-secondary/30 border border-hairline rounded-md px-5 py-4 hover:bg-bg-surface-secondary/60 transition-colors"
-                        >
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium text-text-default truncate">
-                                        {categoria.nombre}
-                                    </span>
-                                    <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">
-                                        {categoria.activo ? 'Activa' : 'Inactiva'}
-                                    </Badge>
+            {categoriasQuery.data && (
+                <DataTable
+                    rows={filtradas}
+                    columns={columns}
+                    rowKey={(categoria) => categoria.categoriaCreditoId}
+                    ariaLabel="Listado de categorías de crédito"
+                    gridTemplate="grid-cols-[minmax(0,1fr)_12rem_2.5rem]"
+                    actions={renderAcciones}
+                    renderMobileCard={(categoria) => {
+                        const { total, activas, inactivas } = resumenActividades(categoria.categoriaCreditoId);
+                        return (
+                            <div className="flex flex-col gap-3">
+                                <div className="min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="break-words text-sm font-medium text-text-default">
+                                            {categoria.nombre}
+                                        </span>
+                                        <Badge variant={categoria.activo ? 'success' : 'danger'} size="sm">
+                                            {categoria.activo ? 'Activa' : 'Inactiva'}
+                                        </Badge>
+                                    </div>
+                                    {categoria.descripcion && (
+                                        <p className="mt-1 break-words text-xs text-text-muted">
+                                            {categoria.descripcion}
+                                        </p>
+                                    )}
                                 </div>
-                                {categoria.descripcion && (
-                                    <p className="text-sm text-text-muted mt-1 line-clamp-2">
-                                        {categoria.descripcion}
-                                    </p>
-                                )}
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Badge variant="info" size="sm">
+                                        {total} actividades
+                                    </Badge>
+                                    {total > 0 && (
+                                        <span className="text-xs text-text-muted">
+                                            {activas} activas / {inactivas} inactivas
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2">
+                                    {renderAcciones(categoria)}
+                                </div>
                             </div>
-
-                            <div className="flex items-center gap-3 shrink-0">
-                                <Badge variant="info" size="sm">
-                                    {totalActividades} actividades
-                                </Badge>
-                                {totalActividades > 0 && (
-                                    <span className="text-xs text-text-muted">
-                                        {activas} activas / {inactivas} inactivas
-                                    </span>
-                                )}
-                            </div>
-
-                            <div className="flex items-center shrink-0 border-l border-hairline pl-3">
-                                <DropdownMenu
-                                    triggerLabel={`Acciones para ${categoria.nombre}`}
-                                    items={[
-                                        { label: 'Editar categoría', icon: 'edit', onSelect: () => abrirEditar(categoria) },
-                                        categoria.activo
-                                            ? { label: 'Desactivar categoría', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(categoria) }
-                                            : { label: 'Restaurar categoría', icon: 'restore', onSelect: () => abrirRestaurar(categoria) },
-                                    ]}
-                                />
-                            </div>
-                        </div>
-                    );
-                })}
-                {filtradas.length === 0 && (
-                    <div className="py-8 text-center text-text-muted">
-                        No se encontraron categorías
-                    </div>
-                )}
-            </div>
+                        );
+                    }}
+                    emptyState={
+                        <EmptyState
+                            variant="compact"
+                            iconName="check"
+                            title="No se encontraron categorías"
+                            description={
+                                hayFiltros
+                                    ? 'Probá con otra búsqueda o limpiá la búsqueda aplicada.'
+                                    : 'Todavía no hay categorías de crédito. Creá la primera para empezar.'
+                            }
+                            action={
+                                hayFiltros ? (
+                                    <Button variant="outline" size="sm" onClick={limpiarBusqueda}>
+                                        Limpiar búsqueda
+                                    </Button>
+                                ) : (
+                                    <Button size="sm" onClick={abrirCrear}>
+                                        Nueva categoría
+                                    </Button>
+                                )
+                            }
+                        />
+                    }
+                />
+            )}
 
             <CreditoCategoriaModal
                 key={modal === null ? 'cerrado' : modal.modo === 'crear' ? 'nueva' : `editar-${modal.categoria.categoriaCreditoId}`}
@@ -268,6 +344,6 @@ export function CreditosCatalogoCategoriasTab() {
                     </div>
                 </div>
             </Modal>
-        </div>
+        </>
     );
 }

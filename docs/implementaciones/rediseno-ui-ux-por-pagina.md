@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W5** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W6–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
+> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W6** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W7–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -196,11 +196,11 @@ Reglas:
 | `DropdownMenu` | Nuevo | Acciones secundarias y destructivas; teclado (flechas, Enter, Escape), cierre por clic externo, `aria-haspopup` |
 | `StatusBadge` / `StatusDot` | Refactor | Nueva semántica de colores; texto + icono; nunca rojo para pendiente |
 | `SubjectRow` | Nuevo | Renglón de expediente reutilizable: orden, código, nombre, créditos, estado, nota, tipo y acciones; desktop tabla, móvil ficha |
-| `DataTable` / patrón responsive | Nuevo (pendiente W6) | Componente compartido `frontend/src/components/ui/DataTable.tsx`: encabezado sticky, densidad, acciones por fila en menú, conversión a fichas en móvil; adoptado en Admin (Carreras, Materias, Usuarios, Créditos) |
+| `DataTable` / patrón responsive | Nuevo (W6) | Componente compartido `frontend/src/components/ui/DataTable.tsx`: `role="table"` + `aria-label`, `rowgroup`/`row`/`columnheader`/`cell`, encabezado `sticky top-0` en `lg+`, filas con hover, columna de acciones al final (`DropdownMenu`) y conversión a ficha apilada en móvil vía `renderMobileCard`; estado vacío con `EmptyState` vía `emptyState`; adoptado en Admin (Carreras, Materias, Usuarios, Categorías y Actividades de Créditos) |
 | `Metric` | Nuevo | Cifra + label + subtexto, sin cajas de icono repetidas; variante serif para cifras-hito |
 | `ProgressBar` | Refactor | Tokens de color; `aria-label` obligatorio; sin gradiente salvo uso puntual justificado |
 | `EmptyState` | Refactor | Sin `rounded-xl` decorativo; título, descripción y acción; variante compacta |
-| `Toolbar` | Nuevo (pendiente W6) | Componente compartido `frontend/src/components/ui/Toolbar.tsx`: agrupación responsive de búsqueda, filtros, `SegmentedControl` y acciones; envuelve a dos filas en móvil; adoptado en Admin y Progreso cuando corresponde |
+| `Toolbar` | Nuevo (W6) | Componente compartido `frontend/src/components/ui/Toolbar.tsx`: `Toolbar` (título/subtítulo, `actions` y `children`) + `ToolbarSearch` (input `type="search"` con icono y `aria-label`); agrupación responsive de búsqueda, filtros y CTA en la misma zona, apilada en móvil y con `flex-wrap` desde `sm`; adoptado en Admin (Carreras, Materias, Usuarios, Categorías y Actividades de Créditos) |
 | `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Árbol / Tabla / Correlativas, período / trayectoria) |
 | `Modal` | Mantener | Se conserva la accesibilidad; en móvil, los formularios largos pueden pasar a sheet de pantalla completa |
 | `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; tarjeta compacta con icono, texto y cierre táctil de 44 px, sin padding inferior/safe area interno; opción de «Deshacer» donde aplique |
@@ -519,11 +519,13 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - `PageHeader` «Administración académica».
 - `Tabs` con contadores por sección (Carreras, Materias, Créditos, Usuarios) usando los totales de las queries existentes, sin cambios de backend; si un total no está disponible se muestra el tab sin número (nunca `NaN`) y no bloquea la UI.
-- Cada sección es un panel de trabajo, no una card dentro de otra: `Toolbar` compartido con título, búsqueda, filtros y CTA «Nueva carrera / Nueva materia» en la misma zona.
+- Cada sección es un panel de trabajo, no una card dentro de otra: `Toolbar` compartido con búsqueda a la izquierda, filtros y CTA «Nueva carrera / Nueva materia» en la misma zona (sin títulos de sección redundantes con los tabs).
 - **Patrón único de tabla/lista (`DataTable` compartido):** encabezado sticky, filas con hover, acciones en `DropdownMenu` al final, badge de estado `Activa`/`Inactiva` siempre visible cuando el dato exista (sin condicionarlo a `filtros.incluirInactivos`); en móvil cada fila se convierte en ficha con campos clave y el menú de acciones.
 - **Usuarios:** mantener búsqueda y filtros; documentar que es la vista más densa y aplicar el patrón `DataTable` sin perder paginación, orden y límite.
 - **Créditos:** conservar sub-tabs Categorías/Actividades con el mismo lenguaje visual; acciones de edición/borrado lógico dentro de menú, con confirmación que explique que el progreso no se borra; en móvil las filas de créditos admiten `flex-wrap`/layout vertical sin desborde a 360 px.
 - Estado vacío con CTA contextual (`EmptyState`); error de carga con `QueryError` + reintento.
+
+**Implementación (W6, 2026-12-30).** `AdminTabs` muestra contadores usando `total` de las respuestas paginadas (Carreras, Materias, Usuarios) y la suma de categorías + actividades, sin `NaN` cuando falta un dato. `AdminPage` mantiene `Card padding="none"` + `CardBody padding="none"`; la búsqueda (a la izquierda), los filtros y el CTA de cada sección viven en el `Toolbar` compartido (`Toolbar` + `ToolbarSearch`), sin títulos de sección redundantes con los tabs, y Créditos conserva sus sub-tabs Categorías/Actividades con un `Toolbar` en cada una. Las listas incluyen inactivas siempre (`incluirInactivos: true`) y `FiltrosModal` solo gestiona el ordenamiento. `TablaCarreras`, `TablaMaterias`, `TablaUsuarios` y ambos tabs de créditos usan `DataTable`: `role="table"` con `aria-label`, encabezado sticky en `lg+`, filas con hover, acciones al final en `DropdownMenu` con etiquetas completas y confirmación, y ficha apilada en móvil con `break-words`/`flex-wrap`. El badge `Activa/Inactiva` (y `Activo/Inactivo` en Usuarios) se muestra siempre que el dato exista, sin depender de `incluirInactivos`. Los vacíos usan `EmptyState` compacto con acción contextual («Nueva carrera/materia/categoría/actividad», «Limpiar filtros/búsqueda», «Actualizar», «Crear una categoría» si no hay categorías activas); `QueryError` + reintento se conserva. En Créditos se eliminaron `shrink-0` y las filas flex sin wrap; las confirmaciones de baja lógica explican que el progreso de los usuarios no se borra. Paginación, límite, orden y filtros de Usuarios quedan intactos.
 
 **Criterios de aceptación.**
 
@@ -635,7 +637,7 @@ Notas de secuenciación:
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
 
-> **Nota (2026-12-30):** tras aplicar W1–W5 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W6–W9.
+> **Nota (2026-12-30):** tras aplicar W1–W6 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W7–W9.
 
 ---
 
@@ -677,7 +679,7 @@ Notas de secuenciación:
 - [x] Las vistas semánticas de progreso y plan incluyen descripción oculta y labels asociados.
 - [x] Login/Registro usan el nuevo layout y `Link` de React Router.
 - [x] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
-- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W4; QA final y W5–W9 pendientes).
+- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W6; QA final y W7–W9 pendientes).
 
 ---
 

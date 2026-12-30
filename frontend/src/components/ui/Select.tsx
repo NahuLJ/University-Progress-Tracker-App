@@ -210,7 +210,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         id={listboxId}
                         role="listbox"
                         aria-label={label || ariaLabel || 'Opciones'}
-                        className="absolute z-10 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto"
+                        className="absolute z-30 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto"
                     >
                         {options.map((option, index) => (
                             <button

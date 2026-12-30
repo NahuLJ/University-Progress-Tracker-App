@@ -8,6 +8,9 @@ import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
 import { Paginador } from '../ui/Paginador';
+import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
+import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { EmptyState } from '../common/EmptyState';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
@@ -23,6 +26,11 @@ const SORT_OPTIONS = [
     { value: 'fechaRegistro-ASC', label: 'Fecha de registro (antiguos a nuevos)' },
     { value: 'fechaRegistro-DESC', label: 'Fecha de registro (recientes primero)' },
 ];
+
+const FILTROS_DEFAULT: FiltrosState = {
+    sortBy: 'nombre',
+    sortOrder: 'ASC',
+};
 
 export function TablaUsuarios() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -51,11 +59,7 @@ export function TablaUsuarios() {
         setSearchParams(next, { replace: true });
     };
 
-    const [filters, setFilters] = useState<FiltrosState>({
-        sortBy: 'nombre',
-        sortOrder: 'ASC',
-        incluirInactivos: false,
-    });
+    const [filters, setFilters] = useState<FiltrosState>(FILTROS_DEFAULT);
     const [filtrosOpen, setFiltrosOpen] = useState(false);
     const [eliminarConfirm, setEliminarConfirm] = useState<UsuarioAdminRow | null>(null);
     const [editando, setEditando] = useState<UsuarioAdminRow | null>(null);
@@ -78,7 +82,7 @@ export function TablaUsuarios() {
     }, [search, debouncedSearch, setSearchParams]);
 
     const { listarUsuarios, actualizarUsuario, eliminarUsuario, restaurarUsuario } = useAdminUsuarios(
-        { ...filters, search: debouncedSearch || undefined },
+        { ...filters, incluirInactivos: true, search: debouncedSearch || undefined },
         page,
         limit,
     );
@@ -108,94 +112,182 @@ export function TablaUsuarios() {
         );
     };
 
-    return (
-        <div className="space-y-4 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input
-                        type="search"
-                        aria-label="Buscar usuarios por nombre o email"
-                        name="buscar-usuarios"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Buscar usuarios por nombre o email…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="input pl-10"
-                    />
+    const hayFiltros = Boolean(debouncedSearch);
+
+    const limpiarFiltros = () => {
+        setSearch('');
+        setDebouncedSearch('');
+        setFilters(FILTROS_DEFAULT);
+        setPage(1);
+    };
+
+    const renderAcciones = (usuario: UsuarioAdminRow) => (
+        <DropdownMenu
+            triggerLabel={`Acciones para ${usuario.nombre}`}
+            items={[
+                { label: 'Ver detalle', to: `/admin/usuarios/${usuario.usuarioId}`, icon: 'ver' },
+                { label: 'Editar nombre', icon: 'edit', onSelect: () => abrirEdicion(usuario) },
+                usuario.activo ? (usuario.usuarioId === currentUserId
+                    ? { label: 'No podés desactivar tu propia cuenta', icon: 'delete', tone: 'danger', disabled: true }
+                    : { label: 'Desactivar usuario', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(usuario) })
+                    : { label: 'Restaurar usuario', icon: 'restore', onSelect: () => restaurarUsuario.mutate(usuario.usuarioId) },
+            ]}
+        />
+    );
+
+    const columns: DataTableColumn<UsuarioAdminRow>[] = [
+        {
+            key: 'usuario',
+            header: 'Usuario',
+            render: (usuario) => (
+                <div className="flex min-w-0 items-center gap-3">
+                    <div
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/10 text-sm font-semibold text-accent-text"
+                        aria-hidden="true"
+                    >
+                        {usuario.nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                        <p className="truncate font-medium text-text-default">{usuario.nombre}</p>
+                        <p className="mt-0.5 truncate text-xs text-text-muted">{usuario.email}</p>
+                    </div>
                 </div>
-                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setFiltrosOpen(true)}>
-                    <Icon name="filter" className="w-4 h-4 mr-1" /> Filtrar
+            ),
+        },
+        {
+            key: 'registro',
+            header: 'Registro',
+            render: (usuario) => (
+                <Badge variant="default" size="sm">
+                    {formatearFecha(usuario.fechaRegistro)}
+                </Badge>
+            ),
+        },
+        {
+            key: 'carreras',
+            header: 'Carreras',
+            render: (usuario) => (
+                <Badge variant="info" size="sm">
+                    {usuario.totalCarreras ?? 0} carreras
+                </Badge>
+            ),
+        },
+        {
+            key: 'estado',
+            header: 'Estado',
+            render: (usuario) => (
+                <Badge variant={usuario.activo ? 'success' : 'danger'} size="sm">
+                    {usuario.activo ? 'Activo' : 'Inactivo'}
+                </Badge>
+            ),
+        },
+    ];
+
+    return (
+        <>
+            <Toolbar>
+                <ToolbarSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar usuarios por nombre o email…"
+                    ariaLabel="Buscar usuarios por nombre o email"
+                    name="buscar-usuarios"
+                />
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => setFiltrosOpen(true)}
+                >
+                    <Icon name="filter" className="h-4 w-4" /> Filtrar
                 </Button>
-            </div>
+            </Toolbar>
 
-            {isLoading && <LoadingSpinner />}
-            {isError && <QueryError error={error} onRetry={() => refetch()} />}
-
-            {data && (
-                <div className="space-y-2">
-                    {data.data.map((usuario: UsuarioAdminRow) => (
-                        <div
-                            key={usuario.usuarioId}
-                            className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 transition-colors hover:bg-bg-surface-secondary/60 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4"
-                        >
-                            <div
-                                className="w-9 h-9 rounded-full bg-accent-primary/10 text-accent-text flex items-center justify-center text-sm font-semibold shrink-0"
-                                aria-hidden="true"
-                            >
-                                {usuario.nombre.charAt(0).toUpperCase()}
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-text-default truncate">{usuario.nombre}</p>
-                                <p className="text-xs text-text-muted truncate mt-0.5">{usuario.email}</p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
-                                <Badge variant="default" size="sm">
-                                    {formatearFecha(usuario.fechaRegistro)}
-                                </Badge>
-                                <Badge variant="info" size="sm">{usuario.totalCarreras ?? 0} carreras</Badge>
-                                {filters.incluirInactivos && (
-                                    <Badge variant={usuario.activo ? 'success' : 'danger'} size="sm">
-                                        {usuario.activo ? 'Activo' : 'Inactivo'}
-                                    </Badge>
-                                )}
-                            </div>
-
-                            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                <DropdownMenu
-                                    triggerLabel={`Acciones para ${usuario.nombre}`}
-                                    items={[
-                                        { label: 'Ver detalle', to: `/admin/usuarios/${usuario.usuarioId}`, icon: 'ver' },
-                                        { label: 'Editar nombre', icon: 'edit', onSelect: () => abrirEdicion(usuario) },
-                                        usuario.activo ? (usuario.usuarioId === currentUserId
-                                            ? { label: 'No podés desactivar tu propia cuenta', icon: 'delete', tone: 'danger', disabled: true }
-                                            : { label: 'Desactivar usuario', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(usuario) })
-                                            : { label: 'Restaurar usuario', icon: 'restore', onSelect: () => restaurarUsuario.mutate(usuario.usuarioId) },
-                                    ]}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                    {data.data.length === 0 && (
-                        <div className="py-8 text-center text-text-muted">
-                            No se encontraron usuarios
-                        </div>
-                    )}
+            {isLoading && <LoadingSpinner className="py-8" />}
+            {isError && (
+                <div className="p-4 sm:p-5">
+                    <QueryError error={error} onRetry={() => refetch()} />
                 </div>
             )}
 
             {data && (
-                <Paginador
-                    page={data.page}
-                    limit={data.limit}
-                    total={data.total}
-                    totalPages={data.totalPages}
-                    onPageChange={handlePageChange}
-                    onLimitChange={handleLimitChange}
-                />
+                <>
+                    <DataTable
+                        rows={data.data}
+                        columns={columns}
+                        rowKey={(usuario) => usuario.usuarioId}
+                        ariaLabel="Listado de usuarios"
+                        gridTemplate="grid-cols-[minmax(0,1fr)_8rem_7rem_7rem_2.5rem]"
+                        actions={renderAcciones}
+                        renderMobileCard={(usuario) => (
+                            <div className="flex flex-col gap-3">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <div
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/10 text-sm font-semibold text-accent-text"
+                                        aria-hidden="true"
+                                    >
+                                        {usuario.nombre.charAt(0).toUpperCase()}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="break-words text-sm font-medium text-text-default">
+                                            {usuario.nombre}
+                                        </p>
+                                        <p className="mt-0.5 break-words text-xs text-text-muted">
+                                            {usuario.email}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Badge variant="default" size="sm">
+                                        {formatearFecha(usuario.fechaRegistro)}
+                                    </Badge>
+                                    <Badge variant="info" size="sm">
+                                        {usuario.totalCarreras ?? 0} carreras
+                                    </Badge>
+                                    <Badge variant={usuario.activo ? 'success' : 'danger'} size="sm">
+                                        {usuario.activo ? 'Activo' : 'Inactivo'}
+                                    </Badge>
+                                </div>
+                                <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2">
+                                    {renderAcciones(usuario)}
+                                </div>
+                            </div>
+                        )}
+                        emptyState={
+                            <EmptyState
+                                variant="compact"
+                                iconName="graduation"
+                                title="No se encontraron usuarios"
+                                description={
+                                    hayFiltros
+                                        ? 'Probá con otra búsqueda o limpiá los filtros aplicados.'
+                                        : 'No hay usuarios para mostrar en este momento.'
+                                }
+                                action={
+                                    hayFiltros ? (
+                                        <Button variant="outline" size="sm" onClick={limpiarFiltros}>
+                                            Limpiar filtros
+                                        </Button>
+                                    ) : (
+                                        <Button variant="outline" size="sm" onClick={() => refetch()}>
+                                            Actualizar
+                                        </Button>
+                                    )
+                                }
+                            />
+                        }
+                    />
+                    <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <Paginador
+                            page={data.page}
+                            limit={data.limit}
+                            total={data.total}
+                            totalPages={data.totalPages}
+                            onPageChange={handlePageChange}
+                            onLimitChange={handleLimitChange}
+                        />
+                    </div>
+                </>
             )}
 
             <FiltrosModal
@@ -207,7 +299,6 @@ export function TablaUsuarios() {
                 }}
                 sortOptions={SORT_OPTIONS}
                 defaultValues={filters}
-                incluirLabel="Incluir usuarios inactivos"
             />
 
             <Modal
@@ -265,6 +356,6 @@ export function TablaUsuarios() {
                     </div>
                 )}
             </Modal>
-        </div>
+        </>
     );
 }

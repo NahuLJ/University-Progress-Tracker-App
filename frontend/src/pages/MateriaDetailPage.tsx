@@ -134,14 +134,14 @@ export function MateriaDetailPage() {
                                     <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
-                                            <li key={c.correlativaId} className="flex items-center justify-between bg-bg-surface-secondary/60 rounded-md px-3 py-2">
-                                                <span className="text-sm text-text-default">
-                                                    {c.materiaCorrelativaNombre}{' '}
-                                                    <span className="text-text-muted">({c.materiaCorrelativaCodigo})</span>
+                                            <li key={c.correlativaId} className="flex flex-wrap items-center justify-between gap-2 bg-bg-surface-secondary/60 rounded-md px-3 py-2">
+                                                <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-text-default">
+                                                    <span className="break-words">{c.materiaCorrelativaNombre}</span>
+                                                    <Badge variant="info" size="sm">{c.materiaCorrelativaCodigo}</Badge>
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaCorrelativaId}`}
-                                                    className="inline-flex h-11 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
+                                                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
                                                 >
                                                     Ver materia
                                                 </Link>
@@ -164,14 +164,14 @@ export function MateriaDetailPage() {
                                     <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
-                                            <li key={c.correlativaId} className="flex items-center justify-between bg-bg-surface-secondary/60 rounded-md px-3 py-2">
-                                                <span className="text-sm text-text-default">
-                                                    {c.materiaNombre}{' '}
-                                                    <span className="text-text-muted">({c.materiaCodigo})</span>
+                                            <li key={c.correlativaId} className="flex flex-wrap items-center justify-between gap-2 bg-bg-surface-secondary/60 rounded-md px-3 py-2">
+                                                <span className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-text-default">
+                                                    <span className="break-words">{c.materiaNombre}</span>
+                                                    <Badge variant="info" size="sm">{c.materiaCodigo}</Badge>
                                                 </span>
                                                 <Link
                                                     to={`/admin/materias/${c.materiaId}`}
-                                                    className="inline-flex h-11 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
+                                                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-control px-3 text-sm font-medium text-text-subtle transition-colors hover:bg-bg-surface-secondary hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10"
                                                 >
                                                     Ver materia
                                                 </Link>

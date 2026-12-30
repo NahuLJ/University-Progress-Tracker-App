@@ -6,6 +6,9 @@ import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 import { Paginador } from '../ui/Paginador';
+import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
+import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { EmptyState } from '../common/EmptyState';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
@@ -20,7 +23,16 @@ const SORT_OPTIONS = [
     { value: 'duracionAnios-DESC', label: 'Duración (mayor a menor)' },
 ];
 
-export function TablaCarreras() {
+const FILTROS_DEFAULT: FiltrosState = {
+    sortBy: 'nombre',
+    sortOrder: 'ASC',
+};
+
+interface TablaCarrerasProps {
+    onCrear?: () => void;
+}
+
+export function TablaCarreras({ onCrear }: TablaCarrerasProps) {
     const [searchParams, setSearchParams] = useSearchParams();
     const [search, setSearch] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -44,11 +56,7 @@ export function TablaCarreras() {
         setSearchParams(next, { replace: true });
     };
 
-    const [filters, setFilters] = useState<FiltrosState>({
-        sortBy: 'nombre',
-        sortOrder: 'ASC',
-        incluirInactivos: false,
-    });
+    const [filters, setFilters] = useState<FiltrosState>(FILTROS_DEFAULT);
     const [filtrosOpen, setFiltrosOpen] = useState(false);
     const [eliminarConfirm, setEliminarConfirm] = useState<CarreraAdminRow | null>(null);
 
@@ -69,7 +77,7 @@ export function TablaCarreras() {
     }, [search, debouncedSearch, setSearchParams]);
 
     const { listarCarreras, eliminarCarrera, restaurarCarrera } = useAdminCarreras(
-        { ...filters, search: debouncedSearch || undefined },
+        { ...filters, incluirInactivos: true, search: debouncedSearch || undefined },
         page,
         limit,
     );
@@ -86,86 +94,177 @@ export function TablaCarreras() {
         });
     };
 
+    const hayFiltros = Boolean(debouncedSearch);
+
+    const limpiarFiltros = () => {
+        setSearch('');
+        setDebouncedSearch('');
+        setFilters(FILTROS_DEFAULT);
+        setPage(1);
+    };
+
+    const renderAcciones = (carrera: CarreraAdminRow) => (
+        <DropdownMenu
+            triggerLabel={`Acciones para ${carrera.nombre}`}
+            items={[
+                { label: 'Ver detalle', to: `/carreras/${carrera.carreraId}`, icon: 'ver' },
+                { label: 'Editar carrera', to: `/admin/carreras/${carrera.carreraId}/editar`, icon: 'edit' },
+                carrera.activo
+                    ? { label: 'Desactivar carrera', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(carrera) }
+                    : { label: 'Restaurar carrera', icon: 'restore', onSelect: () => restaurarCarrera.mutate(carrera.carreraId) },
+            ]}
+        />
+    );
+
+    const columns: DataTableColumn<CarreraAdminRow>[] = [
+        {
+            key: 'carrera',
+            header: 'Carrera',
+            render: (carrera) => (
+                <>
+                    <p className="truncate font-medium text-text-default">{carrera.nombre}</p>
+                    <p className="mt-0.5 truncate text-xs text-text-muted">{carrera.descripcion ?? '—'}</p>
+                </>
+            ),
+        },
+        {
+            key: 'duracion',
+            header: 'Duración',
+            render: (carrera) => (
+                <Badge variant="default" size="sm">
+                    {formatearDuracion(carrera.duracionAnios)} años
+                </Badge>
+            ),
+        },
+        {
+            key: 'materias',
+            header: 'Materias',
+            render: (carrera) => (
+                <Badge variant="info" size="sm">
+                    {carrera.totalMaterias ?? 0} materias
+                </Badge>
+            ),
+        },
+        {
+            key: 'estado',
+            header: 'Estado',
+            render: (carrera) => (
+                <Badge variant={carrera.activo ? 'success' : 'danger'} size="sm">
+                    {carrera.activo ? 'Activa' : 'Inactiva'}
+                </Badge>
+            ),
+        },
+    ];
+
     return (
-        <div className="space-y-4 p-4 sm:p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <div className="relative flex-1">
-                    <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
-                    <input
-                        type="search"
-                        aria-label="Buscar carreras por nombre"
-                        name="buscar-carreras"
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="Buscar carreras por nombre…"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="input pl-10"
-                    />
-                </div>
-                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setFiltrosOpen(true)}>
-                    <Icon name="filter" className="w-4 h-4 mr-1" /> Filtrar
+        <>
+            <Toolbar
+                actions={
+                    onCrear && (
+                        <Button size="sm" className="w-full sm:w-auto" onClick={onCrear}>
+                            Nueva carrera
+                        </Button>
+                    )
+                }
+            >
+                <ToolbarSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Buscar carreras por nombre…"
+                    ariaLabel="Buscar carreras por nombre"
+                    name="buscar-carreras"
+                />
+                <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                    onClick={() => setFiltrosOpen(true)}
+                >
+                    <Icon name="filter" className="h-4 w-4" /> Filtrar
                 </Button>
-            </div>
+            </Toolbar>
 
-            {isLoading && <LoadingSpinner />}
-            {isError && <QueryError error={error} onRetry={() => refetch()} />}
-
-            {data && (
-                <div className="space-y-2">
-                    {data.data.map((carrera: CarreraAdminRow) => (
-                        <div
-                            key={carrera.carreraId}
-                            className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 transition-colors hover:bg-bg-surface-secondary/60 sm:flex-row sm:items-center sm:gap-4 sm:px-4 sm:py-4"
-                        >
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-text-default truncate">{carrera.nombre}</p>
-                                <p className="text-xs text-text-muted truncate mt-0.5">{carrera.descripcion ?? '-'}</p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:gap-3">
-                                <Badge variant="default" size="sm">
-                                    {formatearDuracion(carrera.duracionAnios)} años
-                                </Badge>
-                                <Badge variant="info" size="sm">{carrera.totalMaterias ?? 0} materias</Badge>
-                                {filters.incluirInactivos && (
-                                    <Badge variant={carrera.activo ? 'success' : 'danger'} size="sm">
-                                        {carrera.activo ? 'Activa' : 'Inactiva'}
-                                    </Badge>
-                                )}
-                            </div>
-
-                            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                <DropdownMenu
-                                    triggerLabel={`Acciones para ${carrera.nombre}`}
-                                    items={[
-                                        { label: 'Ver detalle', to: `/carreras/${carrera.carreraId}`, icon: 'ver' },
-                                        { label: 'Editar carrera', to: `/admin/carreras/${carrera.carreraId}/editar`, icon: 'edit' },
-                                        carrera.activo
-                                            ? { label: 'Desactivar carrera', icon: 'delete', tone: 'danger', onSelect: () => setEliminarConfirm(carrera) }
-                                            : { label: 'Restaurar carrera', icon: 'restore', onSelect: () => restaurarCarrera.mutate(carrera.carreraId) },
-                                    ]}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                    {data.data.length === 0 && (
-                        <div className="py-8 text-center text-text-muted">
-                            No se encontraron carreras
-                        </div>
-                    )}
+            {isLoading && <LoadingSpinner className="py-8" />}
+            {isError && (
+                <div className="p-4 sm:p-5">
+                    <QueryError error={error} onRetry={() => refetch()} />
                 </div>
             )}
 
             {data && (
-                <Paginador
-                    page={data.page}
-                    limit={data.limit}
-                    total={data.total}
-                    totalPages={data.totalPages}
-                    onPageChange={handlePageChange}
-                    onLimitChange={handleLimitChange}
-                />
+                <>
+                    <DataTable
+                        rows={data.data}
+                        columns={columns}
+                        rowKey={(carrera) => carrera.carreraId}
+                        ariaLabel="Listado de carreras"
+                        gridTemplate="grid-cols-[minmax(0,1fr)_7rem_7rem_6rem_2.5rem]"
+                        actions={renderAcciones}
+                        renderMobileCard={(carrera) => (
+                            <div className="flex flex-col gap-3">
+                                <div className="min-w-0">
+                                    <p className="break-words text-sm font-medium text-text-default">
+                                        {carrera.nombre}
+                                    </p>
+                                    {carrera.descripcion && (
+                                        <p className="mt-0.5 break-words text-xs text-text-muted">
+                                            {carrera.descripcion}
+                                        </p>
+                                    )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Badge variant="default" size="sm">
+                                        {formatearDuracion(carrera.duracionAnios)} años
+                                    </Badge>
+                                    <Badge variant="info" size="sm">
+                                        {carrera.totalMaterias ?? 0} materias
+                                    </Badge>
+                                    <Badge variant={carrera.activo ? 'success' : 'danger'} size="sm">
+                                        {carrera.activo ? 'Activa' : 'Inactiva'}
+                                    </Badge>
+                                </div>
+                                <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2">
+                                    {renderAcciones(carrera)}
+                                </div>
+                            </div>
+                        )}
+                        emptyState={
+                            <EmptyState
+                                variant="compact"
+                                iconName="school"
+                                title="No se encontraron carreras"
+                                description={
+                                    hayFiltros
+                                        ? 'Probá con otra búsqueda o limpiá los filtros aplicados.'
+                                        : 'Todavía no hay carreras cargadas. Creá la primera para empezar.'
+                                }
+                                action={
+                                    hayFiltros ? (
+                                        <Button variant="outline" size="sm" onClick={limpiarFiltros}>
+                                            Limpiar filtros
+                                        </Button>
+                                    ) : (
+                                        onCrear && (
+                                            <Button size="sm" onClick={onCrear}>
+                                                Nueva carrera
+                                            </Button>
+                                        )
+                                    )
+                                }
+                            />
+                        }
+                    />
+                    <div className="px-4 pb-4 sm:px-5 sm:pb-5">
+                        <Paginador
+                            page={data.page}
+                            limit={data.limit}
+                            total={data.total}
+                            totalPages={data.totalPages}
+                            onPageChange={handlePageChange}
+                            onLimitChange={handleLimitChange}
+                        />
+                    </div>
+                </>
             )}
 
             <FiltrosModal
@@ -207,6 +306,6 @@ export function TablaCarreras() {
                     </div>
                 )}
             </Modal>
-        </div>
+        </>
     );
 }

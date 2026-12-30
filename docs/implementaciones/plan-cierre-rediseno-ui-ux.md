@@ -1,6 +1,6 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W5** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W6–W9** y el QA manual cross-viewport (§7.2) pendientes.
+> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W6** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W7–W9** y el QA manual cross-viewport (§7.2) pendientes.
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
 > **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
@@ -90,9 +90,9 @@ Decisión tomada: crear ambos componentes compartidos y adoptarlos en las seccio
 
 Tareas:
 
-- [ ] Crear `frontend/src/components/ui/Toolbar.tsx` y adoptarlo en las secciones de Admin y en Progreso cuando corresponda.
-- [ ] Crear `frontend/src/components/ui/DataTable.tsx` y migrar `TablaCarreras`, `TablaMaterias`, `TablaUsuarios` y tabs de créditos.
-- [ ] Documentar ambos componentes en §5 del doc base.
+- [x] Crear `frontend/src/components/ui/Toolbar.tsx` y adoptarlo en las secciones de Admin y en Progreso cuando corresponda. (W6: `Toolbar` + `ToolbarSearch` adoptados en Carreras, Materias, Usuarios y Créditos admin; Progreso conserva su toolbar actual.)
+- [x] Crear `frontend/src/components/ui/DataTable.tsx` y migrar `TablaCarreras`, `TablaMaterias`, `TablaUsuarios` y tabs de créditos. (W6)
+- [x] Documentar ambos componentes en §5 del doc base. (W6, 2026-12-30)
 
 ### 2.5 Tamaños de botón — decisión: escritorio 32/36/44, móvil mínimo 44
 
@@ -254,18 +254,18 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 
 ### W6 — Administración (`AdminPage`, `AdminTabs`, tablas, créditos admin)
 
-- [ ] **AdminTabs**: contadores por sección (ver W2).
-- [ ] **Panel de trabajo único**: mantener `Card padding="none"` con `CardBody`; usar el componente compartido `Toolbar` (§2.4) en cada sección con título, búsqueda, filtros y CTA contextual en la misma zona (hoy título/CTA en `AdminPage.tsx:43-49` y búsqueda/filtros dentro de `TablaCarreras.tsx:96,171-180`). Aplicar a Carreras, Materias, Usuarios y Créditos.
-- [ ] **Patrón de tabla/lista con `DataTable`** (§2.4):
-  - [ ] Encabezado sticky/visible y semántica (`role="table"`/`row`/`columnheader`/`cell` o `<table>` real con `aria-label`/descripción `sr-only`) en `TablaCarreras.tsx:121-157`, `TablaMaterias.tsx`, `TablaUsuarios.tsx`.
-  - [ ] Filas con hover, acciones al final en `DropdownMenu` con texto visible; en móvil cada fila se convierte en ficha apilada con bloque de acciones (ya existe; preservar).
-  - [ ] Badge de estado `Activa/Inactiva` siempre visible cuando el dato exista, sin condicionarlo a `filtros.incluirInactivos`: en `TablaCarreras.tsx:131-135`, `TablaMaterias.tsx:137`, `TablaUsuarios.tsx:160`.
-  - [ ] Paginación, límite, orden y filtros de Usuarios intactos.
-- [ ] **Estados vacíos con CTA contextual**: reemplazar `<div>`/`<p>` planos por `EmptyState` (o patrón compacto) con acción en `TablaCarreras.tsx:152-156`, `TablaMaterias.tsx:158-161`, `TablaUsuarios.tsx:182-185`, `CreditosCatalogoCategoriasTab.tsx:170-173`, `CreditosCatalogoActividadesTab.tsx:174-176`. Mantener `QueryError` + reintento existente.
-- [ ] **Créditos admin móvil**: en `CreditosCatalogoCategoriasTab.tsx:125-167` y `CreditosCatalogoActividadesTab.tsx:143-170`, permitir `flex-wrap`/layout vertical en móvil y quitar `shrink-0` donde cause desborde; verificar con 360 px. Mantener sub-tabs Categorías/Actividades, borrado lógico y confirmación que explique que el progreso no se borra.
-- [ ] **Acciones destructivas**: garantizar etiqueta completa en menú y confirmación; en `TablaCarreras` la restauración directa no es destructiva, OK.
+- [x] **AdminTabs**: contadores por sección (ver W2). ✅ Verificado: usa `total` de las respuestas paginadas (Carreras, Materias, Usuarios) y suma de categorías + actividades; si un total no está disponible muestra el tab sin número.
+- [x] **Panel de trabajo único**: mantener `Card padding="none"` con `CardBody`; usar el componente compartido `Toolbar` (§2.4) en cada sección con búsqueda, filtros y CTA contextual en la misma zona (hoy título/CTA en `AdminPage.tsx:43-49` y búsqueda/filtros dentro de `TablaCarreras.tsx:96,171-180`). Aplicar a Carreras, Materias, Usuarios y Créditos. ✅ `AdminPage` usa `Card padding="none"` + `CardBody padding="none"`; el `Toolbar` de cada sección ubica la búsqueda a la izquierda y filtros/CTA a la derecha, sin títulos redundantes con los tabs (Créditos conserva sus sub-tabs y cada sub-tab tiene su `Toolbar`). Feedback posterior: listas siempre con inactivas (`incluirInactivos: true`) y `FiltrosModal` solo con ordenamiento.
+- [x] **Patrón de tabla/lista con `DataTable`** (§2.4):
+  - [x] Encabezado sticky/visible y semántica (`role="table"`/`row`/`columnheader`/`cell` o `<table>` real con `aria-label`/descripción `sr-only`) en `TablaCarreras.tsx:121-157`, `TablaMaterias.tsx`, `TablaUsuarios.tsx`. ✅ `DataTable` compartido con `role="table"` + `aria-label`, `rowgroup`/`row`/`columnheader`/`cell`, encabezado `sticky top-0` en `lg+`.
+  - [x] Filas con hover, acciones al final en `DropdownMenu` con texto visible; en móvil cada fila se convierte en ficha apilada con bloque de acciones (ya existe; preservar). ✅
+  - [x] Badge de estado `Activa/Inactiva` siempre visible cuando el dato exista, sin condicionarlo a `filtros.incluirInactivos`: en `TablaCarreras.tsx:131-135`, `TablaMaterias.tsx:137`, `TablaUsuarios.tsx:160`. ✅ También en créditos (categorías y actividades) y ficha móvil.
+  - [x] Paginación, límite, orden y filtros de Usuarios intactos. ✅ Misma lógica de URL (`page`/`limit`) y `FiltrosModal` con ordenamiento; feedback posterior: las listas incluyen inactivos siempre (`incluirInactivos: true`) y se quita el checkbox «Incluir inactivas».
+- [x] **Estados vacíos con CTA contextual**: reemplazar `<div>`/`<p>` planos por `EmptyState` (o patrón compacto) con acción en `TablaCarreras.tsx:152-156`, `TablaMaterias.tsx:158-161`, `TablaUsuarios.tsx:182-185`, `CreditosCatalogoCategoriasTab.tsx:170-173`, `CreditosCatalogoActividadesTab.tsx:174-176`. Mantener `QueryError` + reintento existente. ✅ Vacíos con `EmptyState compact` y acción («Nueva carrera/materia/categoría/actividad», «Limpiar filtros/búsqueda», «Actualizar», «Crear una categoría» cuando no hay categorías activas).
+- [x] **Créditos admin móvil**: en `CreditosCatalogoCategoriasTab.tsx:125-167` y `CreditosCatalogoActividadesTab.tsx:143-170`, permitir `flex-wrap`/layout vertical en móvil y quitar `shrink-0` donde cause desborde; verificar con 360 px. Mantener sub-tabs Categorías/Actividades, borrado lógico y confirmación que explique que el progreso no se borra. ✅ Sin `shrink-0` en filas; `DataTable` convierte filas en fichas apiladas por debajo de `lg` con `break-words`/`flex-wrap`; confirmaciones de baja explican que el progreso no se borra.
+- [x] **Acciones destructivas**: garantizar etiqueta completa en menú y confirmación; en `TablaCarreras` la restauración directa no es destructiva, OK. ✅ Etiquetas completas («Desactivar carrera/materia/usuario/categoría/actividad») y modal de confirmación.
 
-**Aceptación W6:** tabs con contadores; sin padding duplicado; tablas con semántica y encabezado sticky; badge de estado visible; vacíos con CTA; filas de créditos sin desborde a 360 px; lint/build OK.
+**Aceptación W6:** ✅ Verificado 2026-12-30: tabs con contadores; sin padding duplicado; tablas con semántica y encabezado sticky; badge de estado siempre visible; vacíos con CTA; filas de créditos sin `shrink-0` y apiladas en móvil (revisión estructural para 360 px; el QA manual cross-viewport sigue pendiente en §7.2); `npm run lint` y `npm run build` OK.
 
 ---
 
