@@ -28,7 +28,14 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         };
 
         return (
-            <div ref={ref} className={cn('border border-hairline rounded-card overflow-hidden bg-bg-surface', className)}>
+            <div
+                ref={ref}
+                className={cn(
+                    'border border-hairline rounded-card overflow-hidden bg-bg-surface',
+                    '[&:has(>button:focus-visible)]:ring-2 [&:has(>button:focus-visible)]:ring-accent-text [&:has(>button:focus-visible)]:ring-offset-2 [&:has(>button:focus-visible)]:ring-offset-bg-page',
+                    className,
+                )}
+            >
                 <button
                     type="button"
                     onClick={handleToggle}
@@ -36,7 +43,7 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                         'w-full px-4 py-3 border-b border-hairline',
                         'flex items-center justify-between',
                         'hover:bg-bg-surface-secondary transition-colors',
-                        'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-inset',
+                        'focus:outline-none',
                     )}
                     aria-expanded={isOpen}
                     aria-controls={contentId}

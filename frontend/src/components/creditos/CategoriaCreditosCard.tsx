@@ -27,7 +27,10 @@ export function CategoriaCreditosCard({
         actividades.length === 1 ? '1 actividad' : `${actividades.length} actividades`;
 
     return (
-        <Card padding="none" className="overflow-hidden">
+        <Card
+            padding="none"
+            className="overflow-hidden [&:has(>button:focus-visible)]:ring-2 [&:has(>button:focus-visible)]:ring-accent-text [&:has(>button:focus-visible)]:ring-offset-2 [&:has(>button:focus-visible)]:ring-offset-bg-page"
+        >
             <button
                 type="button"
                 onClick={() => setOpen((prev) => !prev)}
@@ -35,7 +38,7 @@ export function CategoriaCreditosCard({
                 aria-controls={contentId}
                 className={cn(
                     'w-full px-5 py-4 text-left transition-colors hover:bg-bg-surface-secondary',
-                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-inset',
+                    'focus:outline-none',
                 )}
             >
                 <span className="flex items-start justify-between gap-3">
@@ -48,14 +51,15 @@ export function CategoriaCreditosCard({
                             {etiquetaActividades}
                         </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-2">
+                    <span className="flex shrink-0 flex-wrap items-center justify-end gap-2">
                         {categoria.cumplida ? (
                             <Badge variant="success">Cumplida</Badge>
                         ) : (
-                            <span className="badge-neutral">
-                                {categoria.obtenidos}/{categoria.minimo}
-                            </span>
+                            <Badge variant="default">Pendiente</Badge>
                         )}
+                        <span className="badge-neutral tabular-nums">
+                            {categoria.obtenidos}/{categoria.minimo}
+                        </span>
                         <svg
                             className={cn(
                                 'h-5 w-5 text-text-muted transition-transform',

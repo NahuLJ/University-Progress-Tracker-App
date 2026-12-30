@@ -55,25 +55,17 @@ function TipoValor({
 }
 
 const ICON_BUTTON_BASE =
-    'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control transition-colors sm:h-10 sm:w-10 ' +
+    'inline-flex shrink-0 items-center justify-center rounded-control transition-colors ' +
     'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-bg-surface disabled:opacity-40 disabled:cursor-not-allowed';
 
-const EDIT_BUTTON =
-    ICON_BUTTON_BASE + ' text-accent-text hover:bg-accent-primary/10 hover:text-accent-text';
+const ICON_BUTTON_DESKTOP = ICON_BUTTON_BASE + ' h-11 w-11 sm:h-10 sm:w-10';
+const ICON_BUTTON_FICHA = ICON_BUTTON_BASE + ' h-11 w-11';
 
-const RESET_BUTTON =
-    ICON_BUTTON_BASE + ' text-text-muted hover:bg-status-danger/10 hover:text-status-danger';
-
-const DETAIL_BUTTON =
-    ICON_BUTTON_BASE +
-    ' text-text-subtle hover:bg-bg-surface-secondary hover:text-text-default';
-
-const CARD_BUTTON_PRIMARY =
-    'inline-flex h-11 items-center gap-2 rounded-control border border-accent-primary/50 px-3 text-sm font-medium ' +
-    'text-accent-text transition-colors hover:bg-accent-primary/10 ' +
-    'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 ' +
-    'focus-visible:ring-offset-bg-surface';
+const EDIT_TONE = 'text-accent-text hover:bg-accent-primary/10 hover:text-accent-text';
+const RESET_TONE = 'text-text-muted hover:bg-status-danger/10 hover:text-status-danger';
+const DETAIL_TONE =
+    'text-text-subtle hover:bg-bg-surface-secondary hover:text-text-default';
 
 export function SubjectRow({
     orden,
@@ -103,7 +95,7 @@ export function SubjectRow({
                     onClick={onEditar}
                     aria-label={`Editar progreso de ${nombre}`}
                     title="Editar progreso"
-                    className={EDIT_BUTTON}
+                    className={cn(ICON_BUTTON_DESKTOP, EDIT_TONE)}
                 >
                     <Icon name="edit" className="h-4 w-4" />
                 </button>
@@ -114,7 +106,7 @@ export function SubjectRow({
                     onClick={onDetalle}
                     aria-label={`Ver detalle de ${nombre}`}
                     title="Ver detalle"
-                    className={DETAIL_BUTTON}
+                    className={cn(ICON_BUTTON_DESKTOP, DETAIL_TONE)}
                 >
                     <Icon name="ver" className="h-4 w-4" />
                 </button>
@@ -125,9 +117,9 @@ export function SubjectRow({
                     onClick={onReiniciar}
                     aria-label={`Reiniciar progreso de ${nombre}`}
                     title="Reiniciar progreso"
-                    className={RESET_BUTTON}
+                    className={cn(ICON_BUTTON_DESKTOP, RESET_TONE)}
                 >
-                    <Icon name="delete" className="h-4 w-4" />
+                    <Icon name="restore" className="h-4 w-4" />
                 </button>
             )}
         </>
@@ -136,17 +128,28 @@ export function SubjectRow({
     const accionesFicha = hayAcciones && (
         <div
             role={variant === 'responsive' ? 'cell' : undefined}
-            className="mt-3 grid grid-cols-2 gap-2"
+            className="mt-3 flex flex-wrap items-center justify-end gap-2"
         >
             {mostrarEditar && (
                 <button
                     type="button"
                     onClick={onEditar}
                     aria-label={`Editar progreso de ${nombre}`}
-                    className={cn(CARD_BUTTON_PRIMARY, 'w-full justify-center')}
+                    title="Editar progreso"
+                    className={cn(ICON_BUTTON_FICHA, EDIT_TONE)}
                 >
                     <Icon name="edit" className="h-4 w-4" />
-                    Editar
+                </button>
+            )}
+            {mostrarDetalle && (
+                <button
+                    type="button"
+                    onClick={onDetalle}
+                    aria-label={`Ver detalle de ${nombre}`}
+                    title="Ver detalle"
+                    className={cn(ICON_BUTTON_FICHA, DETAIL_TONE)}
+                >
+                    <Icon name="ver" className="h-4 w-4" />
                 </button>
             )}
             {mostrarReiniciar && (
@@ -155,34 +158,9 @@ export function SubjectRow({
                     onClick={onReiniciar}
                     aria-label={`Reiniciar progreso de ${nombre}`}
                     title="Reiniciar progreso"
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-muted transition-colors hover:border-status-danger/50 hover:bg-status-danger/10 hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
+                    className={cn(ICON_BUTTON_FICHA, RESET_TONE, 'ml-auto')}
                 >
-                    <Icon name="delete" className="h-4 w-4" />
-                    Eliminar
-                </button>
-            )}
-            {!mostrarEditar && !mostrarReiniciar && mostrarDetalle && (
-                <button
-                    type="button"
-                    onClick={onDetalle}
-                    aria-label={`Ver detalle de ${nombre}`}
-                    title="Ver detalle"
-                    className="col-span-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-subtle transition-colors hover:border-text-muted/50 hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
-                >
-                    <Icon name="ver" className="h-4 w-4" />
-                    Ver detalle
-                </button>
-            )}
-            {mostrarDetalle && (mostrarEditar || mostrarReiniciar) && (
-                <button
-                    type="button"
-                    onClick={onDetalle}
-                    aria-label={`Ver detalle de ${nombre}`}
-                    title="Ver detalle"
-                    className="col-span-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-control border border-hairline text-sm font-medium text-text-subtle transition-colors hover:border-text-muted/50 hover:text-text-default focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-surface"
-                >
-                    <Icon name="ver" className="h-4 w-4" />
-                    Ver detalle
+                    <Icon name="restore" className="h-4 w-4" />
                 </button>
             )}
         </div>
@@ -193,7 +171,7 @@ export function SubjectRow({
             role={variant === 'responsive' ? 'row' : undefined}
             className={cn(
                 'rounded-md border border-hairline bg-bg-surface p-4',
-                variant === 'responsive' && 'lg:hidden',
+                variant === 'responsive' && 'xl:hidden',
                 className,
             )}
         >
@@ -247,7 +225,7 @@ export function SubjectRow({
             <div
                 role="row"
                 className={cn(
-                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 lg:grid lg:items-center',
+                    'hidden border-b border-hairline px-5 py-3 text-sm transition-colors hover:bg-bg-surface-secondary/50 xl:grid xl:items-center',
                     SUBJECT_ROW_GAP,
                     SUBJECT_ROW_COLUMNS,
                 )}

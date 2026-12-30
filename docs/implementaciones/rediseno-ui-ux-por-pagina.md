@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** Implementado y validado (2026-12-27). **F0–F5** están cerradas. Se completaron shell, componentes, páginas, responsive, accesibilidad técnica, 404 dentro del shell privado, modales sheet en móvil y semántica de tablas para progreso/plan. Las verificaciones manuales de contraste, 360 px, zoom 200 %, teclado y tactilidad ya fueron realizadas correctamente.
+> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W4** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W5–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -192,15 +192,15 @@ Reglas:
 | `PageHeader` | Nuevo | Back/breadcrumb opcional, título, descripción corta, meta (carrera, período), acción primaria y `DropdownMenu` de secundarias; apilado en móvil |
 | `Breadcrumb` | Nuevo | Reemplaza textos `Admin > ...`; `nav aria-label="Migas de pan"` |
 | `Card` / `CardHeader` / `CardBody` / `CardFooter` | Refactor | Padding explícito; cards enlazadas mediante `to` y sin hover por defecto para superficies informativas |
-| `Button` | Unificar | Una sola fuente de verdad; tamaños `sm` 32 px, `md` 36 px, `lg` 44 px; focus ring 2 px; en móvil, CTA principal de 44 px |
+| `Button` | Unificar | Una sola fuente de verdad; tamaños en escritorio (`sm:`) `sm` 32 px, `md` 36 px, `lg` 44 px; en móvil los tres usan mínimo táctil 44 px; focus ring 2 px con offset 2 px; CTA principal puede ser `w-full` en móvil cuando corresponde |
 | `DropdownMenu` | Nuevo | Acciones secundarias y destructivas; teclado (flechas, Enter, Escape), cierre por clic externo, `aria-haspopup` |
 | `StatusBadge` / `StatusDot` | Refactor | Nueva semántica de colores; texto + icono; nunca rojo para pendiente |
 | `SubjectRow` | Nuevo | Renglón de expediente reutilizable: orden, código, nombre, créditos, estado, nota, tipo y acciones; desktop tabla, móvil ficha |
-| `DataTable` / patrón responsive | Nuevo | Encabezado sticky, densidad, acciones por fila en menú, conversión a fichas en móvil |
+| `DataTable` / patrón responsive | Nuevo (pendiente W6) | Componente compartido `frontend/src/components/ui/DataTable.tsx`: encabezado sticky, densidad, acciones por fila en menú, conversión a fichas en móvil; adoptado en Admin (Carreras, Materias, Usuarios, Créditos) |
 | `Metric` | Nuevo | Cifra + label + subtexto, sin cajas de icono repetidas; variante serif para cifras-hito |
 | `ProgressBar` | Refactor | Tokens de color; `aria-label` obligatorio; sin gradiente salvo uso puntual justificado |
 | `EmptyState` | Refactor | Sin `rounded-xl` decorativo; título, descripción y acción; variante compacta |
-| `Toolbar` | Nuevo | Agrupación de búsqueda, filtros y vista; envuelve en móvil |
+| `Toolbar` | Nuevo (pendiente W6) | Componente compartido `frontend/src/components/ui/Toolbar.tsx`: agrupación responsive de búsqueda, filtros, `SegmentedControl` y acciones; envuelve a dos filas en móvil; adoptado en Admin y Progreso cuando corresponde |
 | `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Lista / Correlativas, período / trayectoria) |
 | `Modal` | Mantener | Se conserva la accesibilidad; en móvil, los formularios largos pueden pasar a sheet de pantalla completa |
 | `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; tarjeta compacta con icono, texto y cierre táctil de 44 px, sin padding inferior/safe area interno; opción de «Deshacer» donde aplique |
@@ -252,7 +252,7 @@ Estas correcciones aplican a todas las páginas y deben resolverse antes de los 
 ### 6.6 Responsive
 
 - Ninguna página debe generar scroll horizontal del documento a 360 px; el scroll horizontal solo se permite dentro de un componente acotado (mapa, calendario) y con indicador visible.
-- Pasar de tabla/grilla a fichas apiladas por debajo de `md` en Progreso, plan de estudios y admin.
+- Breakpoint de tablas densas: usar **`xl` (≥1280 px)** para tablas con encabezado semántico (`SubjectRow`/`ProgresoTableHeader` y `PlanEstudiosTabla`); por debajo de `xl` pasan a fichas apiladas. Usar `lg` para grillas de cards y layouts generales. En Admin, el patrón `DataTable` convierte filas a fichas en móvil.
 - Objetivos táctiles mínimos: 40×40 px en escritorio, 44×44 px en móvil.
 - Acciones que hoy aparecen solo con hover deben ser visibles o accesibles por menú en táctil.
 - Reemplazar `min-h-screen`/`h-screen` por `min-h-dvh`/`h-dvh` donde corresponda.
@@ -303,7 +303,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - `AuthLayout` de dos columnas en escritorio:
   - Izquierda: formulario en columna de 400–420 px, título «Iniciar sesión» / «Crear cuenta», subtítulo corto y enlace a la otra pantalla con `Link` de React Router.
-  - Derecha: panel visual con `AuthPreviewPanel` (reutilizable, con `SubjectRow` en vista ficha), más la frase principal: «Tu plan, tu progreso y tus planificaciones de cuatrimestres en un solo lugar». Debajo, tres datos breves: Plan, Correlativas y Planificaciones de cuatrimestres. No se mencionan trayectorias. En escritorio el layout ocupa el alto del viewport sin scroll (la vista previa se oculta en alturas ≤ 700 px).
+  - Derecha: panel visual con `AuthPreviewPanel` (reutilizable, con `SubjectRow` en vista ficha), más la frase principal: «Tu plan, tu progreso y tus planificaciones de cuatrimestres en un solo lugar». Debajo, tres datos breves: Plan, Correlativas y Planificaciones de cuatrimestres. No se mencionan trayectorias. En escritorio el layout ocupa el alto del viewport sin scroll; a alturas ≤ 700 px se oculta el `<aside>` completo (frase, `<dl>` y card) y en móvil queda solo la cabecera compacta de marca.
 - En móvil el panel desaparece y queda una cabecera de marca compacta con monograma.
 - Inputs con `autofocus` en email, errores con `aria-describedby`, botón full-width de 44 px.
 - Copy en sentence case: «Iniciar sesión», «Crear cuenta», «¿No tenés cuenta? Registrate».
@@ -336,6 +336,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - El usuario distingue de un vistazo qué carrera cursa y cuál solo está explorando.
 - Las carreras activas muestran progreso real.
 - No hay tres grillas idénticas de cards con botones primarios repetidos.
+
+**Implementación (W4, 2026-12-30).** `CarrerasPage` deriva las desinscriptas de `inactivas.data` (bug corregido: antes se filtraba `activasList`), con `inactivas` incluida en loading/error/retry/invalidaciones. Bloque plegable «Desinscriptas (n)» con `Accordion` cerrado por defecto y paginación propia. `CarreraCard` tiene variantes `activa` (barra `ProgressBar`, «x de y materias», badge, fecha, CTA «Continuar progreso» que setea `usuarioCarreraId` en `useCarreraStore`, enlace «Ver plan»; `Card` sin `to`, sin links anidados; progreso desde `useCarrerasResumen` con fallback a `insc.carrera`), `inactiva` (sobria, «Ver plan») y `explorar` (liviana, descripción a 2 líneas, duración y CTA «Ver plan»). Explorar muestra la nota de alcance «Buscás en las carreras disponibles cargadas.» asociada con `aria-describedby` y búsqueda local por nombre/código. Vacíos con CTA (`EmptyState`): «Explorá carreras disponibles», «Limpiar búsqueda», «Explorar carreras» y estado sin carreras disponibles. `CarrerasSkeleton` alineado a las cards nuevas.
 
 ### 7.4 Detalle de carrera (`CarreraDetailPage`)
 
@@ -387,6 +389,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - A 360 px no hay columnas cortadas ni scroll horizontal del documento.
 - «Pendiente» no usa rojo.
 
+**Implementación (W3, 2026-12-30).** Breakpoint `xl` aplicado en `SubjectRow`, `ProgresoTableHeader`, `ProgresoTable` y `ProgresoTree` (entre 1024 y 1279 px se muestran fichas apiladas, nunca una tabla sin columnas). Acciones de fila y de ficha icon-only de 44 px con `aria-label`/`title`; el reinicio se rotula «Reiniciar progreso» y usa el icono `restore` (no papelera); sin textos visibles «Editar»/«Ver detalle»/«Eliminar». Filtros sincronizados bidireccionalmente con la URL (`q` y `estado`), incluyendo atrás/adelante del navegador, sin loops; los cambios de filtro hacen push de historial. `FiltroBusqueda` expone `cancel()`/`focus()` y `limpiarFiltros` cancela el debounce pendiente antes de limpiar y enfoca el buscador. La vista Correlativas está disponible también en móvil: `MapaCorrelativas` usa contenedor con scroll horizontal/vertical propio (`overscroll-contain`) e indicador visible «Deslizá horizontalmente para recorrer el mapa» cuando hay desborde, sin scroll horizontal del documento. «Pendiente» es neutro en `StatusBadge`, ficha, mapa y leyenda; sin glows. Vacío filtrado con `EmptyState` + «Limpiar filtros».
+
 ### 7.6 Créditos (`CreditosPage`, `CreditosResumenCard`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`)
 
 **Actual.** Card de resumen, grilla de dos columnas con categorías; cada actividad tiene un badge de créditos en una fila propia, el nombre y un checkbox de 24 px sin etiqueta accesible visible; las categorías cumplidas ocupan el mismo espacio que las pendientes.
@@ -395,7 +399,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - **Cabecera y resumen:** `PageHeader` «Créditos por actividades», cifra grande `18/24`, barra, «faltan 6 créditos» y progreso por categoría como lista compacta.
 - **Categorías:**
-  - Cada categoría es desplegable (cerrada por defecto), con cabecera que resume nombre, mínimo/obtenidos, cantidad de actividades, badge de estado y barra de progreso.
+  - Cada categoría es desplegable (cerrada por defecto), con cabecera que resume nombre, mínimo/obtenidos, cantidad de actividades, badge de estado y barra de progreso. El badge es textual: «Cumplida» si la categoría está cumplida y «Pendiente» (neutro) si no lo está, siempre acompañado de la fracción `obtenidos/mínimo`.
   - Se muestran en una sola lista en orden estable: al alcanzar el mínimo, la categoría no se mueve ni desaparece, así no se pierde el contexto mientras se completan actividades.
 - **Fila de actividad:**
   - Checkbox real a la izquierda, 40×44 px de área táctil, con nombre accesible («Marcar como completada: …»).
@@ -410,6 +414,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - El checkbox tiene nombre accesible y área táctil ≥ 40 px.
 - Las categorías cumplidas no consumen el mismo espacio que las pendientes.
 - Los créditos no aparecen en una fila propia dentro de cada actividad.
+
+**Implementación (W3, 2026-12-30).** `CategoriaCreditosCard` muestra badge «Pendiente»/«Cumplida» + fracción, conserva orden estable y foco de 2 px con offset de 2 px (también en `Accordion`, ambos sin `ring-inset`). `ActividadCreditoRow` mantiene checkbox de 44×44 px con nombre accesible, motivo inline «Completa antes: …» y fila deshabilitada explicada. `CreditosPage` usa skeleton de una columna. `SistemaCreditosCard` es un `Accordion` plegable con enlace a `/creditos` en el detalle de carrera.
 
 ### 7.7 Hub de Planificación: `PlanificacionesPage` (con `/trayectorias` redirigido)
 
@@ -441,9 +447,9 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 1. **Cabecera:**
    - Breadcrumb (si pertenece a trayectoria) + `BackButton`, título `2026 · 1er cuatrimestre · Nombre`, subtítulo con carrera y, si aplica, chip de excepción activa.
-   - Acciones: «Ver progreso del plan» como secundaria; menú `DropdownMenu` con «Editar período», «Continuar» (si es trayectoria), «Excepción de correlativas» y «Eliminar período». La acción primaria es **«Guardar cambios»**, sticky cuando hay cambios.
+   - Acciones: «Ver progreso del plan» como secundaria visible (`variant="outline"`), mostrada solo cuando la planificación pertenece a una trayectoria (sin trayectoria el backend rechaza la consulta, por eso se oculta); menú `DropdownMenu` con «Editar período», «Continuar» (si es trayectoria), «Excepción de correlativas» y «Eliminar período». La acción primaria es **«Guardar cambios»**, que vive en la barra sticky de cambios sin guardar y no se duplica en el `PageHeader` limpio.
 2. **Barra de cambios sin guardar:**
-   - Solo aparece cuando `dirty` es verdadero: barra sticky inferior o superior con «Cambios sin guardar», «Descartar» y «Guardar planificación».
+   - Solo aparece cuando `dirty` es verdadero: barra sticky inferior o superior con «Cambios sin guardar», «Descartar» y «Guardar cambios».
    - Se elimina el banner con `opacity-0` que reserva espacio.
 3. **Espacio de trabajo del calendario:**
    - Escritorio: panel lateral de materias disponibles de 320 px con búsqueda/scroll propio y `ResumenCarga` («18 h asignadas de 22 h planificadas»); calendario a la derecha. La página permite scroll vertical normal. El grid y los chips del calendario no se modificaron como parte de la carga semanal.
@@ -452,7 +458,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
    - Conservar drag & drop, clic para seleccionar materia y luego celda, y añadir ayuda breve de uso una sola vez (no repetida en cada card).
    - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un `Modal` con la lista y el resumen de carga; el calendario se muestra por día (tabs Lunes–Sábado), nunca comprimiendo las columnas.
 4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir solo cuando ya tiene al menos un bloque agregado. Cada materia usa un grid de tres filas: (1) código a la izquierda y horas asignadas/planificadas a la derecha, (2) nombre completo en toda la fila y (3) faltantes por asignar, también en toda la fila. Las materias tienen líneas divisorias entre sí y la línea final se elimina en el último elemento.
-5. **Quitar materia:** mantener confirmación cuando haya impacto en planificaciones futuras; para quitas simples, mostrar Snackbar con «Deshacer» si se implementa la acción.
+5. **Quitar materia:** mantener el modal de confirmación cuando la quita impacta planificaciones futuras; para quitas sin impacto futuro, mostrar Snackbar con acción «Deshacer» (decisión cerrada; pendiente W8).
 6. **Eliminar período:** el modal de confirmación advierte que, si la planificación pertenece a una trayectoria, también se eliminarán todas las planificaciones que continúan después de esta en la cadena.
 
 **Criterios de aceptación.**
@@ -493,7 +499,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - Extraer un `PlanViewer` reutilizable (encabezado, `SegmentedControl`, vistas, estados vacíos) usado por `CarreraDetailPage` y `ProgresoPlanificacionPage`.
 - Cabecera con badge «Progreso simulado» y explicación breve de que no modifica el progreso real.
-- Resumen en franja compacta: completadas, en proceso, pendientes, créditos; sin cuatro cajas idénticas.
+- Resumen en franja compacta con **4 métricas**: completadas (incluye las completadas en período con la etiqueta «Completadas en período» como detalle), en proceso, pendientes y créditos; sin cuatro cajas idénticas ni una quinta métrica.
 - Camino de planificaciones como timeline horizontal/vertical reutilizando el patrón de trayectoria.
 - Aplicar la misma semántica de estados (completada en período = celeste) y el mismo responsive de tabla.
   - **Implementación:** `PlanEstudiosTabla` usa grilla semántica desde `xl` con la columna Estado dimensionada según el contenido (`minmax(11rem,max-content)`) para que etiquetas largas como «Completada en 2027 Verano» se lean completas; en móvil cada materia es una ficha apilada con la etiqueta de estado permitiendo envolver el texto.
@@ -510,12 +516,12 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 **Propuesta.**
 
 - `PageHeader` «Administración académica».
-- `Tabs` con contadores por sección (Carreras, Materias, Créditos, Usuarios).
-- Cada sección es un panel de trabajo, no una card dentro de otra: toolbar con título, búsqueda, filtros y CTA «Nueva carrera / Nueva materia».
-- **Patrón único de tabla/lista:** encabezado sticky, filas con hover, acciones en `DropdownMenu` al final, badge de estado con texto; en móvil cada fila se convierte en ficha con campos clave y el menú de acciones.
+- `Tabs` con contadores por sección (Carreras, Materias, Créditos, Usuarios) usando los totales de las queries existentes, sin cambios de backend; si un total no está disponible se muestra el tab sin número (nunca `NaN`) y no bloquea la UI.
+- Cada sección es un panel de trabajo, no una card dentro de otra: `Toolbar` compartido con título, búsqueda, filtros y CTA «Nueva carrera / Nueva materia» en la misma zona.
+- **Patrón único de tabla/lista (`DataTable` compartido):** encabezado sticky, filas con hover, acciones en `DropdownMenu` al final, badge de estado `Activa`/`Inactiva` siempre visible cuando el dato exista (sin condicionarlo a `filtros.incluirInactivos`); en móvil cada fila se convierte en ficha con campos clave y el menú de acciones.
 - **Usuarios:** mantener búsqueda y filtros; documentar que es la vista más densa y aplicar el patrón `DataTable` sin perder paginación, orden y límite.
-- **Créditos:** conservar sub-tabs Categorías/Actividades con el mismo lenguaje visual; acciones de edición/borrado lógico dentro de menú, con confirmación que explique que el progreso no se borra.
-- Estado vacío con CTA contextual; error de carga con reintento.
+- **Créditos:** conservar sub-tabs Categorías/Actividades con el mismo lenguaje visual; acciones de edición/borrado lógico dentro de menú, con confirmación que explique que el progreso no se borra; en móvil las filas de créditos admiten `flex-wrap`/layout vertical sin desborde a 360 px.
+- Estado vacío con CTA contextual (`EmptyState`); error de carga con `QueryError` + reintento.
 
 **Criterios de aceptación.**
 
@@ -548,8 +554,9 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - `PageHeader` con `BackButton`, título y descripción del formulario.
 - Contenedor `max-w-2xl` (o `3xl` si hay tabs como en edición de carrera) sin centrar en el medio de la pantalla si compite con el shell; alinear al inicio.
 - Barra de acciones consistente: «Cancelar» ghost + acción primaria; sticky en formularios largos.
-- Inputs con label, ayuda y error; foco inicial en el primer campo; estado de carga en el botón; no cerrar modales con cambios sin confirmar.
-- En móvil, modales largos a pantalla completa con scroll interno.
+- Inputs con label, ayuda y error; foco inicial en el primer campo (no en el botón «Cerrar modal»); estado de carga en el botón; no cerrar modales con cambios sin confirmar.
+- Confirmar cambios sin guardar (`dirty`) al cerrar/cancelar modales de creación y en el «Cancelar» de páginas de edición mediante un diálogo reutilizable; no se bloquea la navegación de ruta con `useBlocker`.
+- En móvil (<640 px), modales a pantalla completa real con scroll interno y header sticky.
 
 ### 7.14 404, errores y estados vacíos (`NotFoundPage`, `QueryError`, `EmptyState`)
 
@@ -566,9 +573,10 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 | Contexto | Comportamiento |
 |---|---|
-| `< 640 px` | Una columna; CTA principal full-width; tablas convertidas en fichas; navegación por drawer; toolbar en dos filas; modales largos a pantalla completa |
-| `640–1023 px` | Dos columnas cuando aportan; sidebar visible desde `md`; gráficos apilados |
-| `≥ 1024 px` | Layout principal con sidebar + contenido de hasta 1320 px; paneles laterales en planificación |
+| `< 640 px` | Una columna; CTA principal full-width; tablas convertidas en fichas; navegación por drawer; toolbar en dos filas; modales a pantalla completa |
+| `640–1023 px` | Dos columnas cuando aportan; sidebar visible desde `md`; gráficos apilados; tablas densas en fichas |
+| `≥ 1024 px` (`lg`) | Layout principal con sidebar + contenido de hasta 1320 px; paneles laterales en planificación; grillas de cards; **las tablas densas de Progreso y Plan siguen en fichas** (1024–1279 px) |
+| `≥ 1280 px` (`xl`) | Tablas densas con encabezado semántico (`SubjectRow`/`ProgresoTableHeader`, `PlanEstudiosTabla`) |
 | `≥ 1440 px` | Contenido centrado con margen negativo amplio; no estirar tablas ni gráficos |
 
 ### 8.2 Checklist de accesibilidad
@@ -595,7 +603,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 | **F2. Páginas núcleo** ✅ | Dashboard, Login/Registro, Progreso + `SubjectRow`, Créditos; dashboard «Tu próximo paso», auth de dos columnas, resumen/filtros, fichas responsive y categorías con controles accesibles | L | F1 |
 | **F3. Planificación** ✅ | Hub Planificación con redirect, `PlanificacionPage`, calendario, `TrayectoriaPage`, trayectoria vertical/horizontal y `PlanViewer`; rutas unificadas, timeline, zoom y vistas compartidas implementadas | L | F1 |
 | **F4. Catálogo y admin** ✅ | Carreras, detalle de carrera, administración, edición y detalles; CRUD, `PageHeader`, `DropdownMenu`, cards/fichas responsive, tablas admin y detalle de materias/usuarios adaptado | L | F1 |
-| **F5. Pasada móvil y QA** ✅ | Responsive y QA implementados y validados: fichas desde `lg`, buscadores/filtros apilables, objetivos táctiles, modales sheet/paginador, skip link, safe areas, `prefers-reduced-motion`, contraste, 360 px, zoom 200 % y recorrido por teclado/táctil. En trayectorias móviles se usa cadena vertical en lugar de lienzo arrastrable | M | F2–F4 |
+| **F5. Pasada móvil y QA** ✅ | Responsive y QA implementados: fichas en tablas densas de Progreso y Plan por debajo de `xl` (grillas de cards desde `lg`), buscadores/filtros apilables, objetivos táctiles, modales sheet/paginador, skip link, safe areas, `prefers-reduced-motion`, contraste, 360 px, zoom 200 % y recorrido por teclado/táctil. En trayectorias móviles se usa cadena vertical en lugar de lienzo arrastrable. QA manual cross-viewport pendiente de re-ejecutar tras W1–W4 (ver nota §9.2) | M | F2–F4 |
 
 Notas de secuenciación:
 
@@ -619,11 +627,13 @@ Notas de secuenciación:
 
 ### 9.2 Validación final completada
 
-- Responsive visual validado a 360 px, 640 px, 1024 px y 1440 px.
+- Responsive visual validado a 360 px, 640 px, 1024 px y 1440 px (validación original F0–F5, 2026-12-27).
 - Contraste AA validado en textos normales, textos grandes e iconos.
 - Navegación por teclado validada en sidebar, tabs, segmented controls, dropdowns, modales y calendario.
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
+
+> **Nota (2026-12-30):** tras aplicar W1–W4 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W5–W9.
 
 ---
 
@@ -665,7 +675,7 @@ Notas de secuenciación:
 - [x] Las vistas semánticas de progreso y plan incluyen descripción oculta y labels asociados.
 - [x] Login/Registro usan el nuevo layout y `Link` de React Router.
 - [x] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
-- [x] La documentación de `AGENTS.md` refleja el cierre técnico y el QA final.
+- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W4; QA final y W5–W9 pendientes).
 
 ---
 
@@ -683,3 +693,4 @@ Notas de secuenciación:
 | Créditos | `frontend/src/pages/CreditosPage.tsx`, `frontend/src/components/creditos/*` (`CreditosResumenCard`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`), `pages/CarreraDetailPage.tsx` |
 | Planificación | `frontend/src/pages/PlanificacionesPage.tsx`, `PlanificacionPage.tsx`, `TrayectoriaPage.tsx`, `ProgresoPlanificacionPage.tsx`, `frontend/src/components/planificacion/*` |
 | Admin | `frontend/src/pages/AdminPage.tsx`, `UsuarioDetailPage.tsx`, `MateriaDetailPage.tsx`, `frontend/src/components/admin/*` |
+| Plan de cierre | `docs/implementaciones/plan-cierre-rediseno-ui-ux.md` (decisiones cerradas §2, workstreams W1–W9, QA §7) |

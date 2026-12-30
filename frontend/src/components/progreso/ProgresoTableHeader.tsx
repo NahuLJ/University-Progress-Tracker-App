@@ -12,7 +12,7 @@ const COLUMNAS = [
 
 export function ProgresoTableHeader() {
     return (
-        <div role="rowgroup" className="hidden border-b border-hairline lg:block">
+        <div role="rowgroup" className="hidden border-b border-hairline xl:block">
             <div
                 role="row"
                 className={`grid items-center px-5 py-3 ${SUBJECT_ROW_GAP} ${SUBJECT_ROW_COLUMNS}`}

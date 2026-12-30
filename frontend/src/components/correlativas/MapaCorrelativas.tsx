@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { LeyendaMapaCorrelativas } from './LeyendaMapaCorrelativas';
 import { NodoMateriaMapa } from './NodoMateriaMapa';
@@ -85,6 +85,7 @@ export function MapaCorrelativas({
 
     const [hover, setHover] = useState<number | null>(null);
     const [arrastrando, setArrastrando] = useState(false);
+    const [hayScrollHorizontal, setHayScrollHorizontal] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const arrastre = useRef<EstadoArrastre>({
         startX: 0,
@@ -95,6 +96,22 @@ export function MapaCorrelativas({
     });
 
     const markerId = `mapa-arrow-${useId().replace(/:/g, '')}`;
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const actualizarScrollHorizontal = () => {
+            setHayScrollHorizontal(container.scrollWidth > container.clientWidth + 1);
+        };
+
+        actualizarScrollHorizontal();
+        const observer = new ResizeObserver(actualizarScrollHorizontal);
+        observer.observe(container);
+        if (container.firstElementChild) observer.observe(container.firstElementChild);
+
+        return () => observer.disconnect();
+    }, [grafo.nodos.length, layout.ancho]);
 
     useLayoutEffect(() => {
         const container = containerRef.current;
@@ -239,7 +256,7 @@ export function MapaCorrelativas({
     }
 
     return (
-        <div className={cn('flex flex-col', className)}>
+        <div className={cn('flex min-w-0 max-w-full flex-col', className)}>
             <LeyendaMapaCorrelativas
                 grafo={grafo}
                 enfocando={materiaEnfocadaActiva !== null}
@@ -254,6 +271,26 @@ export function MapaCorrelativas({
                     No hay materias relacionadas para mostrar
                 </div>
             ) : (
+            <>
+            {hayScrollHorizontal && (
+                <p className="flex items-center gap-1.5 border-b border-hairline bg-bg-surface-secondary px-4 py-2 text-xs text-text-muted">
+                    <svg
+                        className="h-4 w-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={1.75}
+                            d="M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"
+                        />
+                    </svg>
+                    Deslizá horizontalmente para recorrer el mapa
+                </p>
+            )}
             <div
                 ref={containerRef}
                 role="group"
@@ -262,7 +299,7 @@ export function MapaCorrelativas({
                 onPointerDown={handlePointerDown}
                 onKeyDown={handleKeyDown}
                 className={cn(
-                    'relative overflow-auto scrollbar-none touch-none select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+                    'relative min-w-0 max-w-full overflow-x-auto overflow-y-auto scrollbar-none touch-none select-none overscroll-contain focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                     arrastrando ? 'cursor-grabbing' : 'cursor-grab',
                 )}
                 style={{ height: altura }}
@@ -359,6 +396,7 @@ export function MapaCorrelativas({
                     ))}
                 </div>
             </div>
+            </>
             )}
         </div>
     );

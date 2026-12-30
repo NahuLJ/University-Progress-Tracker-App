@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '../components/ui/Card';
@@ -11,6 +11,7 @@ import { PageHeader } from '../components/layout/PageHeader';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { FiltroBusqueda, ResumenProgreso } from '../components/progreso';
+import type { FiltroBusquedaHandle } from '../components/progreso';
 import { ProgresoTree } from '../components/progreso/ProgresoTree';
 import { ProgresoTable } from '../components/progreso/ProgresoTable';
 import { MateriaDetailModal } from '../components/carrera/MateriaDetailModal';
@@ -19,7 +20,6 @@ import { MapaCorrelativas } from '../components/correlativas/MapaCorrelativas';
 import { useProgreso } from '../hooks/useProgreso';
 import { usePlanEstudios } from '../hooks/usePlanEstudios';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { useIsMobile } from '../hooks/useIsMobile';
 import { useCarreraActiva } from '../hooks/useCarreras';
 import { useAuthStore } from '../store/auth.store';
 import type { ActualizarProgresoDto, Progreso } from '../types/progreso.types';
@@ -41,7 +41,7 @@ export function ProgresoPage() {
     const usuarioId = authUsuario?.id ?? authUsuario?.usuarioId;
     const queryClient = useQueryClient();
     const [searchParams, setSearchParams] = useSearchParams();
-    const isMobile = useIsMobile();
+    const filtroBusquedaRef = useRef<FiltroBusquedaHandle>(null);
 
     const [vistaGuardada, setVistaGuardada] = useLocalStorage<VistaProgreso>(
         'progreso-vista',
@@ -51,13 +51,11 @@ export function ProgresoPage() {
     const vistaSeleccionada: VistaProgreso = esVistaProgreso(vistaParam)
         ? vistaParam
         : vistaGuardada;
-    const vista: VistaProgreso = isMobile && vistaSeleccionada === 'correlativas'
-        ? 'lista'
-        : vistaSeleccionada;
+    const vista: VistaProgreso = vistaSeleccionada;
     const opcionesVista = [
         { value: 'lista' as const, label: 'Lista' },
         { value: 'tabla' as const, label: 'Tabla' },
-        ...(!isMobile ? [{ value: 'correlativas' as const, label: 'Correlativas' }] : []),
+        { value: 'correlativas' as const, label: 'Correlativas' },
     ];
     const setVista = (nueva: VistaProgreso) => {
         setVistaGuardada(nueva);
@@ -145,17 +143,16 @@ export function ProgresoPage() {
     const totalGeneral = progresosTodos.length;
 
     const limpiarFiltros = () => {
+        filtroBusquedaRef.current?.cancel();
         setBusqueda('');
         setFiltroEstado('todas');
-        setSearchParams(
-            (prev) => {
-                const next = new URLSearchParams(prev);
-                next.delete('q');
-                next.delete('estado');
-                return next;
-            },
-            { replace: true },
-        );
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('q');
+            next.delete('estado');
+            return next;
+        });
+        filtroBusquedaRef.current?.focus();
     };
 
     return (
@@ -203,7 +200,11 @@ export function ProgresoPage() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="min-w-0 sm:max-w-xs sm:flex-1">
                         {vista !== 'correlativas' && (
-                            <FiltroBusqueda busqueda={busqueda} setBusqueda={setBusqueda} />
+                            <FiltroBusqueda
+                                ref={filtroBusquedaRef}
+                                busqueda={busqueda}
+                                setBusqueda={setBusqueda}
+                            />
                         )}
                     </div>
                     <SegmentedControl
@@ -287,7 +288,7 @@ export function ProgresoPage() {
                     onLimpiarFiltros={limpiarFiltros}
                 />
             ) : (
-                <Card padding="none" className="overflow-hidden">
+                <Card padding="none" className="min-w-0 max-w-full overflow-hidden">
                     {cargandoPlan ? (
                         <div className="space-y-3 p-6">
                             <Skeleton className="h-8 w-48" />

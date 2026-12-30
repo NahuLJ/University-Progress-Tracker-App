@@ -20,28 +20,24 @@ export function ResumenProgreso({
     mostrarFiltro = true,
 }: ResumenProgresoProps) {
     const [searchParams, setSearchParams] = useSearchParams();
-    const restoredRef = useRef(false);
+    const estadoParam = searchParams.get('estado');
+    const estadoUrl = estadoParam && ESTADOS_VALIDOS.includes(estadoParam) ? estadoParam : 'todas';
+    const estadoUrlRef = useRef<string | null>(null);
 
     useEffect(() => {
-        if (restoredRef.current) return;
-        restoredRef.current = true;
-        const estado = searchParams.get('estado');
-        if (estado && ESTADOS_VALIDOS.includes(estado)) {
-            setFiltroEstado(estado);
-        }
-    }, [searchParams, setFiltroEstado]);
+        if (estadoUrlRef.current === estadoUrl) return;
+        estadoUrlRef.current = estadoUrl;
+        if (estadoUrl !== filtroEstado) setFiltroEstado(estadoUrl);
+    }, [estadoUrl, filtroEstado, setFiltroEstado]);
 
     const handleChange = (estado: string) => {
         setFiltroEstado(estado);
-        setSearchParams(
-            (prev) => {
-                const next = new URLSearchParams(prev);
-                if (estado === 'todas') next.delete('estado');
-                else next.set('estado', estado);
-                return next;
-            },
-            { replace: true },
-        );
+        setSearchParams((prev) => {
+            const next = new URLSearchParams(prev);
+            if (estado === 'todas') next.delete('estado');
+            else next.set('estado', estado);
+            return next;
+        });
     };
 
     const total = totales.completadas + totales.enProceso + totales.pendientes;

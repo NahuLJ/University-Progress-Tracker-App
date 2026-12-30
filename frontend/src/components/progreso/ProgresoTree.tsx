@@ -129,7 +129,7 @@ export function ProgresoTree({
                                         Materias de {anio.anio}° año, {cuat.cuatrimestre}° cuatrimestre
                                     </span>
                                     <ProgresoTableHeader />
-                                    <div role="rowgroup" className="space-y-2 p-3 lg:space-y-0 lg:p-0">
+                                    <div role="rowgroup" className="space-y-2 p-3 xl:space-y-0 xl:p-0">
                                         {cuat.progresos.map((progreso) => (
                                             <MateriaProgresoRow
                                                 key={progreso.progresoId}

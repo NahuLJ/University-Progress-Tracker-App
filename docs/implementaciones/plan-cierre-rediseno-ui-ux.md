@@ -1,8 +1,8 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** Plan completado y cerrado (2026-12-29).
+> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W4** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W5–W9** y el QA manual cross-viewport (§7.2) pendientes.
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
-> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. La auditoría concluyó **COMPLETA (100 %)** tras ejecución de workstreams W1 y W2: F0/F1 100 %, F2 100 %, F3 100 % y F4/F5 100 %.
+> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
 > **Regla de oro:** no confiar en el estado «Implementado» del documento base hasta re-auditar cada criterio contra el código y el QA visual.
 
@@ -49,11 +49,11 @@ Decisión tomada:
 
 Tareas:
 
-- [ ] `frontend/src/components/progreso/ProgresoTableHeader.tsx`: cambiar `hidden lg:block` a `hidden xl:block`.
-- [ ] `frontend/src/components/ui/SubjectRow.tsx`: cambiar `lg:hidden`/`lg:grid` a `xl:hidden`/`xl:grid`.
-- [ ] `frontend/src/components/carrera/PlanEstudiosTabla.tsx`: mover los `lg:` de grilla/ficha/encabezado a `xl:`.
-- [ ] Revisar cualquier otro componente que dependa de `lg` para filas de tabla (`grep -R "lg:grid\|lg:hidden\|lg:block" frontend/src/components`).
-- [ ] Actualizar el documento base donde corresponda.
+- [x] `frontend/src/components/progreso/ProgresoTableHeader.tsx`: cambiar `hidden lg:block` a `hidden xl:block`. (W3)
+- [x] `frontend/src/components/ui/SubjectRow.tsx`: cambiar `lg:hidden`/`lg:grid` a `xl:hidden`/`xl:grid`. (W3)
+- [ ] `frontend/src/components/carrera/PlanEstudiosTabla.tsx`: mover los `lg:` de grilla/ficha/encabezado a `xl:`. (Pendiente W5)
+- [ ] Revisar cualquier otro componente que dependa de `lg` para filas de tabla (`grep -R "lg:grid\|lg:hidden\|lg:block" frontend/src/components`). (W3 revisó `ProgresoTable`/`ProgresoTree`; `PlanEstudiosTabla` queda para W5)
+- [x] Actualizar el documento base donde corresponda. (2026-12-30)
 
 ### 2.2 «Ver progreso del plan» en planificaciones sin trayectoria — decisión: mantener condicional y corregir el doc
 
@@ -191,22 +191,22 @@ Referencias de los hallazgos: `tailwind.config.ts:24`, `index.css:68-70`, `Mater
 
 #### Progreso (`ProgresoPage`, `SubjectRow`, filtros, correlativas)
 
-- [ ] **Breakpoint**: aplicar decisión §2.1 en `SubjectRow` y `ProgresoTableHeader`.
-- [ ] **Acciones de fila**: en `SubjectRow.tsx:136-189`, en ficha móvil renderizar acciones como botones icon-only con `aria-label`/`title` (sin textos «Editar», «Ver detalle», «Eliminar» visibles), manteniendo 44 px de área táctil. El botón de reinicio debe rotular «Reiniciar progreso» (aria-label y title), no «Eliminar». Quitar cualquier texto «Detalle» visible en móvil.
-- [ ] **Sincronización URL bidireccional**: en `ResumenProgreso.tsx:25-32` y `Filtros.tsx:18-26`, reaccionar a cambios de `searchParams` también en atrás/adelante (no solo restaurar una vez con `restoredRef`); evitar loops con comparación de valores.
-- [ ] **Limpiar filtros**: `ProgresoPage.tsx:147-159` debe cancelar el debounce pendiente de `FiltroBusqueda` (exponer `cancel()` o limpiar el timer) antes de limpiar estado/URL.
-- [ ] **Correlativas en móvil**: quitar la exclusión de `correlativas` en `ProgresoPage.tsx:54-61`; en su lugar permitir la vista con contenedor de scroll horizontal propio (`overflow-x-auto`) y un indicador visible de scroll; verificar que el documento no gane scroll horizontal.
-- [ ] **Revisar semántica de estados**: confirmar que «Pendiente» es neutro en `StatusBadge`, `SubjectRow`, mapa y tabla `sr-only`; revisar glows del mapa y leyendas.
-- [ ] **Vacío filtrado**: mantener mensaje + «Limpiar filtros» con foco accesible.
+- [x] **Breakpoint**: aplicar decisión §2.1 en `SubjectRow` y `ProgresoTableHeader`.
+- [x] **Acciones de fila**: en `SubjectRow.tsx:136-189`, en ficha móvil renderizar acciones como botones icon-only con `aria-label`/`title` (sin textos «Editar», «Ver detalle», «Eliminar» visibles), manteniendo 44 px de área táctil. El botón de reinicio debe rotular «Reiniciar progreso» (aria-label y title), no «Eliminar». Quitar cualquier texto «Detalle» visible en móvil.
+- [x] **Sincronización URL bidireccional**: en `ResumenProgreso.tsx:25-32` y `Filtros.tsx:18-26`, reaccionar a cambios de `searchParams` también en atrás/adelante (no solo restaurar una vez con `restoredRef`); evitar loops con comparación de valores.
+- [x] **Limpiar filtros**: `ProgresoPage.tsx:147-159` debe cancelar el debounce pendiente de `FiltroBusqueda` (exponer `cancel()` o limpiar el timer) antes de limpiar estado/URL.
+- [x] **Correlativas en móvil**: quitar la exclusión de `correlativas` en `ProgresoPage.tsx:54-61`; en su lugar permitir la vista con contenedor de scroll horizontal propio (`overflow-x-auto`) y un indicador visible de scroll; verificar que el documento no gane scroll horizontal.
+- [x] **Revisar semántica de estados**: confirmar que «Pendiente» es neutro en `StatusBadge`, `SubjectRow`, mapa y tabla `sr-only`; revisar glows del mapa y leyendas.
+- [x] **Vacío filtrado**: mantener mensaje + «Limpiar filtros» con foco accesible.
 
 #### Créditos (`CreditosPage`, `CategoriaCreditosCard`, `ActividadCreditoRow`, `SistemaCreditosCard`)
 
-- [ ] **Badge de estado en categoría**: `CategoriaCreditosCard.tsx:52-58` debe mostrar el badge textual «Pendiente» para categoría no cumplida, además de la fracción; no usar solo la fracción.
-- [ ] **Skeleton**: una columna (ver W2).
-- [ ] **Revisar categorías/actividades**: validar que categorías sigan orden estable, checkbox accesible 44 px, motivo inline de requisitos y fila deshabilitada con explicación; si algo falla, corregir.
-- [ ] **SistemaCreditosCard**: confirmar plegable y con enlace a `/creditos` en detalle de carrera (ver W5).
+- [x] **Badge de estado en categoría**: `CategoriaCreditosCard.tsx:52-58` debe mostrar el badge textual «Pendiente» para categoría no cumplida, además de la fracción; no usar solo la fracción.
+- [x] **Skeleton**: una columna (ver W2).
+- [x] **Revisar categorías/actividades**: validar que categorías sigan orden estable, checkbox accesible 44 px, motivo inline de requisitos y fila deshabilitada con explicación; si algo falla, corregir.
+- [x] **SistemaCreditosCard**: confirmar plegable y con enlace a `/creditos` en detalle de carrera (ver W5).
 
-**Aceptación W3:** en 1024–1279 px la tabla de Progreso no queda sin columnas; en móvil las acciones son iconos accesibles; atrás/adelante restaura filtros; limpiar no dispara búsqueda posterior; Correlativas disponible en móvil con scroll interno; categoría pendiente tiene badge textual; lint/build OK.
+**Aceptación W3:** ✅ Verificado 2026-12-30: en 1024–1279 px la tabla de Progreso no queda sin columnas (`xl`); en móvil las acciones son iconos accesibles 44 px (reinicio con icono `restore`); atrás/adelante restaura filtros; limpiar no dispara búsqueda posterior; Correlativas disponible en móvil con scroll interno e indicador; categoría pendiente tiene badge textual; `npm run lint` y `npm run build` OK.
 
 ---
 
@@ -214,20 +214,20 @@ Referencias de los hallazgos: `tailwind.config.ts:24`, `index.css:68-70`, `Mater
 
 Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard.tsx`.
 
-- [ ] **Arreglar bug de desinscriptas**: `CarrerasPage.tsx:37-48` ya consulta `inactivas` (`obtenerCarrerasInactivasDelUsuarioPaginado`), pero nunca usa `inactivas.data`. Derivar `inactivasDelUsuario` de `inactivas.data?.pages.flatMap(p => p.data) ?? []` y `totalInactivas` de `inactivas.data?.pages[0]?.total ?? 0`. Incluir `inactivas` en loading/error/retry y en invalidaciones. Eliminar el filtro inválido sobre `activasList` (`:92`).
-- [ ] **Bloque plegable «Desinscriptas (n)»**: reemplazar el `<h3>` fijo + grilla (`:139-156`) por un bloque plegable (usar `Accordion` o `<details>` accesible) cerrado por defecto, con cards más sobrias; la acción «Ver plan» y reactivación desde el detalle.
-- [ ] **Card de carrera activa**: `CarreraCard.tsx:43-79` debe incluir barra de avance con `ProgressBar`, texto `x de y materias`, badge de estado, fecha de inicio y dos acciones claras:
-  - [ ] CTA principal **«Continuar progreso»** → `/progreso` asegurando que la carrera quede como activa en `useCarreraStore` (setear `usuarioCarreraId = insc.usuarioCarreraId` antes de navegar o vía handler).
-  - [ ] Enlace secundario **«Ver plan»** → `/carreras/:id`.
-  - [ ] Evitar `<Link>` anidado dentro de `Card to=...`: para la card activa usar `Card` sin `to` y botones/enlaces semánticos; para la card explorable puede seguir siendo card-enlace completo si no hay acciones anidadas.
-  - [ ] Pasar a `CarreraCard` `materiasAprobadas`, `materiasTotales` o el objeto de progreso que ya viene en `insc.carrera`; si no viene, obtenerlo del campo ya disponible (`carrera.materiasAprobadas`/`materiasTotales` según API existente) sin agregar backend.
-- [ ] **Modo Explorar**: crear variante más liviana de card (nombre, descripción 2 líneas, duración, CTA «Ver plan») sin reutilizar la card rica de Mis carreras, o parametrizar `variant="explorar"`. Mostrar nota de alcance de la búsqueda local (p. ej. «Buscás en las carreras disponibles cargadas») y mantener búsqueda por nombre/código; los filtros quedan para más adelante según §10.1 del doc.
-- [ ] **Estados vacíos con acción**: usar `EmptyState` con CTA:
-  - [ ] Mis carreras sin inscripciones → «Explorá carreras disponibles» (cambia a tab Explorar o enlaza).
-  - [ ] Búsqueda sin resultados → «Limpiar búsqueda» o mensaje con acción.
-- [ ] **Skeletons**: alinear `CarrerasSkeleton` con las cards nuevas.
+- [x] **Arreglar bug de desinscriptas**: `CarrerasPage.tsx:37-48` ya consulta `inactivas` (`obtenerCarrerasInactivasDelUsuarioPaginado`), pero nunca usa `inactivas.data`. Derivar `inactivasDelUsuario` de `inactivas.data?.pages.flatMap(p => p.data) ?? []` y `totalInactivas` de `inactivas.data?.pages[0]?.total ?? 0`. Incluir `inactivas` en loading/error/retry y en invalidaciones. Eliminar el filtro inválido sobre `activasList` (`:92`).
+- [x] **Bloque plegable «Desinscriptas (n)»**: reemplazar el `<h3>` fijo + grilla (`:139-156`) por un bloque plegable (usar `Accordion` o `<details>` accesible) cerrado por defecto, con cards más sobrias; la acción «Ver plan» y reactivación desde el detalle.
+- [x] **Card de carrera activa**: `CarreraCard.tsx:43-79` debe incluir barra de avance con `ProgressBar`, texto `x de y materias`, badge de estado, fecha de inicio y dos acciones claras:
+  - [x] CTA principal **«Continuar progreso»** → `/progreso` asegurando que la carrera quede como activa en `useCarreraStore` (setear `usuarioCarreraId = insc.usuarioCarreraId` antes de navegar o vía handler).
+  - [x] Enlace secundario **«Ver plan»** → `/carreras/:id`.
+  - [x] Evitar `<Link>` anidado dentro de `Card to=...`: para la card activa usar `Card` sin `to` y botones/enlaces semánticos; para la card explorable puede seguir siendo card-enlace completo si no hay acciones anidadas.
+  - [x] Pasar a `CarreraCard` `materiasAprobadas`, `materiasTotales` o el objeto de progreso que ya viene en `insc.carrera`; si no viene, obtenerlo del campo ya disponible (`carrera.materiasAprobadas`/`materiasTotales` según API existente) sin agregar backend. (Implementado con `useCarrerasResumen` existente + fallback a `insc.carrera`.)
+- [x] **Modo Explorar**: crear variante más liviana de card (nombre, descripción 2 líneas, duración, CTA «Ver plan») sin reutilizar la card rica de Mis carreras, o parametrizar `variant="explorar"`. Mostrar nota de alcance de la búsqueda local (p. ej. «Buscás en las carreras disponibles cargadas») y mantener búsqueda por nombre/código; los filtros quedan para más adelante según §10.1 del doc.
+- [x] **Estados vacíos con acción**: usar `EmptyState` con CTA:
+  - [x] Mis carreras sin inscripciones → «Explorá carreras disponibles» (cambia a tab Explorar o enlaza).
+  - [x] Búsqueda sin resultados → «Limpiar búsqueda» o mensaje con acción.
+- [x] **Skeletons**: alinear `CarrerasSkeleton` con las cards nuevas.
 
-**Aceptación W4:** carreras desinscriptas aparecen al desinscribirse y se muestran en bloque plegable con contador; activas muestran progreso real y CTA «Continuar progreso»; explorar se distingue visualmente; vacíos tienen acción; no hay links anidados; lint/build OK.
+**Aceptación W4:** ✅ Verificado 2026-12-30: carreras desinscriptas aparecen al desinscribirse y se muestran en bloque plegable con contador; activas muestran progreso real y CTA «Continuar progreso»; explorar se distingue visualmente; vacíos tienen acción; no hay links anidados; `npm run lint` y `npm run build` OK.
 
 ---
 
@@ -328,9 +328,9 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 
 ### W9 — Documentación y consistencia final
 
-- [ ] Actualizar `docs/implementaciones/rediseno-ui-ux-por-pagina.md` para reflejar las decisiones cerradas de §2 (breakpoints `xl`, «Ver progreso del plan» condicional, guardado sticky, `Toolbar`/`DataTable`, tamaños de botón, Correlativas móvil, 4 métricas del progreso simulado, badge «Pendiente», «Deshacer», contadores, badge `Activa/Inactiva`, confirmación dirty, acciones móviles icon-only, aside Auth).
-- [ ] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar).
-- [ ] Actualizar `AGENTS.md`: hoy línea 30 dice «QA manual visual final pendiente» mientras el doc base declara QA cerrado. Dejar una sola versión de la verdad.
+- [x] Actualizar `docs/implementaciones/rediseno-ui-ux-por-pagina.md` para reflejar las decisiones cerradas de §2 (breakpoints `xl`, «Ver progreso del plan» condicional, guardado sticky, `Toolbar`/`DataTable`, tamaños de botón, Correlativas móvil, 4 métricas del progreso simulado, badge «Pendiente», «Deshacer», contadores, badge `Activa/Inactiva`, confirmación dirty, acciones móviles icon-only, aside Auth). ✅ 2026-12-30: documentadas también las implementaciones W3/W4; `Toolbar`/`DataTable` figuran como pendientes W6.
+- [ ] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar). (Estado actualizado a "QA final pendiente" el 2026-12-30; falta ejecutar §7.2.)
+- [x] Actualizar `AGENTS.md`: hoy línea 30 dice «QA manual visual final pendiente» mientras el doc base declara QA cerrado. Dejar una sola versión de la verdad. ✅ 2026-12-30: línea 30 reescrita (sin duplicación), con estado real F0–F5 + W1–W4 y QA final/W5–W9 pendientes; agregada referencia al plan de cierre.
 - [ ] Revisar que `PlanificacionTabs.tsx`, `LeyendaHorarios`, `obtenerColorPromedio` y cualquier otro código muerto detectado hayan sido eliminados o justificados.
 - [ ] Confirmar que no se introdujeron dependencias nuevas innecesarias (las fuentes IBM Plex ya son locales).
 
