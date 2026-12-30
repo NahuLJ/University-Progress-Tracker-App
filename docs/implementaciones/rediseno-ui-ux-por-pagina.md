@@ -461,7 +461,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
    - Conservar drag & drop, clic para seleccionar materia y luego celda, y añadir ayuda breve de uso una sola vez (no repetida en cada card).
    - Móvil: ocultar el panel lateral fijo; un botón «Agregar materia» abre un `Modal` con la lista y el resumen de carga; el calendario se muestra por día (tabs Lunes–Sábado), nunca comprimiendo las columnas.
 4. **Carga y conflicto:** mostrar un resumen de horas por materia y advertir solo cuando ya tiene al menos un bloque agregado. Cada materia usa un grid de tres filas: (1) código a la izquierda y horas asignadas/planificadas a la derecha, (2) nombre completo en toda la fila y (3) faltantes por asignar, también en toda la fila. Las materias tienen líneas divisorias entre sí y la línea final se elimina en el último elemento.
-5. **Quitar materia:** mantener el modal de confirmación cuando la quita impacta planificaciones futuras; para quitas sin impacto futuro, mostrar Snackbar con acción «Deshacer» (decisión cerrada; pendiente W8).
+5. **Quitar materia:** mantener el modal de confirmación cuando la quita impacta planificaciones futuras; para quitas sin impacto futuro, mostrar Snackbar con acción «Deshacer».
 6. **Eliminar período:** el modal de confirmación advierte que, si la planificación pertenece a una trayectoria, también se eliminarán todas las planificaciones que continúan después de esta en la cadena.
 
 **Criterios de aceptación.**
@@ -471,6 +471,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - No aparece la palabra «Vacío» 42 veces.
 - En 360 px se puede asignar una materia sin scroll horizontal del documento.
 
+**Implementación (W8, 2026-12-30).** «Ver progreso del plan» usa `variant="outline"` y solo se muestra si la planificación pertenece a una trayectoria. Las acciones destructivas y de gestión siguen únicamente en el `DropdownMenu`; la barra sticky aparece solo con `dirty` (sin banner `opacity-0`). Al quitar una materia sin impacto futuro se muestra un Snackbar con acción «Deshacer» que restaura celdas, materias disponibles, `removidas` y `dirty`; si hubo otro cambio posterior, la acción no pisa ese cambio. El Snackbar se eleva sobre la barra sticky sin bloquear sus botones (contenedor `pointer-events-none`, cards `pointer-events-auto` y offset `bottom-24` en el contenedor, no por notificación; notificaciones apiladas con `gap-3` compacto). Si la quita impacta planificaciones futuras se conserva el modal de confirmación en cascada. Se revisó el calendario: celdas vacías con `+` tenue sin «Vacío», `codigo-chip`, `ResumenCarga` de tres filas, modal móvil «Agregar materia» y tabs por día; sin regresiones detectadas en código (QA visual final pendiente §7.2 del plan de cierre).
+
 ### 7.9 Detalle de trayectoria (`TrayectoriaPage`, `ArbolTrayectoria`)
 
 **Estado histórico reemplazado.** Antes usaba `h-screen`, bloqueaba el scroll de `body` y repetía acciones de continuación dentro de cada nodo. Ya se reemplazó por lienzo fijo disponible por viewport, tabs de camino, cadena móvil vertical y acción «Abrir» en la card.
@@ -478,7 +480,7 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 **Propuesta implementada.**
 
 - **Toolbar:** `BackButton`, nombre de la trayectoria, carrera, cantidad de períodos y menú (`DropdownMenu`) con «Editar trayectoria» y «Eliminar trayectoria». No hay botón global «Nueva planificación»: las planificaciones se crean desde los conectores «Continuar desde acá» (y desde el estado vacío «Crear primera planificación»).
-- **Altura del lienzo:** el contenedor del árbol usa casi todo el viewport disponible (`100dvh - 6.5rem` en escritorio), no crece con la cantidad de caminos y mantiene el título/meta de la trayectoria compactos. En PC el lienzo interno conserva pan/zoom y scroll propio sin que el header ocupe una parte excesiva de pantalla.
+- **Altura del lienzo:** la página usa una altura fija al viewport disponible (descontando el padding del `MainLayout`) con `flex-col` y el árbol en `flex-1 min-h-0`; no crece con la cantidad de caminos, no genera scroll vertical exterior inadvertido y mantiene el título/meta de la trayectoria compactos. En PC el lienzo interno conserva pan/zoom y scroll propio sin que el header ocupe una parte excesiva de pantalla.
 - **Línea de tiempo:**
   - Nodos de período alineados por año/cuatrimestre, con nombre, año/instancia, badge de excepción si aplica, horas si están disponibles, y **todas** las materias planificadas (sin recorte a 3 ni «+N»).
   - El botón **«Continuar desde acá»** vive en el conector entre nodos, no repetido dentro de cada card. La card solo tiene «Abrir» como affordance.
@@ -493,6 +495,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - «Continuar» no se repite dentro de cada card.
 - En móvil la trayectoria se lee como una secuencia vertical.
 - El árbol muestra todas las materias de cada período y permite acercar/alejar.
+
+**Implementación (W8, 2026-12-30).** En escritorio el árbol se renderiza como una grilla estructural: una columna por cada año/instancia cronológica (con encabezado de período) y filas/carriles por rama, de modo que dos nodos del mismo año/cuatrimestre comparten columna aunque la rama salte períodos. Los conectores son líneas ortogonales SVG medidas con `ResizeObserver` sobre las cards reales; «Continuar desde acá» sigue fuera de la card, en el conector, y las cards solo muestran «Abrir». Se mantienen pan/arrastre, zoom 50–200 % en pasos de 25 %, tabs de caminos en escritorio y cadena vertical con tabs en móvil. En móvil los tabs de caminos tienen scroll horizontal propio (`overflow-x-auto`, `touch-pan-x`, `min-w-0`, botones `shrink-0 whitespace-nowrap`) con la barra oculta (`scrollbar-none`). El botón «Continuar desde acá» usa fondo opaco en hover (`hover:bg-bg-surface-secondary`) y el SVG de conectores queda detrás de nodos/botones (`isolate` en el lienzo, grilla `z-20`, botón `z-30`, SVG `-z-10`). `TrayectoriaPage` dejó de depender de `100dvh - 6.5rem` y ahora usa altura fija del contenedor con `flex-1 min-h-0` para evitar scroll exterior. Se eliminó `PlanificacionTabs.tsx` y `LeyendaHorarios` por no tener importadores.
 
 ### 7.10 Progreso simulado del plan (`ProgresoPlanificacionPage`)
 
@@ -511,6 +515,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 
 - Ambas páginas comparten el mismo componente de visualización y estados.
 - El usuario entiende que el progreso es simulado sin leer un párrafo largo.
+
+**Implementación (W8, 2026-12-30).** El resumen quedó con exactamente 4 métricas en una franja (`grid-cols-2` móvil, `sm:grid-cols-4`): **Completadas** (reales + completadas en período, con detalle «Completadas en período: N»), **En proceso**, **Pendientes** y **Créditos** (`completados/totales`, «al finalizar el período»). No se agregó una quinta métrica; `completadasEnPeriodo` se integra dentro de «Completadas» como detalle. En `PlanEstudiosTabla` la columna Estado tiene ancho fijo (`16rem`) en el mismo template de grilla para header y filas, evitando que etiquetas largas («Completada en 2027 Verano») desplacen las demás columnas.
 
 ### 7.11 Administración (`AdminPage`, `AdminTabs`, `TablaCarreras`, `TablaMaterias`, `TablaUsuarios`, `CreditosCatalogoTabs`, `CreditosCatalogoCategoriasTab`, `CreditosCatalogoActividadesTab`)
 
@@ -642,7 +648,7 @@ Notas de secuenciación:
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
 
-> **Nota (2026-12-30):** tras aplicar W1–W7 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`, detalles de usuario/materia, edición y modales) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W8–W9.
+> **Nota (2026-12-30):** tras aplicar W1–W8 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`, detalles de usuario/materia, edición y modales, Planificación/Trayectoria/Progreso simulado) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W9.
 
 ---
 

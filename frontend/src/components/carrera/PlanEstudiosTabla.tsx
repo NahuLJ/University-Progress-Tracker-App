@@ -18,7 +18,7 @@ interface PlanEstudiosTablaProps {
 }
 
 const COLUMNAS =
-    'xl:grid-cols-[2.5rem_5.5rem_minmax(0,1fr)_4rem_5rem_3.5rem_6rem_minmax(10rem,max-content)]';
+    'xl:grid-cols-[2.5rem_5.5rem_minmax(0,1fr)_4rem_5rem_3.5rem_6rem_16rem]';
 const GAP = 'gap-x-4';
 
 const COLUMNAS_HEADER = [

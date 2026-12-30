@@ -101,9 +101,8 @@ function adaptarPlanEstudios(
 const METRICA_CLASES = [
     'pb-4 pr-4 sm:pb-0',
     'border-l border-hairline pb-4 pl-4 sm:pb-0 sm:pr-4',
-    'border-t border-hairline pr-4 pt-4 sm:border-l sm:border-t-0 sm:pt-0 sm:pl-4 sm:pr-4',
-    'border-l border-t border-hairline pl-4 pt-4 sm:border-t-0 sm:pt-0 sm:pr-4',
-    'border-t border-hairline pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0',
+    'border-t border-hairline pr-4 pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pr-4 sm:pt-0',
+    'border-l border-t border-hairline pl-4 pt-4 sm:border-t-0 sm:pl-4 sm:pt-0',
 ];
 
 export function ProgresoPlanificacionPage() {
@@ -205,16 +204,13 @@ export function ProgresoPlanificacionPage() {
         )
         .reduce((total, materia) => total + materia.creditos, 0);
 
+    const completadasTotales = resumen.completadas + resumen.completadasEnPeriodo;
     const metricas = [
         {
             label: 'Completadas',
-            value: String(resumen.completadas),
+            value: String(completadasTotales),
+            hint: `Completadas en período: ${resumen.completadasEnPeriodo}`,
             valueClassName: 'text-status-success',
-        },
-        {
-            label: 'En trayectoria',
-            value: String(resumen.completadasEnPeriodo),
-            valueClassName: 'text-status-celeste',
         },
         {
             label: 'En proceso',
@@ -271,7 +267,7 @@ export function ProgresoPlanificacionPage() {
                     <h2 className="label mb-3">Camino de planificaciones</h2>
                     <CaminoPlanificaciones camino={camino} />
                 </div>
-                <dl className="grid grid-cols-2 px-4 py-4 sm:grid-cols-5 sm:px-5">
+                <dl className="grid grid-cols-2 px-4 py-4 sm:grid-cols-4 sm:px-5">
                     {metricas.map((metrica, index) => (
                         <Metric
                             key={metrica.label}

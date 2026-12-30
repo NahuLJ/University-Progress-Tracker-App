@@ -127,6 +127,37 @@ export function PlanificacionPage() {
         }
     };
 
+    const quitarMateriaConDeshacer = useCallback((materia: MateriaEnCelda, bloqueId: number, dia: string) => {
+        const state = usePlanificacionStore.getState();
+        const snapshot = {
+            celdas: state.celdas,
+            materiasDisponibles: state.materiasDisponibles,
+            removidas: state.removidas,
+            dirty: state.dirty,
+        };
+        state.quitarMateria(bloqueId, dia);
+        const despues = usePlanificacionStore.getState();
+
+        addNotification(`Se quitó ${materia.nombre}`, 'success', {
+            duration: 7000,
+            aboveStickyBar: true,
+            action: {
+                label: 'Deshacer',
+                onClick: () => {
+                    const actual = usePlanificacionStore.getState();
+                    if (
+                        actual.celdas !== despues.celdas ||
+                        actual.materiasDisponibles !== despues.materiasDisponibles ||
+                        actual.removidas !== despues.removidas
+                    ) {
+                        return;
+                    }
+                    usePlanificacionStore.setState(snapshot);
+                },
+            },
+        });
+    }, [addNotification]);
+
     const handleBeforeQuitar = useCallback(async (materia: MateriaEnCelda, bloqueId: number, dia: string) => {
         if (idsCompletadas.has(materia.materiaId)) {
             addNotification('No se puede eliminar una materia completada', 'error');
@@ -137,26 +168,26 @@ export function PlanificacionPage() {
         const bloquesMateria = Object.values(celdas).filter(m => m?.materiaId === materia.materiaId).length;
 
         if (bloquesMateria > 1) {
-            usePlanificacionStore.getState().quitarMateria(bloqueId, dia);
+            quitarMateriaConDeshacer(materia, bloqueId, dia);
             return;
         }
 
         if (materia.planificacionId === 0) {
-            usePlanificacionStore.getState().quitarMateria(bloqueId, dia);
+            quitarMateriaConDeshacer(materia, bloqueId, dia);
             return;
         }
 
         try {
             const impactadas = await planificacionService.obtenerImpactoEliminacion(materia.planificacionId);
             if (impactadas.length === 0) {
-                usePlanificacionStore.getState().quitarMateria(bloqueId, dia);
+                quitarMateriaConDeshacer(materia, bloqueId, dia);
             } else {
                 setImpactoState({ materia, bloqueId, dia, impactadas });
             }
         } catch {
-            usePlanificacionStore.getState().quitarMateria(bloqueId, dia);
+            quitarMateriaConDeshacer(materia, bloqueId, dia);
         }
-    }, [idsCompletadas, addNotification]);
+    }, [idsCompletadas, addNotification, quitarMateriaConDeshacer]);
 
     const handleImpactoCascade = useCallback(async () => {
         if (!impactoState || !periodoId) return;
@@ -305,7 +336,7 @@ export function PlanificacionPage() {
                         {trayectoria && (
                             <ButtonLink
                                 to={`/planificacion/${periodoId}/progreso`}
-                                variant="ghost"
+                                variant="outline"
                                 size="sm"
                             >
                                 Ver progreso del plan

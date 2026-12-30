@@ -30,20 +30,36 @@ export function Snackbar() {
 
   if (notifications.length === 0) return null;
 
+  const elevado = notifications.some((n) => n.aboveStickyBar);
+
   return (
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="fixed bottom-4 right-4 z-[100] flex max-w-sm flex-col gap-3 sm:bottom-6 sm:right-6"
+      className={`pointer-events-none fixed right-4 z-[100] flex max-w-sm flex-col gap-3 sm:right-6 ${
+        elevado ? 'bottom-24' : 'bottom-4 sm:bottom-6'
+      }`}
     >
       {notifications.map((n) => (
         <div
           key={n.id}
-          className={`flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg ${styles[n.type]}`}
+          className={`pointer-events-auto flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg ${styles[n.type]}`}
           role={n.type === 'error' ? 'alert' : 'status'}
         >
           <div className="shrink-0">{icons[n.type]}</div>
           <p className="flex-1 text-sm leading-snug">{n.message}</p>
+          {n.action && (
+            <button
+              type="button"
+              onClick={() => {
+                n.action?.onClick();
+                removeNotification(n.id);
+              }}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-control px-2 text-sm font-semibold text-current underline underline-offset-2 transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+            >
+              {n.action.label}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => removeNotification(n.id)}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { Card } from '../ui/Card';
 import { Icon } from '../ui/Icon';
@@ -108,7 +108,7 @@ function BotonContinuar({
             type="button"
             onClick={onClick}
             aria-label={`Continuar desde ${nombre}`}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-control border border-dashed border-accent-primary/50 bg-bg-surface px-3 text-xs font-medium text-accent-text transition-colors hover:border-accent-primary hover:bg-accent-primary/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:h-10"
+            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-control border border-dashed border-accent-primary/50 bg-bg-surface px-3 text-xs font-medium text-accent-text transition-colors hover:border-accent-primary hover:bg-bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:h-10"
         >
             <Icon name="plus" className="h-3.5 w-3.5" />
             Continuar desde acá
@@ -116,51 +116,134 @@ function BotonContinuar({
     );
 }
 
-function NodoHorizontal({
-    nodo,
-    onContinuar,
-}: {
-    nodo: NodoTrayectoria;
-    onContinuar: (periodoId?: number) => void;
-}) {
-    if (!nodo.periodo) return null;
-    const periodo = nodo.periodo;
-    const hijos = ordenarHijos(nodo.hijos);
+interface NodoLayout {
+    id: string;
+    periodo: PeriodoPlanificacion;
+    columna: number;
+    fila: number;
+    hijosIds: string[];
+}
 
-    return (
-        <div className="flex items-center">
-            <PeriodoCard periodo={periodo} />
-            <div className="flex items-center">
-                <div className="h-px w-4 bg-accent-primary/35" aria-hidden="true" />
-                <BotonContinuar
-                    periodo={periodo}
-                    onClick={() => onContinuar(periodo.periodoId)}
-                />
-                {hijos.length > 0 && (
-                    <>
-                        <div className="h-px w-4 bg-accent-primary/35" aria-hidden="true" />
-                        <div className="flex flex-col gap-4 border-l border-accent-primary/35 py-2 pl-4">
-                            {hijos.map((hijo, indice) => (
-                                <div
-                                    key={hijo.periodo?.periodoId ?? indice}
-                                    className="flex items-center"
-                                >
-                                    <div
-                                        className="h-px w-4 bg-accent-primary/35"
-                                        aria-hidden="true"
-                                    />
-                                    <NodoHorizontal
-                                        nodo={hijo}
-                                        onContinuar={onContinuar}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
+interface ColumnaLayout {
+    key: string;
+    label: string;
+}
+
+interface LayoutArbol {
+    columnas: ColumnaLayout[];
+    nodos: NodoLayout[];
+}
+
+interface ConectorLayout {
+    id: string;
+    d: string;
+    x2: number;
+    y2: number;
+}
+
+function clavePeriodo(periodo: PeriodoPlanificacion) {
+    return `${periodo.anio}-${ORDEN_INSTANCIA[periodo.instancia] ?? 0}`;
+}
+
+function compararPeriodos(a: PeriodoPlanificacion, b: PeriodoPlanificacion) {
+    if (a.anio !== b.anio) return a.anio - b.anio;
+    return (ORDEN_INSTANCIA[a.instancia] ?? 0) - (ORDEN_INSTANCIA[b.instancia] ?? 0);
+}
+
+function construirLayoutArbol(nodoRaiz: NodoTrayectoria): LayoutArbol {
+    if (!nodoRaiz.periodo) return { columnas: [], nodos: [] };
+
+    const periodosPorClave = new Map<string, PeriodoPlanificacion>();
+    const recolectarPeriodos = (nodo: NodoTrayectoria) => {
+        if (nodo.periodo) {
+            const clave = clavePeriodo(nodo.periodo);
+            if (!periodosPorClave.has(clave)) {
+                periodosPorClave.set(clave, nodo.periodo);
+            }
+        }
+        nodo.hijos.forEach(recolectarPeriodos);
+    };
+    recolectarPeriodos(nodoRaiz);
+
+    const periodosOrdenados = [...periodosPorClave.values()].sort(compararPeriodos);
+    const columnas: ColumnaLayout[] = periodosOrdenados.map((periodo) => ({
+        key: clavePeriodo(periodo),
+        label: `${periodo.anio} ${periodo.instancia}`,
+    }));
+    const columnaPorClave = new Map(
+        columnas.map((columna, indice) => [columna.key, indice]),
     );
+
+    const filasUsadasPorColumna = new Map<number, Set<number>>();
+    const ocuparFila = (columna: number, fila: number) => {
+        const usadas = filasUsadasPorColumna.get(columna) ?? new Set<number>();
+        usadas.add(fila);
+        filasUsadasPorColumna.set(columna, usadas);
+    };
+
+    let siguienteFilaHoja = 0;
+    const nodos: NodoLayout[] = [];
+
+    const construirNodo = (actual: NodoTrayectoria): NodoLayout | null => {
+        if (!actual.periodo) return null;
+        const periodo = actual.periodo;
+        const id = String(periodo.periodoId);
+        const columna = columnaPorClave.get(clavePeriodo(periodo)) ?? 0;
+        const hijos = ordenarHijos(actual.hijos)
+            .map(construirNodo)
+            .filter((hijo): hijo is NodoLayout => hijo !== null);
+
+        let fila: number;
+        if (hijos.length === 0) {
+            fila = siguienteFilaHoja;
+            siguienteFilaHoja += 1;
+            while (filasUsadasPorColumna.get(columna)?.has(fila)) {
+                fila = siguienteFilaHoja;
+                siguienteFilaHoja += 1;
+            }
+        } else {
+            fila = Math.round((hijos[0].fila + hijos[hijos.length - 1].fila) / 2);
+            while (filasUsadasPorColumna.get(columna)?.has(fila)) {
+                fila += 1;
+            }
+        }
+        ocuparFila(columna, fila);
+
+        const layout: NodoLayout = {
+            id,
+            periodo,
+            columna,
+            fila,
+            hijosIds: hijos.map((hijo) => hijo.id),
+        };
+        nodos.push(layout);
+        return layout;
+    };
+
+    construirNodo(nodoRaiz);
+
+    const filasUsadas = [...new Set(nodos.map((nodo) => nodo.fila))].sort((a, b) => a - b);
+    const filaCompacta = new Map(filasUsadas.map((fila, indice) => [fila, indice]));
+    const nodosOrdenados = nodos
+        .map((nodo) => ({ ...nodo, fila: filaCompacta.get(nodo.fila) ?? nodo.fila }))
+        .sort((a, b) => a.columna - b.columna || a.fila - b.fila);
+
+    return { columnas, nodos: nodosOrdenados };
+}
+
+function construirArbolLineal(
+    cadena: NodoTrayectoria[],
+    nodoOriginal: NodoTrayectoria,
+): NodoTrayectoria {
+    if (cadena.length === 0) return nodoOriginal;
+    if (cadena.length === 1) return { periodo: cadena[0].periodo, hijos: [] };
+
+    const ultimo = cadena[cadena.length - 1];
+    let lineal: NodoTrayectoria = { periodo: ultimo.periodo, hijos: [] };
+    for (let i = cadena.length - 2; i >= 0; i -= 1) {
+        lineal = { periodo: cadena[i].periodo, hijos: [lineal] };
+    }
+    return lineal;
 }
 
 function generarCaminos(nodo: NodoTrayectoria): NodoTrayectoria[][] {
@@ -193,8 +276,12 @@ function CadenaMovil({
     return (
         <div className="mx-auto w-full max-w-xl space-y-4" aria-label="Caminos de planificaciones">
             {caminos.length > 1 && (
-                <div className="scrollbar-none overflow-x-auto" role="tablist" aria-label="Caminos de la trayectoria">
-                    <div className="flex min-w-max gap-2">
+                <div
+                    className="scrollbar-none w-full max-w-full min-w-0 touch-pan-x overflow-x-auto overscroll-x-contain"
+                    role="tablist"
+                    aria-label="Caminos de la trayectoria"
+                >
+                    <div className="flex w-max min-w-max gap-2">
                         {caminos.map((camino, indice) => (
                             <button
                                 key={camino.map((item) => item.periodo?.periodoId ?? 0).join('-')}
@@ -213,7 +300,7 @@ function CadenaMovil({
                                         [siguiente]?.focus();
                                 }}
                                 className={cn(
-                                    'inline-flex min-h-11 items-center justify-center rounded-control border px-3 text-sm font-medium transition-colors',
+                                    'inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-control border px-3 text-sm font-medium transition-colors',
                                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text',
                                     indiceSeguro === indice
                                         ? 'border-accent-primary bg-accent-primary/15 text-accent-text'
@@ -263,9 +350,10 @@ const ZOOM_PASO = 0.25;
 
 export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
     const [zoom, setZoom] = useState(1);
-    const caminos = generarCaminos(nodo);
+    const caminos = useMemo(() => generarCaminos(nodo), [nodo]);
     const [caminoActivo, setCaminoActivo] = useState<number | 'completo'>('completo');
     const canvasRef = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
     const arrastre = useRef({
         startX: 0,
         startY: 0,
@@ -275,30 +363,95 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
     });
     const suprimirClick = useRef(false);
     const [arrastrando, setArrastrando] = useState(false);
-
-    if (!nodo.periodo) return null;
+    const [conectores, setConectores] = useState<ConectorLayout[]>([]);
+    const [dimensiones, setDimensiones] = useState({ ancho: 0, alto: 0 });
 
     const indiceSeguro = caminoActivo === 'completo'
         ? 0
         : caminos.length === 0
             ? 0
             : Math.min(caminoActivo, caminos.length - 1);
-    const cadenaActiva = caminos[indiceSeguro] ?? [];
     const mostrandoCompleto = caminoActivo === 'completo';
+    const cadenaActiva = useMemo(
+        () => caminos[indiceSeguro] ?? [],
+        [caminos, indiceSeguro],
+    );
+    const nodoLineal = useMemo(
+        () => (mostrandoCompleto ? nodo : construirArbolLineal(cadenaActiva, nodo)),
+        [mostrandoCompleto, nodo, cadenaActiva],
+    );
+    const layout = useMemo(() => construirLayoutArbol(nodoLineal), [nodoLineal]);
 
-    const construirArbolLineal = (cadena: NodoTrayectoria[]): NodoTrayectoria => {
-        if (cadena.length === 0) return nodo;
-        if (cadena.length === 1) return { periodo: cadena[0].periodo, hijos: [] };
+    useLayoutEffect(() => {
+        const medir = () => {
+            const inner = innerRef.current;
+            if (!inner) return;
 
-        const ultimo = cadena[cadena.length - 1];
-        let lineal: NodoTrayectoria = { periodo: ultimo.periodo, hijos: [] };
-        for (let i = cadena.length - 2; i >= 0; i -= 1) {
-            lineal = { periodo: cadena[i].periodo, hijos: [lineal] };
-        }
-        return lineal;
-    };
+            const rects = new Map<string, { x: number; y: number; w: number; h: number }>();
+            inner.querySelectorAll<HTMLElement>('[data-nodo-id]').forEach((elemento) => {
+                const id = elemento.dataset.nodoId;
+                if (!id) return;
+                rects.set(id, {
+                    x: elemento.offsetLeft,
+                    y: elemento.offsetTop,
+                    w: elemento.offsetWidth,
+                    h: elemento.offsetHeight,
+                });
+            });
 
-    const nodoLineal = mostrandoCompleto ? nodo : construirArbolLineal(cadenaActiva);
+            const nuevosConectores: ConectorLayout[] = [];
+            for (const item of layout.nodos) {
+                const origen = rects.get(item.id);
+                if (!origen) continue;
+                for (const hijoId of item.hijosIds) {
+                    const destino = rects.get(hijoId);
+                    if (!destino) continue;
+                    const x1 = origen.x + origen.w;
+                    const y1 = origen.y + origen.h / 2;
+                    const x2 = destino.x;
+                    const y2 = destino.y + destino.h / 2;
+                    const medio = x1 + Math.max(24, (x2 - x1) / 2);
+                    nuevosConectores.push({
+                        id: `${item.id}-${hijoId}`,
+                        d: `M ${x1} ${y1} H ${medio} V ${y2} H ${x2}`,
+                        x2,
+                        y2,
+                    });
+                }
+            }
+
+            setConectores((previos) => (
+                JSON.stringify(previos) === JSON.stringify(nuevosConectores)
+                    ? previos
+                    : nuevosConectores
+            ));
+            const ancho = inner.offsetWidth;
+            const alto = inner.offsetHeight;
+            setDimensiones((previas) => (
+                previas.ancho === ancho && previas.alto === alto
+                    ? previas
+                    : { ancho, alto }
+            ));
+        };
+
+        medir();
+        const inner = innerRef.current;
+        if (!inner) return;
+
+        const observer = new ResizeObserver(medir);
+        observer.observe(inner);
+        inner.querySelectorAll<HTMLElement>('[data-nodo-id]').forEach((elemento) => {
+            observer.observe(elemento);
+        });
+        window.addEventListener('resize', medir);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', medir);
+        };
+    }, [layout]);
+
+    if (!nodo.periodo) return null;
 
     const acercar = () => setZoom((actual) => Math.min(ZOOM_MAX, Math.round((actual + ZOOM_PASO) * 100) / 100));
     const alejar = () => setZoom((actual) => Math.max(ZOOM_MIN, Math.round((actual - ZOOM_PASO) * 100) / 100));
@@ -485,8 +638,67 @@ export function ArbolTrayectoria({ nodo, onContinuar }: ArbolTrayectoriaProps) {
                     arrastrando ? 'cursor-grabbing' : 'cursor-grab',
                 )}
             >
-                <div className="inline-flex min-w-max items-start" style={{ zoom }}>
-                    <NodoHorizontal nodo={nodoLineal} onContinuar={onContinuar} />
+                <div ref={innerRef} className="relative isolate inline-block min-w-max" style={{ zoom }}>
+                    <div
+                        className="relative z-20 grid items-start"
+                        style={{
+                            gridTemplateColumns: `repeat(${layout.columnas.length}, 18rem)`,
+                            columnGap: '12rem',
+                            rowGap: '2rem',
+                        }}
+                    >
+                        {layout.columnas.map((columna, indice) => (
+                            <div
+                                key={columna.key}
+                                style={{ gridColumn: indice + 1, gridRow: 1 }}
+                                className="self-end border-b border-hairline pb-2 text-xs font-medium text-text-muted"
+                            >
+                                {columna.label}
+                            </div>
+                        ))}
+                        {layout.nodos.map((item) => (
+                            <div
+                                key={item.id}
+                                data-nodo-id={item.id}
+                                style={{ gridColumn: item.columna + 1, gridRow: item.fila + 2 }}
+                                className="relative self-center"
+                            >
+                                <PeriodoCard periodo={item.periodo} />
+                                <div className="absolute left-full top-1/2 z-30 -translate-y-1/2 pl-3">
+                                    <BotonContinuar
+                                        periodo={item.periodo}
+                                        onClick={() => onContinuar(item.periodo.periodoId)}
+                                    />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    {dimensiones.ancho > 0 && (
+                        <svg
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 top-0 -z-10 overflow-visible text-accent-primary/35"
+                            width={dimensiones.ancho}
+                            height={dimensiones.alto}
+                            viewBox={`0 0 ${dimensiones.ancho} ${dimensiones.alto}`}
+                        >
+                            {conectores.map((conector) => (
+                                <g key={conector.id}>
+                                    <path
+                                        d={conector.d}
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth={1}
+                                    />
+                                    <circle
+                                        cx={conector.x2}
+                                        cy={conector.y2}
+                                        r={3}
+                                        fill="currentColor"
+                                    />
+                                </g>
+                            ))}
+                        </svg>
+                    )}
                 </div>
             </div>
         </Card>

@@ -801,7 +801,7 @@ MainLayout
     │   └── Badge/aviso: "Simulación de trayectoria" + texto "No modifica tu progreso real"
     ├── Card resumen
     │   ├── Camino de planificaciones (ancestros → actual), con la actual resaltada
-    │   └── Contadores: Completadas | Completadas en trayectoria | En Proceso | Pendientes
+    │   └── Métricas (4): Completadas (detalle «Completadas en período: N») | En proceso | Pendientes | Créditos
     ├── SegmentedControl (entre cards, alineado a la derecha)
     │   └── Vista árbol | Vista tabla | Vista correlativas
     └── Card "Plan de estudios"
@@ -827,12 +827,11 @@ Comportamiento:
 - **Click en materia:** opcional; si se mantiene, abrir `MateriaDetailModal` en modo sin notas/tipo y con
   el estado simulado (incluido el tag de período si aplica). Si no se implementa, las cards pueden no ser
   clickeables fuera del Focus.
-- **Resumen:** mostrar los cuatro contadores con los colores correspondientes; los dos completados pueden
-  agruparse visualmente si se desea, pero mantenerlos separados para distinguir real vs. simulado:
-  - `Completadas` (verde)
-  - `Completadas en trayectoria` (celeste) — suma de `completadasEnPeriodo`
-  - `En proceso` (ámbar)
-  - `Pendientes` (rojo)
+- **Resumen (decisión W8):** mostrar exactamente **4 métricas** en una franja compacta, sin una quinta métrica:
+  - `Completadas` (verde): suma de `resumen.completadas` + `resumen.completadasEnPeriodo`; debajo, como detalle, la etiqueta `Completadas en período: {completadasEnPeriodo}`.
+  - `En proceso` (ámbar): `resumen.enProceso`.
+  - `Pendientes` (neutro): `resumen.pendientes`.
+  - `Créditos`: créditos completados (reales + completados en período) sobre créditos totales, con detalle «al finalizar el período».
 
 ### 7.5 Extensión de tipos y componentes reutilizables
 
@@ -926,7 +925,7 @@ El texto por defecto puede ser `Completada en período`; las vistas que conozcan
   </StatusBadge>
   ```
 - No mostrar notas ni tipo de aprobación; el árbol ya muestra código, carga y créditos.
-- La tabla debe reutilizar el mismo badge en la columna Estado; no agregar columna Nota ni Tipo.
+- La tabla debe reutilizar el mismo badge en la columna Estado; no agregar columna Nota ni Tipo. La columna Estado usa ancho fijo (`16rem`) en todas las filas y en el encabezado para que las etiquetas largas («Completada en 2027 Verano») no desplacen las demás columnas.
 - `MateriaDetailModal` con `mostrarNota={false}` y sin `tipoAprobacion` en los datos simulados; si se quiere
   asegurar también ocultar el tipo en el modal, agregar prop `mostrarTipoAprobacion?: boolean` (default
   `true`) o `modoSimulacion?: boolean` y usar `false` en esta página.
@@ -1021,8 +1020,9 @@ En `frontend/src/index.css` (capa `components`):
    aparición en la cadena raíz → padre).
 9. La respuesta del endpoint y toda la UI **no contienen notas ni tipos de aprobación**; la tabla no tiene
    columna Nota y el grafo no muestra chip de nota. La vista no permite editar progreso ni planificación.
-10. La página muestra el resumen de conteos y el camino de planificaciones; la suma de los cuatro estados
-    equivale a `totalMaterias`.
+10. La página muestra el resumen de conteos y el camino de planificaciones: `Completadas` incluye reales y
+    completadas en período (con detalle «Completadas en período»), más `En proceso`, `Pendientes` y `Créditos`;
+    `Completadas + En proceso + Pendientes` equivale a `totalMaterias`.
 11. Las vistas árbol, tabla y correlativas renderizan el nuevo estado con el tag de período y la leyenda del
     grafo incluye `Completada en período` en celeste.
 12. El botón Focus del grafo sigue funcionando con la semántica actual (materia + vecinos directos; sin

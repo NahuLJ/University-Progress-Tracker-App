@@ -1,8 +1,8 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W7** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W8–W9** y el QA manual cross-viewport (§7.2) pendientes.
+> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W8** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W9** y el QA manual cross-viewport (§7.2) pendientes.
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
-> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras), W5 (detalle de carrera/plan), W6 (Administración), W7 (detalles, edición y modales).
+> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras), W5 (detalle de carrera/plan), W6 (Administración), W7 (detalles, edición y modales), W8 (Planificación, Trayectoria y Progreso simulado).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
 > **Regla de oro:** no confiar en el estado «Implementado» del documento base hasta re-auditar cada criterio contra el código y el QA visual.
 
@@ -307,22 +307,24 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 
 #### `PlanificacionPage` / `ProgresoPlanificacionPage`
 
-- [ ] Aplicar decisión §2.2: «Ver progreso del plan» como `outline` secundaria y condicional a trayectoria; actualizar doc.
-- [ ] Confirmar que acciones destructivas siguen solo en el `DropdownMenu` (Editar período, Continuar, Excepción, Eliminar período).
-- [ ] Mantener barra sticky solo con `dirty`; confirmar que no exista banner `opacity-0` que reserve altura.
-- [ ] **Resumen de progreso simulado**: en `ProgresoPlanificacionPage.tsx:214-218,274-285`, dejar las 4 métricas del doc (completadas, en proceso, pendientes, créditos). Integrar `completadasEnPeriodo` dentro de «Completadas» con detalle; no agregar una quinta métrica. Reflejar en el doc.
-- [ ] Verificar `PlanViewer` compartido y estados (ver W5).
-- [ ] **Snackbar «Deshacer» al quitar materia**: agregar Snackbar con acción «Deshacer» en `PlanificacionPage` para quitas sin impacto futuro y mantener el modal de confirmación cuando la quita impacta planificaciones futuras. Documentar el comportamiento en el doc base.
-- [ ] Verificar celdas vacías sin «Vacío», `+` tenue, `codigo-chip`, `ResumenCarga` de 3 filas, modal móvil «Agregar materia» y tabs por día; corregir cualquier regresión detectada en QA.
+- [x] Aplicar decisión §2.2: «Ver progreso del plan» como `outline` secundaria y condicional a trayectoria; actualizar doc. ✅ `variant="outline"`, solo con `trayectoria`; doc base actualizado.
+- [x] Confirmar que acciones destructivas siguen solo en el `DropdownMenu` (Editar período, Continuar, Excepción, Eliminar período). ✅ Verificado en `PlanificacionPage`.
+- [x] Mantener barra sticky solo con `dirty`; confirmar que no exista banner `opacity-0` que reserve altura. ✅ Verificado: barra `store.dirty` y sin banner `opacity-0`.
+- [x] **Resumen de progreso simulado**: en `ProgresoPlanificacionPage.tsx:214-218,274-285`, dejar las 4 métricas del doc (completadas, en proceso, pendientes, créditos). Integrar `completadasEnPeriodo` dentro de «Completadas» con detalle; no agregar una quinta métrica. Reflejar en el doc. ✅ `Completadas` = reales + completadas en período, detalle «Completadas en período: N»; `En proceso`, `Pendientes`, `Créditos`; grilla `sm:grid-cols-4`; doc base y `progreso-planificacion-trayectoria.md` actualizados.
+- [x] Verificar `PlanViewer` compartido y estados (ver W5). ✅ Verificado sin cambios pendientes.
+- [x] **Snackbar «Deshacer» al quitar materia**: agregar Snackbar con acción «Deshacer» en `PlanificacionPage` para quitas sin impacto futuro y mantener el modal de confirmación cuando la quita impacta planificaciones futuras. Documentar el comportamiento en el doc base. ✅ `NotificationStore` admite acción/duración; `Snackbar` muestra «Deshacer»; restaura snapshot sin pisar cambios posteriores y se eleva sobre la barra sticky; modal en cascada conservado; doc base actualizado.
+- [x] Verificar celdas vacías sin «Vacío», `+` tenue, `codigo-chip`, `ResumenCarga` de 3 filas, modal móvil «Agregar materia» y tabs por día; corregir cualquier regresión detectada en QA. ✅ Revisión de código sin regresiones; QA visual final pendiente §7.2.
 
 #### `TrayectoriaPage` / `ArbolTrayectoria`
 
-- [ ] **Alineación por año/cuatrimestre**: en `ArbolTrayectoria.tsx:20-30,119-164`, además de ordenar por año/instancia, ubicar nodos en columnas/carriles alineados por año y cuatrimestre (o grilla equivalente) de modo que la línea de tiempo sea estructural, no solo por profundidad de árbol. Mantener pan/zoom, conectores y vista móvil vertical.
-- [ ] Verificar que «Continuar desde acá» siga solo en conectores y no dentro de cards; cards solo «Abrir»; todas las materias visibles; tabs de caminos en móvil y árbol completo/ramas en escritorio.
-- [ ] Verificar altura de lienzo (`100dvh - 6.5rem`) y que no genere scroll vertical exterior inadvertido; ajustar layout si hace falta.
-- [ ] Limpiar código muerto: `PlanificacionTabs.tsx` sin importadores y `LeyendaHorarios` en `Extras.tsx` (si se confirma sin uso).
+- [x] **Alineación por año/cuatrimestre**: en `ArbolTrayectoria.tsx:20-30,119-164`, además de ordenar por año/instancia, ubicar nodos en columnas/carriles alineados por año y cuatrimestre (o grilla equivalente) de modo que la línea de tiempo sea estructural, no solo por profundidad de árbol. Mantener pan/zoom, conectores y vista móvil vertical. ✅ Grilla con una columna por año/instancia cronológica (encabezados de período), filas/carriles por rama y conectores SVG medidos con `ResizeObserver`; pan/zoom y vista móvil vertical conservados.
+- [x] Verificar que «Continuar desde acá» siga solo en conectores y no dentro de cards; cards solo «Abrir»; todas las materias visibles; tabs de caminos en móvil y árbol completo/ramas en escritorio. ✅ Verificado en código.
+- [x] Verificar altura de lienzo (`100dvh - 6.5rem`) y que no genere scroll vertical exterior inadvertido; ajustar layout si hace falta. ✅ `TrayectoriaPage` usa altura fija del viewport descontando padding del layout con `flex-col` y árbol `flex-1 min-h-0`; sin `100dvh - 6.5rem`.
+- [x] Limpiar código muerto: `PlanificacionTabs.tsx` sin importadores y `LeyendaHorarios` en `Extras.tsx` (si se confirma sin uso). ✅ `PlanificacionTabs.tsx` eliminado y `LeyendaHorarios` quitado de `Extras.tsx`.
 
-**Aceptación W8:** acción de progreso coherente con backend y doc; resumen de progreso simulado con 4 métricas; Snackbar «Deshacer» en quitas sin impacto; nodos de trayectoria alineados por año/cuatrimestre; sin código muerto; lint/build OK.
+**Aceptación W8:** ✅ Verificado 2026-12-30: «Ver progreso del plan» outline y condicional a trayectoria; resumen de progreso simulado con 4 métricas y detalle «Completadas en período»; Snackbar «Deshacer» en quitas sin impacto con modal conservado en cascada; nodos de trayectoria alineados por año/cuatrimestre con conectores SVG; código muerto eliminado; `npm run lint` y `npm run build` OK. El QA manual cross-viewport y de teclado/lectores de pantalla sigue pendiente en §7.2.
+
+**Ajustes de feedback post-W8 (2026-12-30):** Snackbar con contenedor `pointer-events-none` y offset en el contenedor para no bloquear «Guardar cambios» ni separar notificaciones múltiples; `PlanEstudiosTabla` con columna Estado fija (`16rem`) para alinear columnas entre filas; tabs de caminos móviles con scroll horizontal y barra oculta (`scrollbar-none`); botón «Continuar desde acá» con hover opaco y SVG de conectores en capa inferior (`isolate` + z-index). `npm run lint` y `npm run build` OK tras cada ajuste.
 
 ---
 
@@ -331,7 +333,7 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 - [x] Actualizar `docs/implementaciones/rediseno-ui-ux-por-pagina.md` para reflejar las decisiones cerradas de §2 (breakpoints `xl`, «Ver progreso del plan» condicional, guardado sticky, `Toolbar`/`DataTable`, tamaños de botón, Correlativas móvil, 4 métricas del progreso simulado, badge «Pendiente», «Deshacer», contadores, badge `Activa/Inactiva`, confirmación dirty, acciones móviles icon-only, aside Auth). ✅ 2026-12-30: documentadas también las implementaciones W3/W4; `Toolbar`/`DataTable` figuran como pendientes W6.
 - [ ] Cuando el QA esté realmente ejecutado, actualizar §9.2, §11 y el estado del documento de forma veraz (no marcar ✅ antes de verificar). (Estado actualizado a "QA final pendiente" el 2026-12-30; falta ejecutar §7.2.)
 - [x] Actualizar `AGENTS.md`: hoy línea 30 dice «QA manual visual final pendiente» mientras el doc base declara QA cerrado. Dejar una sola versión de la verdad. ✅ 2026-12-30: línea 30 reescrita (sin duplicación), con estado real F0–F5 + W1–W4 y QA final/W5–W9 pendientes; agregada referencia al plan de cierre.
-- [ ] Revisar que `PlanificacionTabs.tsx`, `LeyendaHorarios`, `obtenerColorPromedio` y cualquier otro código muerto detectado hayan sido eliminados o justificados.
+- [x] Revisar que `PlanificacionTabs.tsx`, `LeyendaHorarios`, `obtenerColorPromedio` y cualquier otro código muerto detectado hayan sido eliminados o justificados. ✅ `PlanificacionTabs.tsx` eliminado y `LeyendaHorarios` quitado de `Extras.tsx` en W8; `obtenerColorPromedio` sin coincidencias en `frontend/src`.
 - [ ] Confirmar que no se introdujeron dependencias nuevas innecesarias (las fuentes IBM Plex ya son locales).
 
 ---

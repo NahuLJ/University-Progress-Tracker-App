@@ -1,42 +1,5 @@
 import { useMemo } from 'react';
-import { Card } from '../ui/Card';
-import type { MateriaEnCelda, MateriaDesbloqueable } from '../../types/planificacion.types';
-
-const COLORES = [
-    'bg-accent-primary/15 text-accent-text',
-    'bg-status-success/15 text-status-success',
-    'bg-status-warning/15 text-status-warning',
-    'bg-status-danger/15 text-status-danger',
-    'bg-bg-surface-secondary text-text-default',
-    'bg-status-celeste/15 text-status-celeste',
-];
-
-export function LeyendaHorarios({ materias }: { materias: MateriaEnCelda[] }) {
-    return (
-        <Card>
-            <h3 className="text-sm font-semibold mb-3">Leyenda</h3>
-            {(!materias || materias.length === 0) ? (
-                <p className="text-text-muted text-sm">Añadí materias al cronograma para ver la leyenda</p>
-            ) : (
-                <div className="flex flex-wrap gap-2">
-                    {materias.reduce((acc: MateriaEnCelda[], m: MateriaEnCelda) => {
-                        if (!acc.find((x) => x.materiaId === m.materiaId)) {
-                            acc.push(m);
-                        }
-                        return acc;
-                    }, []).map((m: any, i: number) => (
-                        <span
-                            key={m.materiaId}
-                            className={`badge ${COLORES[i % COLORES.length]}`}
-                        >
-                            {m.nombre} ({m.codigo})
-                        </span>
-                    ))}
-                </div>
-            )}
-        </Card>
-    );
-}
+import type { MateriaDesbloqueable } from '../../types/planificacion.types';
 
 export function MateriasDesbloqueablesList({ materias }: { materias: MateriaDesbloqueable[] }) {
     const ordenadas = useMemo(

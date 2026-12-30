@@ -172,7 +172,7 @@ export function TrayectoriaPage() {
     }
 
     return (
-        <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] min-h-0 flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4">
             <PageHeader
                 className="shrink-0 -mb-1 md:-mb-2"
                 backTo="/planificaciones?modo=trayectorias"
@@ -218,25 +218,27 @@ export function TrayectoriaPage() {
             />
 
             {sortedPlanificaciones.length === 0 ? (
-                <EmptyState
-                    iconName="calendar"
-                    title="Trayectoria vacía"
-                    description="Agregá planificaciones para comenzar a planificar tus materias sucesivamente."
-                    action={
-                        <Button onClick={() => handleContinuar(undefined)}>
-                            Crear primera planificación
-                        </Button>
-                    }
-                />
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                    <EmptyState
+                        iconName="calendar"
+                        title="Trayectoria vacía"
+                        description="Agregá planificaciones para comenzar a planificar tus materias sucesivamente."
+                        action={
+                            <Button onClick={() => handleContinuar(undefined)}>
+                                Crear primera planificación
+                            </Button>
+                        }
+                    />
+                </div>
             ) : arbol && arbol.periodo ? (
-                <div className="h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] md:h-[calc(100dvh-6.5rem)]">
+                <div className="min-h-0 flex-1">
                     <ArbolTrayectoria
                         nodo={arbol}
                         onContinuar={handleContinuar}
                     />
                 </div>
             ) : (
-                <Skeleton className="h-[calc(100dvh-9.5rem-env(safe-area-inset-top))] w-full md:h-[calc(100dvh-6.5rem)]" />
+                <Skeleton className="min-h-0 w-full flex-1" />
             )}
 
             <Modal
@@ -303,8 +305,11 @@ export default TrayectoriaPage;
 
 function TrayectoriaSkeleton() {
     return (
-        <div className="space-y-6" aria-busy="true">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div
+            className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] min-h-0 flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4"
+            aria-busy="true"
+        >
+            <div className="flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-2">
                     <Skeleton className="h-4 w-44" />
                     <Skeleton className="h-9 w-64 max-w-full" />
@@ -315,7 +320,7 @@ function TrayectoriaSkeleton() {
                     <Skeleton className="h-10 w-28" />
                 </div>
             </div>
-            <Skeleton className="h-80 w-full" />
+            <Skeleton className="min-h-0 w-full flex-1" />
         </div>
     );
 }
