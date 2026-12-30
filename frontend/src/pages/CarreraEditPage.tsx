@@ -8,6 +8,7 @@ import { carrerasService } from '../services/carreras.service';
 import { useAdminCarreras } from '../hooks/useAdminCarreras';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
+import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Card } from '../components/ui/Card';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
@@ -53,10 +54,12 @@ export function CarreraEditPage() {
     });
 
     const { actualizarCarrera } = useAdminCarreras();
+    const [confirmarSalidaOpen, setConfirmarSalidaOpen] = useState(false);
 
     const form = useForm<CarreraForm>({
         resolver: zodResolver(carreraSchema),
     });
+    const isDirty = form.formState.isDirty;
 
     useEffect(() => {
         if (carrera) {
@@ -75,6 +78,19 @@ export function CarreraEditPage() {
         );
     };
 
+    const handleCancelar = () => {
+        if (isDirty) {
+            setConfirmarSalidaOpen(true);
+            return;
+        }
+        navigate('/admin');
+    };
+
+    const confirmarSalida = () => {
+        setConfirmarSalidaOpen(false);
+        navigate('/admin');
+    };
+
     if (isLoading) return <LoadingSpinner />;
     if (isError) return <QueryError error={error} onRetry={() => refetch()} />;
 
@@ -85,18 +101,18 @@ export function CarreraEditPage() {
                 description={carrera?.nombre}
                 backTo="/admin"
                 backLabel="Volver a administración"
-                breadcrumb={<span className="text-xs text-text-muted">Admin / Carreras / Editar</span>}
             />
 
             <CarreraEditTabs active={tab} onChange={guardarTab} />
 
             {tab === 'datos' && (
-                <Card padding="md" className="mx-auto max-w-xl">
+                <Card padding="md" className="w-full">
                     <h2 className="type-card-title mb-1">Datos generales</h2>
                     <p className="text-sm text-text-muted mb-4">Información de la carrera</p>
                     <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
                         <Input
                             label="Nombre"
+                            autoFocus
                             placeholder="Ej. Ingeniería en Informática…"
                             error={form.formState.errors.nombre?.message}
                             {...form.register('nombre')}
@@ -118,7 +134,10 @@ export function CarreraEditPage() {
                             error={form.formState.errors.duracionAnios?.message}
                             {...form.register('duracionAnios')}
                         />
-                        <div className="flex justify-end pt-2">
+                        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap justify-end gap-3 border-t border-hairline bg-bg-surface px-5 py-3">
+                            <Button type="button" variant="ghost" onClick={handleCancelar}>
+                                Cancelar
+                            </Button>
                             <Button type="submit" loading={actualizarCarrera.isPending}>
                                 Guardar cambios
                             </Button>
@@ -152,6 +171,17 @@ export function CarreraEditPage() {
             )}
 
             {tab === 'creditos' && <CreditosEditor carreraId={carreraId} />}
+
+            <ConfirmDialog
+                isOpen={confirmarSalidaOpen}
+                onClose={() => setConfirmarSalidaOpen(false)}
+                onConfirm={confirmarSalida}
+                title="Cambios sin guardar"
+                description="Tenés cambios sin guardar en la carrera. Si salís ahora, se perderán."
+                confirmLabel="Salir sin guardar"
+                cancelLabel="Seguir editando"
+                variant="danger"
+            />
         </div>
     );
 }

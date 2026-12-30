@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Modal } from '../ui/Modal';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
@@ -26,12 +28,32 @@ interface CrearCarreraModalProps {
 }
 
 export function CrearCarreraModal({ isOpen, onClose, onSuccess }: CrearCarreraModalProps) {
+    const [confirmarSalidaOpen, setConfirmarSalidaOpen] = useState(false);
     const form = useForm<CarreraFormInput>({
         resolver: zodResolver(carreraSchema),
         defaultValues: { nombre: '', descripcion: '', duracionAnios: 1 },
     });
+    const isDirty = form.formState.isDirty;
 
     const { crearCarrera } = useAdminCarreras();
+
+    const cerrarDirecto = () => {
+        form.reset();
+        onClose();
+    };
+
+    const solicitarCierre = () => {
+        if (isDirty) {
+            setConfirmarSalidaOpen(true);
+            return;
+        }
+        cerrarDirecto();
+    };
+
+    const confirmarSalida = () => {
+        setConfirmarSalidaOpen(false);
+        cerrarDirecto();
+    };
 
     const onSubmit = (data: CarreraFormInput) => {
         crearCarrera.mutate(
@@ -42,6 +64,7 @@ export function CrearCarreraModal({ isOpen, onClose, onSuccess }: CrearCarreraMo
             },
             {
                 onSuccess: () => {
+                    setConfirmarSalidaOpen(false);
                     form.reset();
                     if (onSuccess) onSuccess();
                     onClose();
@@ -51,47 +74,60 @@ export function CrearCarreraModal({ isOpen, onClose, onSuccess }: CrearCarreraMo
     };
 
     return (
-        <Modal isOpen={isOpen} onClose={onClose} title="Nueva carrera" size="md">
-            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-                <Input
-                    label="Nombre"
-                    placeholder="Ej. Ingeniería en Informática"
-                    error={form.formState.errors.nombre?.message}
-                    {...form.register('nombre')}
-                />
-                <Input
-                    label="Descripción (opcional, máx. 500 caracteres)"
-                    placeholder="Breve descripción de la carrera"
-                    error={form.formState.errors.descripcion?.message}
-                    textarea
-                    maxLength={500}
-                    {...form.register('descripcion')}
-                />
-                <Input
-                    label="Duración (años)"
-                    type="number"
-                    step="0.5"
-                    min={1}
-                    max={10}
-                    error={form.formState.errors.duracionAnios?.message}
-                    {...form.register('duracionAnios')}
-                />
+        <>
+            <Modal isOpen={isOpen} onClose={solicitarCierre} title="Nueva carrera" size="md">
+                <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+                    <Input
+                        label="Nombre"
+                        placeholder="Ej. Ingeniería en Informática"
+                        error={form.formState.errors.nombre?.message}
+                        {...form.register('nombre')}
+                    />
+                    <Input
+                        label="Descripción (opcional, máx. 500 caracteres)"
+                        placeholder="Breve descripción de la carrera"
+                        error={form.formState.errors.descripcion?.message}
+                        textarea
+                        maxLength={500}
+                        {...form.register('descripcion')}
+                    />
+                    <Input
+                        label="Duración (años)"
+                        type="number"
+                        step="0.5"
+                        min={1}
+                        max={10}
+                        error={form.formState.errors.duracionAnios?.message}
+                        {...form.register('duracionAnios')}
+                    />
 
-                {crearCarrera.isError && (
-                    <Alert variant="error">
-                        No se pudo crear la carrera. Verificá los datos e intentá nuevamente.
-                    </Alert>
-                )}
+                    {crearCarrera.isError && (
+                        <Alert variant="error">
+                            No se pudo crear la carrera. Verificá los datos e intentá nuevamente.
+                        </Alert>
+                    )}
 
-                <div className="flex justify-end gap-3 pt-4">
-                    <Button type="button" variant="ghost" onClick={onClose}>
-                        Cancelar
-                    </Button>
-                    <Button type="submit" loading={crearCarrera.isPending}>
-                        Crear carrera
-                    </Button>
-                </div>
-            </form>
-        </Modal>
+                    <div className="flex flex-wrap justify-end gap-3 pt-4">
+                        <Button type="button" variant="ghost" onClick={solicitarCierre}>
+                            Cancelar
+                        </Button>
+                        <Button type="submit" loading={crearCarrera.isPending}>
+                            Crear carrera
+                        </Button>
+                    </div>
+                </form>
+            </Modal>
+
+            <ConfirmDialog
+                isOpen={confirmarSalidaOpen}
+                onClose={() => setConfirmarSalidaOpen(false)}
+                onConfirm={confirmarSalida}
+                title="Cambios sin guardar"
+                description="Tenés cambios sin guardar en la nueva carrera. Si cerrás ahora, se perderán."
+                confirmLabel="Salir sin guardar"
+                cancelLabel="Seguir editando"
+                variant="danger"
+            />
+        </>
     );
 }

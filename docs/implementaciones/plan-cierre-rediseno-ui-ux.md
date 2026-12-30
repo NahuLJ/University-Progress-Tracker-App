@@ -1,8 +1,8 @@
 # Plan de cierre de brechas — Rediseño UI/UX «expediente académico vivo»
 
-> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W6** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W7–W9** y el QA manual cross-viewport (§7.2) pendientes.
+> **Estado:** En ejecución (actualizado 2026-12-30). **W1–W7** completados y verificados (`npm run lint` y `npm run build` OK; QA visual móvil de Progreso a 425 px OK). **W8–W9** y el QA manual cross-viewport (§7.2) pendientes.
 > **Documento base:** [`rediseno-ui-ux-por-pagina.md`](./rediseno-ui-ux-por-pagina.md).
-> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras).
+> **Origen:** auditoría de solo lectura del código real (`frontend/src`) realizada el 2026-12-29. Workstreams ejecutados: W1 (tokens/foco/tipografía), W2 (shell/auth/tabs/skeletons), W3 (Progreso y Créditos), W4 (Carreras), W5 (detalle de carrera/plan), W6 (Administración), W7 (detalles, edición y modales).
 > **Alcance:** frontend y documentación. No requiere cambios de API, backend ni base de datos (decisión cerrada §2.2).
 > **Regla de oro:** no confiar en el estado «Implementado» del documento base hasta re-auditar cada criterio contra el código y el QA visual.
 
@@ -273,33 +273,33 @@ Archivos clave: `frontend/src/components/carrera/CarrerasPage.tsx`, `CarreraCard
 
 #### `UsuarioDetailPage.tsx`
 
-- [ ] Reemplazar breadcrumb manual `<span>Admin / …` (`:152-154`) por el componente `Breadcrumb` real; evaluar si `BackButton` aporta o duplica y dejar solo uno según doc 7.12.
-- [ ] Reemplazar las tres acciones destructivas icon-only (`:39-71`) por `DropdownMenu` con texto visible: «Reactivar», «Desactivar inscripción», «Eliminar definitivamente» según corresponda.
-- [ ] Agregar confirmación a «Reactivar» (`:144` hoy muta directo); desactivar/eliminar ya tienen modal (`:245-293`).
-- [ ] Mover la acción primaria «Inscribir en carrera» al `PageHeader` o a la cabecera de la sección con jerarquía clara (hoy está dentro de la Card «Carreras activas», `:179-183`).
-- [ ] «Carreras inactivas» con contador (`:175-201`).
-- [ ] Mantener `grid-cols-1 sm:grid-cols-2` y una columna en móvil.
+- [x] Reemplazar breadcrumb manual `<span>Admin / …` (`:152-154`) por el componente `Breadcrumb` real; evaluar si `BackButton` aporta o duplica y dejar solo uno según doc 7.12. ✅ `Breadcrumb` real (Admin → Usuarios → nombre) sin `BackButton` duplicado.
+- [x] Reemplazar las tres acciones destructivas icon-only (`:39-71`) por `DropdownMenu` con texto visible: «Reactivar», «Desactivar inscripción», «Eliminar definitivamente» según corresponda. ✅ `FilaCarrera` usa `DropdownMenu` con etiquetas completas.
+- [x] Agregar confirmación a «Reactivar» (`:144` hoy muta directo); desactivar/eliminar ya tienen modal (`:245-293`). ✅ Modal «Reactivar inscripción» con cancelar/confirmar y estado de carga.
+- [x] Mover la acción primaria «Inscribir en carrera» al `PageHeader` o a la cabecera de la sección con jerarquía clara (hoy está dentro de la Card «Carreras activas», `:179-183`). ✅ En `PageHeader.actions`, `w-full sm:w-auto`.
+- [x] «Carreras inactivas» con contador (`:175-201`). ✅ Título `Carreras inactivas (N)`.
+- [x] Mantener `grid-cols-1 sm:grid-cols-2` y una columna en móvil. ✅
 
 #### `MateriaDetailPage.tsx`
 
-- [ ] Reemplazar breadcrumb manual (`:71-73`) por `Breadcrumb` real y evitar doble navegación con `BackButton`.
-- [ ] Corregir `col-span-2` en grilla de una columna (`:82,87`): usar `sm:col-span-2` o envolver la descripción fuera del grid.
-- [ ] Correlativas (`:137,167`): agregar `min-w-0` y permitir wrap/truncado accesible en filas con nombre largo + enlace «Ver materia».
-- [ ] Tabla de carreras como fichas en móvil (si aún no lo está).
-- [ ] Verificar que no queden colores fuera de tokens.
+- [x] Reemplazar breadcrumb manual (`:71-73`) por `Breadcrumb` real y evitar doble navegación con `BackButton`. ✅ `Breadcrumb` real (Admin → Materias → nombre) sin `BackButton`.
+- [x] Corregir `col-span-2` en grilla de una columna (`:82,87`): usar `sm:col-span-2` o envolver la descripción fuera del grid. ✅ `sm:col-span-2`.
+- [x] Correlativas (`:137,167`): agregar `min-w-0` y permitir wrap/truncado accesible en filas con nombre largo + enlace «Ver materia». ✅ Filas con `flex-wrap`, `min-w-0`, `break-words`, badges de código y enlace «Ver materia».
+- [x] Tabla de carreras como fichas en móvil (si aún no lo está). ✅ Ya renderiza fichas apiladas por debajo de `sm` y grilla semántica desde `sm`.
+- [x] Verificar que no queden colores fuera de tokens. ✅ Revisado `MateriaDetailPage.tsx` (solo tokens).
 
 #### `CarreraEditPage.tsx`, `MateriaEditPage.tsx` y modales
 
-- [ ] Cambiar contenedor `mx-auto max-w-xl` (`CarreraEditPage.tsx:94`, `MateriaEditPage.tsx:84`) por `max-w-2xl` (o `max-w-3xl` con tabs) alineado al inicio, no centrado.
-- [ ] Barra de acciones consistente y sticky:
-  - [ ] `CarreraEditPage.tsx:121-125`: agregar «Cancelar» ghost (con confirmación si hay cambios) además de «Guardar cambios».
-  - [ ] `MateriaEditPage.tsx:126-134`: usar `Button`/`ButtonLink` ghost en vez de `<Link>` manual con clases de botón; barra sticky si el formulario es largo.
-- [ ] **Confirmación de cambios sin guardar**: implementar chequeo de `dirty` al cerrar/cancelar en `CrearCarreraModal.tsx:54,87` y `CrearMateriaModal.tsx:54,100`; también en el «Cancelar» de las páginas de edición mediante un diálogo de confirmación reutilizable. No se bloquea la navegación de ruta con `useBlocker`. No cerrar directo si hay cambios.
-- [ ] **Foco inicial**: en modales, enfocar el primer input en vez del botón «Cerrar modal» (`Modal.tsx:108-111,189-202`); en páginas de edición enfocar el primer campo (o usar `autoFocus`).
-- [ ] **Modal responsive**: `CrearMateriaModal.tsx:76` `grid-cols-2` → `grid-cols-1 sm:grid-cols-2`.
-- [ ] **Modal móvil pantalla completa**: `Modal.tsx:172-203` ocupar toda la pantalla en `<640 px` con scroll interno y header sticky (ver W1).
+- [x] Cambiar contenedor `mx-auto max-w-xl` (`CarreraEditPage.tsx:94`, `MateriaEditPage.tsx:84`) por `max-w-2xl` (o `max-w-3xl` con tabs) alineado al inicio, no centrado. ✅ Ajustado por feedback: ambas cards usan ancho completo (`w-full`) sin `mx-auto` ni `max-w-*`.
+- [x] Barra de acciones consistente y sticky:
+  - [x] `CarreraEditPage.tsx:121-125`: agregar «Cancelar» ghost (con confirmación si hay cambios) además de «Guardar cambios». ✅ Barra sticky inferior con «Cancelar» ghost + «Guardar cambios».
+  - [x] `MateriaEditPage.tsx:126-134`: usar `Button`/`ButtonLink` ghost en vez de `<Link>` manual con clases de botón; barra sticky si el formulario es largo. ✅ `Button` ghost en barra sticky inferior.
+- [x] **Confirmación de cambios sin guardar**: implementar chequeo de `dirty` al cerrar/cancelar en `CrearCarreraModal.tsx:54,87` y `CrearMateriaModal.tsx:54,100`; también en el «Cancelar» de las páginas de edición mediante un diálogo de confirmación reutilizable. No se bloquea la navegación de ruta con `useBlocker`. No cerrar directo si hay cambios. ✅ `ConfirmDialog` reutilizable (`components/ui/ConfirmDialog.tsx`); cubre cierre por X/backdrop/Escape/Cancelar en ambos modales y «Cancelar» en ambas páginas de edición; sin `useBlocker`.
+- [x] **Foco inicial**: en modales, enfocar el primer input en vez del botón «Cerrar modal» (`Modal.tsx:108-111,189-202`); en páginas de edición enfocar el primer campo (o usar `autoFocus`). ✅ `Modal` enfoca el primer control del cuerpo (`data-modal-body`) y cae al diálogo si no hay; `autoFocus` en Nombre de ambas páginas de edición.
+- [x] **Modal responsive**: `CrearMateriaModal.tsx:76` `grid-cols-2` → `grid-cols-1 sm:grid-cols-2`. ✅
+- [x] **Modal móvil pantalla completa**: `Modal.tsx:172-203` ocupar toda la pantalla en `<640 px` con scroll interno y header sticky (ver W1). ✅ `h-[100dvh] w-full rounded-none` en `<sm`, `sm:max-w-*` y `sm:max-h` desde `sm`, cuerpo con `overflow-y-auto` y header sticky.
 
-**Aceptación W7:** sin breadcrumb textual manual ni acciones destructivas icon-only; reactivar pide confirmación; edición alineada al inicio con Cancelar ghost + primaria; modales no cierran con cambios sin confirmar; foco inicial en primer campo; sin `col-span-2` en una columna; lint/build OK.
+**Aceptación W7:** ✅ Verificado 2026-12-30: sin breadcrumb textual manual (detalles usan `Breadcrumb` real; edición usa `BackButton` sin breadcrumb manual); sin acciones destructivas icon-only (menú con texto visible); reactivar pide confirmación; edición alineada al inicio con Cancelar ghost + primaria sticky; modales de creación no cierran con cambios sin confirmar; foco inicial en primer control del cuerpo; sin `col-span-2` en una columna; `npm run lint` y `npm run build` OK. El QA manual cross-viewport y de teclado/lectores de pantalla sigue pendiente en §7.2.
 
 ---
 

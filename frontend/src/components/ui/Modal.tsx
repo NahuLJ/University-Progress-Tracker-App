@@ -106,8 +106,10 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
         registerOpenModal(titleId);
 
         if (!dialog.contains(document.activeElement)) {
-            const firstFocusable = getFocusableElements(dialog)[0] ?? dialog;
-            firstFocusable.focus({ preventScroll: true });
+            const body = dialog.querySelector<HTMLElement>('[data-modal-body]');
+            const firstBodyFocusable = body ? getFocusableElements(body)[0] : undefined;
+            const target = firstBodyFocusable ?? dialog;
+            target.focus({ preventScroll: true });
         }
 
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -162,46 +164,50 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
     if (!isOpen) return null;
 
     const sizes = {
-        sm: 'max-w-md',
-        md: 'max-w-lg',
-        lg: 'max-w-2xl',
-        xl: 'max-w-4xl',
+        sm: 'sm:max-w-md',
+        md: 'sm:max-w-lg',
+        lg: 'sm:max-w-2xl',
+        xl: 'sm:max-w-4xl',
     };
 
     return createPortal(
-        <div className="fixed inset-0 z-50 overflow-y-auto overscroll-contain">
-            <div className="flex min-h-full items-end justify-center sm:items-center sm:p-4">
-                <button
-                    type="button"
-                    className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-                    onClick={onClose}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                />
-                <div
-                    ref={dialogRef}
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby={titleId}
-                    tabIndex={-1}
-                    className={cn('relative w-full card rounded-t-[10px] sm:rounded-card focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page max-h-[100dvh] overflow-y-auto sm:max-h-[calc(100dvh-2rem)]', sizes[size], className)}
-                >
-                    <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-hairline bg-bg-surface px-4 py-3 sm:px-6 sm:py-4">
-                        <h2 id={titleId} className="text-base font-semibold text-text-default">
-                            {title}
-                        </h2>
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
-                            aria-label="Cerrar modal"
-                        >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                    <div className="p-4 sm:p-6">{children}</div>
+        <div className="fixed inset-0 z-50 flex items-end justify-center overscroll-contain sm:items-center sm:p-4">
+            <button
+                type="button"
+                className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+                onClick={onClose}
+                tabIndex={-1}
+                aria-hidden="true"
+            />
+            <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                className={cn(
+                    'relative flex h-[100dvh] w-full flex-col overflow-hidden card rounded-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:rounded-card',
+                    sizes[size],
+                    className,
+                )}
+            >
+                <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-hairline bg-bg-surface px-4 py-3 sm:px-6 sm:py-4">
+                    <h2 id={titleId} className="text-base font-semibold text-text-default">
+                        {title}
+                    </h2>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-text-muted hover:bg-bg-surface-secondary hover:text-text-default transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
+                        aria-label="Cerrar modal"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <div data-modal-body className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+                    {children}
                 </div>
             </div>
         </div>,

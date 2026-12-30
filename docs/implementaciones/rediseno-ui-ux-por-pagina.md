@@ -1,6 +1,6 @@
 # Rediseño UI/UX por página: «expediente académico vivo»
 
-> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W6** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W7–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
+> **Estado:** **F0–F5** implementadas; cierre de brechas **W1–W7** aplicado (2026-12-30) y verificado con `npm run lint`/`npm run build` y QA visual móvil a 425 px. QA manual cross-viewport (360/640/1024/1440, teclado y lectores de pantalla) y workstreams **W8–W9** pendientes; ver [`plan-cierre-rediseno-ui-ux.md`](./plan-cierre-rediseno-ui-ux.md).
 > **Alcance:** frontend y documentación. No requiere cambios de API ni de base de datos; los datos adicionales opcionales se detallan en la sección 10.
 > **Base de la revisión:** `frontend/src`, `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` y la documentación existente de UI en `docs/`.
 
@@ -202,7 +202,8 @@ Reglas:
 | `EmptyState` | Refactor | Sin `rounded-xl` decorativo; título, descripción y acción; variante compacta |
 | `Toolbar` | Nuevo (W6) | Componente compartido `frontend/src/components/ui/Toolbar.tsx`: `Toolbar` (título/subtítulo, `actions` y `children`) + `ToolbarSearch` (input `type="search"` con icono y `aria-label`); agrupación responsive de búsqueda, filtros y CTA en la misma zona, apilada en móvil y con `flex-wrap` desde `sm`; adoptado en Admin (Carreras, Materias, Usuarios, Categorías y Actividades de Créditos) |
 | `Tabs` vs. `SegmentedControl` | Convención | `Tabs` subrayado para secciones de página (Admin); `SegmentedControl` para modos, vistas y filtros (Árbol / Tabla / Correlativas, período / trayectoria) |
-| `Modal` | Mantener | Se conserva la accesibilidad; en móvil, los formularios largos pueden pasar a sheet de pantalla completa |
+| `Modal` | Refactor (W7) | Se conserva la accesibilidad (focus trap, Escape, restauración de foco, scroll lock); en `<640 px` ocupa toda la pantalla (`h-[100dvh]`, `rounded-none`) con scroll interno y header sticky; el foco inicial va al primer control del cuerpo (`data-modal-body`) y no al botón «Cerrar modal» |
+| `ConfirmDialog` | Nuevo (W7) | Diálogo de confirmación reutilizable (`components/ui/ConfirmDialog.tsx`) sobre `Modal`: título, descripción, cancelar ghost y confirmar con variante (`danger`/`warning`/`primary`) y estado de carga; usado para cambios sin guardar y disponible para confirmaciones |
 | `Snackbar` | Mantener/ajustar | `aria-live` para confirmaciones; tarjeta compacta con icono, texto y cierre táctil de 44 px, sin padding inferior/safe area interno; opción de «Deshacer» donde aplique |
 
 ---
@@ -545,6 +546,8 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 - En usuario: carreras activas e inactivas en bloques diferenciados o tabs con contador; acciones «Reactivar», «Desactivar», «Eliminar definitivamente» con texto visible en menú y confirmación.
 - En materia: tabla de carreras como lista de fichas en móvil; correlativas en filas con enlace «Ver materia»; estados vacíos claros.
 
+**Implementación (W7, 2026-12-30).** `UsuarioDetailPage` y `MateriaDetailPage` usan el componente `Breadcrumb` real (Admin → sección → nombre) y dejan solo esa navegación, sin `BackButton` duplicado. En `UsuarioDetailPage`, cada inscripción expone sus acciones en un `DropdownMenu` con etiquetas completas («Reactivar inscripción», «Desactivar inscripción», «Eliminar definitivamente»), «Reactivar» abre un modal de confirmación, «Inscribir en carrera» vive en `PageHeader.actions` y la card de inactivas muestra su contador en el título. En `MateriaDetailPage`, la descripción usa `sm:col-span-2` y las filas de correlativas tienen `min-w-0`, `flex-wrap`, `break-words`, badge de código y enlace «Ver materia»; la tabla de carreras mantiene fichas en móvil.
+
 **Criterios de aceptación.**
 
 - No quedan colores `slate`/`white` fuera de tokens.
@@ -556,11 +559,13 @@ Cada sección describe el estado actual, la propuesta y los criterios de aceptac
 **Propuesta.**
 
 - `PageHeader` con `BackButton`, título y descripción del formulario.
-- Contenedor `max-w-2xl` (o `3xl` si hay tabs como en edición de carrera) sin centrar en el medio de la pantalla si compite con el shell; alinear al inicio.
+- Contenedor alineado al inicio y a todo el ancho disponible (`w-full`) según feedback de diseño; no limitar con `max-w-*` ni centrar con `mx-auto`.
 - Barra de acciones consistente: «Cancelar» ghost + acción primaria; sticky en formularios largos.
 - Inputs con label, ayuda y error; foco inicial en el primer campo (no en el botón «Cerrar modal»); estado de carga en el botón; no cerrar modales con cambios sin confirmar.
 - Confirmar cambios sin guardar (`dirty`) al cerrar/cancelar modales de creación y en el «Cancelar» de páginas de edición mediante un diálogo reutilizable; no se bloquea la navegación de ruta con `useBlocker`.
 - En móvil (<640 px), modales a pantalla completa real con scroll interno y header sticky.
+
+**Implementación (W7, 2026-12-30).** `CarreraEditPage` (con tabs) y `MateriaEditPage` usan su card a ancho completo (`w-full`, sin `mx-auto` ni `max-w-*`), barra de acciones sticky con «Cancelar» ghost + «Guardar cambios», enfocan el primer campo con `autoFocus` y confirman cambios sin guardar con `ConfirmDialog` antes de salir. `CrearCarreraModal` y `CrearMateriaModal` interceptan X/backdrop/Escape/«Cancelar» cuando `formState.isDirty`, confirman con el mismo diálogo y solo cierran si no hay cambios; `CrearMateriaModal` usa `grid-cols-1 sm:grid-cols-2`. `Modal` enfoca el primer control del cuerpo (`data-modal-body`) en vez del botón «Cerrar modal» y en `<640 px` ocupa toda la pantalla con scroll interno y header sticky. Las páginas de edición conservan `BackButton` y ya no muestran breadcrumb textual manual.
 
 ### 7.14 404, errores y estados vacíos (`NotFoundPage`, `QueryError`, `EmptyState`)
 
@@ -637,7 +642,7 @@ Notas de secuenciación:
 - Zoom 200 % y desplazamiento táctil del árbol de trayectorias validados.
 - Sin scroll horizontal del documento en las páginas principales.
 
-> **Nota (2026-12-30):** tras aplicar W1–W6 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W7–W9.
+> **Nota (2026-12-30):** tras aplicar W1–W7 (tokens/foco/tipografía, shell/auth/tabs/skeletons, Progreso/Créditos, Carreras, Detalle de carrera y visor de plan, Administración con `Toolbar`/`DataTable`, detalles de usuario/materia, edición y modales) se verificó `npm run lint` + `npm run build` y QA visual móvil de Progreso a 425 px. Queda pendiente re-ejecutar el QA manual cross-viewport de §7.2 del plan de cierre (360/640/1024/1440, teclado, lectores de pantalla, zoom 200 %) y ejecutar W8–W9.
 
 ---
 
@@ -679,7 +684,7 @@ Notas de secuenciación:
 - [x] Las vistas semánticas de progreso y plan incluyen descripción oculta y labels asociados.
 - [x] Login/Registro usan el nuevo layout y `Link` de React Router.
 - [x] El proyecto compila con `npm run lint` y `npm run build` en `frontend/`.
-- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W6; QA final y W7–W9 pendientes).
+- [x] La documentación de `AGENTS.md` refleja el estado real del rediseño y del plan de cierre (F0–F5 + W1–W7; QA final y W8–W9 pendientes).
 
 ---
 
@@ -689,7 +694,7 @@ Notas de secuenciación:
 |---|---|
 | Tokens y estilos | `frontend/tailwind.config.ts`, `frontend/src/index.css`, `frontend/index.html` |
 | Shell | `frontend/src/layouts/MainLayout.tsx`, `frontend/src/layouts/AuthLayout.tsx` |
-| UI base | `frontend/src/components/ui/*` (`Card`, `Button`, `Badge`, `StatusBadge`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Modal`, `EmptyState`, `Metric`, `SubjectRow`) |
+| UI base | `frontend/src/components/ui/*` (`Card`, `Button`, `Badge`, `StatusBadge`, `ProgressBar`, `Tabs`, `SegmentedControl`, `Modal`, `ConfirmDialog`, `Toolbar`, `DataTable`, `EmptyState`, `Metric`, `SubjectRow`) |
 | Dashboard | `frontend/src/pages/DashboardPage.tsx`, `frontend/src/components/dashboard/*`, `frontend/src/hooks/useChartAnimation.ts` |
 | Auth | `frontend/src/pages/LoginPage.tsx`, `RegisterPage.tsx`, `frontend/src/components/auth/*` (`AuthPreviewPanel`), `frontend/src/layouts/AuthLayout.tsx` |
 | Carreras | `frontend/src/components/carrera/CarrerasPage.tsx`, `frontend/src/components/carrera/CarreraCard.tsx`, `frontend/src/pages/CarreraDetailPage.tsx` |

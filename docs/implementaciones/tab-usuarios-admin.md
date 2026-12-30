@@ -11,6 +11,12 @@
 > dato exista y `FiltrosModal` solo gestiona ordenamiento (se quitó el checkbox «Incluir
 > inactivas»). La página/límite se persisten en la URL (`page`, `limit`), no en `localStorage`.
 > Las referencias a `incluirLabel`/`incluirInactivos` en §3.7 y §5.4 son históricas.
+> **Actualización W7 (2026-12-30):** `UsuarioDetailPage` usa `Breadcrumb` real (sin breadcrumb
+> textual manual ni `BackButton` duplicado), las acciones de cada inscripción van en
+> `DropdownMenu` con etiquetas completas («Reactivar inscripción», «Desactivar inscripción»,
+> «Eliminar definitivamente»), «Reactivar» pide confirmación con modal, «Inscribir en carrera»
+> está en `PageHeader.actions` y la card «Carreras inactivas (N)» muestra contador. El detalle
+> histórico de §5.5 se mantiene como referencia.
 
 ## 1. Problema
 

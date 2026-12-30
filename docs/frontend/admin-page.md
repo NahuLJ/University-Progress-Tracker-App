@@ -36,13 +36,13 @@ pages/
 
 components/admin/
 ├── AdminTabs.tsx               # tabs: Carreras | Materias | Créditos | Usuarios (exporta TabKey)
-├── TablaCarreras.tsx           # tabla paginada; persiste page + limit en localStorage
-├── TablaMaterias.tsx           # tabla paginada; persiste page + limit en localStorage
+├── TablaCarreras.tsx           # Toolbar + DataTable paginados; page/limit en URL
+├── TablaMaterias.tsx           # Toolbar + DataTable paginados; page/limit en URL
 ├── TablaUsuarios.tsx           # usuarios paginados: avatar inicial, email, fecha de registro,
 │                               #   totalCarreras, edición de nombre (modal), baja/restauración
 │                               #   con confirmación; deshabilita baja de la propia cuenta
-├── CrearCarreraModal.tsx       # formulario CrearCarreraDto (RHF + Zod)
-├── CrearMateriaModal.tsx       # formulario CrearMateriaDto (RHF + Zod)
+├── CrearCarreraModal.tsx       # formulario CrearCarreraDto (RHF + Zod); confirma cambios sin guardar
+├── CrearMateriaModal.tsx       # formulario CrearMateriaDto (RHF + Zod); confirma cambios sin guardar
 ├── CreditosCatalogoTabs.tsx    # sub-tabs del catálogo global: Categorías | Actividades
 │                               # (tab activo en localStorage `admin-creditos-tab`)
 ├── CreditosCatalogoCategoriasTab.tsx  # cards de categorías: badge Activa/Inactiva, conteo de
@@ -63,7 +63,8 @@ components/admin/
 └── FiltrosModal.tsx            # filtros y ordenamiento (usa Select personalizado)
 
 components/ui/
-├── Card.tsx · Modal.tsx · Select.tsx · Input.tsx · Button.tsx · Alert.tsx · Badge.tsx
+├── Card.tsx · Modal.tsx · ConfirmDialog.tsx · Select.tsx · Input.tsx · Button.tsx · Alert.tsx · Badge.tsx
+├── Toolbar.tsx · DataTable.tsx
 
 hooks/
 ├── useLocalStorage.ts           # hook genérico para persistir estado en localStorage

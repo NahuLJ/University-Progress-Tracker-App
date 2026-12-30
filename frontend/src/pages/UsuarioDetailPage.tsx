@@ -7,7 +7,8 @@ import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { Select } from '../components/ui/Select';
 import { Input } from '../components/ui/Input';
-import { Icon } from '../components/ui/Icon';
+import { DropdownMenu, type DropdownMenuItem } from '../components/ui/DropdownMenu';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 import { formatearFecha } from '../utils/formato';
@@ -25,50 +26,45 @@ function FilaCarrera({
     onEliminar?: (ins: UsuarioCarrera) => void;
     onReactivar?: (ins: UsuarioCarrera) => void;
 }) {
+    const acciones: DropdownMenuItem[] = [];
+    if (onReactivar) {
+        acciones.push({
+            label: 'Reactivar inscripción',
+            icon: 'restore',
+            onSelect: () => onReactivar(inscripcion),
+        });
+    }
+    if (onDesactivar) {
+        acciones.push({
+            label: 'Desactivar inscripción',
+            icon: 'close',
+            onSelect: () => onDesactivar(inscripcion),
+        });
+    }
+    if (onEliminar) {
+        acciones.push({
+            label: 'Eliminar definitivamente',
+            icon: 'delete',
+            tone: 'danger',
+            onSelect: () => onEliminar(inscripcion),
+        });
+    }
+
     return (
         <div className="flex flex-col gap-3 rounded-md border border-hairline bg-bg-surface-secondary/30 px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-5 sm:py-4">
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-text-default truncate">
+            <div className="min-w-0 flex-1">
+                <p className="break-words text-sm font-medium text-text-default">
                     {inscripcion.carrera.nombre}
                 </p>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="mt-0.5 text-xs text-text-muted">
                     Inicio: {formatearFecha(inscripcion.fechaInicio)}
                 </p>
             </div>
-            <div className="flex min-h-11 items-center justify-end gap-1 border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                {onReactivar && (
-                    <button
-                        type="button"
-                        title="Reactivar inscripción"
-                        aria-label={`Reactivar inscripción en ${inscripcion.carrera.nombre}`}
-                        onClick={() => onReactivar(inscripcion)}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-accent-text focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
-                    >
-                        <Icon name="restore" className="w-4 h-4" />
-                    </button>
-                )}
-                {onDesactivar && (
-                    <button
-                        type="button"
-                        title="Desactivar inscripción"
-                        aria-label={`Desactivar inscripción en ${inscripcion.carrera.nombre}`}
-                        onClick={() => onDesactivar(inscripcion)}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-warning focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
-                    >
-                        <Icon name="close" className="w-4 h-4" />
-                    </button>
-                )}
-                {onEliminar && (
-                    <button
-                        type="button"
-                        title="Eliminar definitivamente"
-                        aria-label={`Eliminar definitivamente la inscripción en ${inscripcion.carrera.nombre}`}
-                        onClick={() => onEliminar(inscripcion)}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-surface-secondary hover:text-status-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text sm:h-10 sm:w-10"
-                    >
-                        <Icon name="delete" className="w-4 h-4" />
-                    </button>
-                )}
+            <div className="flex min-h-11 items-center justify-end border-t border-hairline pt-2 sm:min-h-0 sm:shrink-0 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                <DropdownMenu
+                    items={acciones}
+                    label={`Acciones de la inscripción en ${inscripcion.carrera.nombre}`}
+                />
             </div>
         </div>
     );
@@ -79,6 +75,7 @@ export function UsuarioDetailPage() {
     const usuarioId = Number(id);
 
     const [inscribirOpen, setInscribirOpen] = useState(false);
+    const [reactivarConfirm, setReactivarConfirm] = useState<UsuarioCarrera | null>(null);
     const [desactivarConfirm, setDesactivarConfirm] = useState<UsuarioCarrera | null>(null);
     const [eliminarConfirm, setEliminarConfirm] = useState<UsuarioCarrera | null>(null);
     const [carreraSeleccionada, setCarreraSeleccionada] = useState('');
@@ -114,6 +111,13 @@ export function UsuarioDetailPage() {
         );
     };
 
+    const handleReactivar = () => {
+        if (!reactivarConfirm) return;
+        reactivarCarrera.mutate(reactivarConfirm.usuarioCarreraId, {
+            onSuccess: () => setReactivarConfirm(null),
+        });
+    };
+
     const handleDesactivar = () => {
         if (!desactivarConfirm) return;
         desinscribirCarrera.mutate(desactivarConfirm.usuarioCarreraId, {
@@ -141,21 +145,39 @@ export function UsuarioDetailPage() {
         <FilaCarrera
             key={ins.usuarioCarreraId}
             inscripcion={ins}
-            onReactivar={(i) => reactivarCarrera.mutate(i.usuarioCarreraId)}
+            onReactivar={setReactivarConfirm}
         />
     ));
+
+    const totalInactivas = (inactivas.data ?? []).length;
 
     return (
         <div className="space-y-6">
             <PageHeader
                 title={perfil.data.nombre}
-                backTo="/admin"
-                backLabel="Volver a administración"
-                breadcrumb={<span className="text-xs text-text-muted">Admin / Usuarios / {perfil.data.nombre}</span>}
+                breadcrumb={
+                    <Breadcrumb
+                        items={[
+                            { label: 'Admin', to: '/admin' },
+                            { label: 'Usuarios', to: '/admin?tab=usuarios' },
+                            { label: perfil.data.nombre },
+                        ]}
+                    />
+                }
                 meta={
                     <Badge variant={perfil.data.activo ? 'success' : 'danger'} size="sm">
                         {perfil.data.activo ? 'Activo' : 'Inactivo'}
                     </Badge>
+                }
+                actions={
+                    <Button
+                        size="sm"
+                        onClick={() => setInscribirOpen(true)}
+                        disabled={carrerasInscribibles.length === 0}
+                        className="w-full sm:w-auto"
+                    >
+                        Inscribir en carrera
+                    </Button>
                 }
             />
 
@@ -176,11 +198,6 @@ export function UsuarioDetailPage() {
                 title="Carreras activas"
                 subtitle={activas.isLoading ? 'Cargando…' : `${(activas.data ?? []).length} inscripciones`}
             >
-                <div className="mb-4 flex justify-end">
-                    <Button size="sm" onClick={() => setInscribirOpen(true)} disabled={carrerasInscribibles.length === 0}>
-                        Inscribir en carrera
-                    </Button>
-                </div>
                 {activas.isLoading ? (
                     <LoadingSpinner />
                 ) : filaActivas.length === 0 ? (
@@ -190,7 +207,7 @@ export function UsuarioDetailPage() {
                 )}
             </Card>
 
-            <Card title="Carreras inactivas">
+            <Card title={`Carreras inactivas (${totalInactivas})`}>
                 {inactivas.isLoading ? (
                     <LoadingSpinner />
                 ) : filasInactivas.length === 0 ? (
@@ -240,6 +257,28 @@ export function UsuarioDetailPage() {
                         </>
                     )}
                 </div>
+            </Modal>
+
+            <Modal isOpen={!!reactivarConfirm} onClose={() => setReactivarConfirm(null)} title="Reactivar inscripción" size="md">
+                {reactivarConfirm && (
+                    <div className="space-y-4">
+                        <p className="text-sm text-text-subtle">
+                            Estás por reactivar la inscripción de{' '}
+                            <strong className="text-text-default">{perfil.data.nombre}</strong> en la carrera{' '}
+                            <strong className="text-text-default">{reactivarConfirm.carrera.nombre}</strong>.
+                        </p>
+                        <p className="text-sm text-text-subtle">
+                            La carrera volverá a aparecer entre las carreras activas del usuario. Todo su progreso y
+                            sus planificaciones se conservan.
+                        </p>
+                        <div className="flex justify-end gap-3 pt-2">
+                            <Button variant="ghost" onClick={() => setReactivarConfirm(null)}>Cancelar</Button>
+                            <Button onClick={handleReactivar} loading={reactivarCarrera.isPending}>
+                                Reactivar inscripción
+                            </Button>
+                        </div>
+                    </div>
+                )}
             </Modal>
 
             <Modal isOpen={!!desactivarConfirm} onClose={() => setDesactivarConfirm(null)} title="Desactivar inscripción" size="md">

@@ -5,6 +5,7 @@ import { Badge } from '../components/ui/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
 import { ButtonLink } from '../components/ui/ButtonLink';
+import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { PageHeader } from '../components/layout/PageHeader';
 
 interface GrupoReq {
@@ -68,9 +69,15 @@ export function MateriaDetailPage() {
         <div className="space-y-6">
             <PageHeader
                 title={materia.nombre}
-                backTo="/admin"
-                backLabel="Volver a administración"
-                breadcrumb={<span className="text-xs text-text-muted">Admin / Materias / {materia.nombre}</span>}
+                breadcrumb={
+                    <Breadcrumb
+                        items={[
+                            { label: 'Admin', to: '/admin' },
+                            { label: 'Materias', to: '/admin?tab=materias' },
+                            { label: materia.nombre },
+                        ]}
+                    />
+                }
                 actions={
                     <ButtonLink to={`/admin/materias/${materiaId}/editar`} size="sm">
                         Editar materia
@@ -84,7 +91,7 @@ export function MateriaDetailPage() {
                         <span className="text-text-muted">Código:</span>{' '}
                         <Badge variant="info">{materia.codigo}</Badge>
                     </div>
-                    <div className="col-span-2"><span className="text-text-muted">Descripción:</span> <span className="text-text-default">{materia.descripcion ?? '-'}</span></div>
+                    <div className="sm:col-span-2"><span className="text-text-muted">Descripción:</span> <span className="text-text-default">{materia.descripcion ?? '-'}</span></div>
                     <div>
                         <span className="text-text-muted">Carga horaria:</span>{' '}
                         <Badge variant="default">{materia.cargaHoraria}h</Badge>
@@ -130,7 +137,7 @@ export function MateriaDetailPage() {
                     ) : (
                         <div className="space-y-4">
                             {reqGroups.map((g) => (
-                                <div key={g.carreraNombre}>
+                                <div key={g.carreraNombre} className="min-w-0">
                                     <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
@@ -160,7 +167,7 @@ export function MateriaDetailPage() {
                     ) : (
                         <div className="space-y-4">
                             {escGroups.map((g) => (
-                                <div key={g.carreraNombre}>
+                                <div key={g.carreraNombre} className="min-w-0">
                                     <h4 className="text-sm font-medium text-accent-text mb-2">{g.carreraNombre}</h4>
                                     <ul className="space-y-2">
                                         {g.items.map((c) => (
