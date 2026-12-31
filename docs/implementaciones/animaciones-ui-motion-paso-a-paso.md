@@ -250,29 +250,29 @@ git commit -m "feat(frontend): animate page content load across pages"
 - Consumes: `FilterReveal` (Task 1).
 - Produces: resultados de filtros/búsqueda se re-animan con fade/rise de 140 ms sin remontar children.
 
-- [ ] **Step 1: Aplicar `FilterReveal` a listas filtradas en cliente**
+- [x] **Step 1: Aplicar `FilterReveal` a listas filtradas en cliente**
 
 Envolver únicamente el contenedor de resultados (no el toolbar/buscador ni los controles) con `<FilterReveal triggerKey={...} className="...">`:
 - `ProgresoPage`: envolver el bloque de vista activa no-correlativas (`ProgresoTree` / `ProgresoTable`) con `triggerKey={`${vista}|${busqueda.trim().toLowerCase()}|${filtroEstado}`}`. No envolver `MapaCorrelativas` (no usa búsqueda/filtro de estado). El estado de acordeones debe conservarse: verificar que `ProgresoTree` no se remonta al cambiar el texto.
 - `CarrerasPage`: en la tab `Explorar`, envolver el bloque de resultados (grid de `CarreraCard` o el `EmptyState` de sin resultados) con `triggerKey={terminoBusqueda}`. No envolver la paginación «Ver más» ni el input de búsqueda.
 - `CreditosCatalogoCategoriasTab` y `CreditosCatalogoActividadesTab`: usar `triggerKey` derivado de la búsqueda debounced + IDs/cantidad de filas renderizadas: categorías `${search}|${filas.map(f => f.categoriaCreditoId).join(',')}`; actividades `${search}|${grupos.flatMap(g => g.actividades.map(a => a.actividadCreditoId)).join(',')}` (adaptar al nombre real de la variable agrupada), para que la animación coincida con la nueva tabla/grupos y no con el spinner.
 
-- [ ] **Step 2: Aplicar `FilterReveal` a tablas administrativas con filtros de servidor**
+- [x] **Step 2: Aplicar `FilterReveal` a tablas administrativas con filtros de servidor**
 
 En `TablaCarreras`, `TablaMaterias`, `TablaUsuarios`: el bloque que contiene `DataTable` + `Paginador` (cuando hay `data`) debe ir dentro de `FilterReveal`; `triggerKey` debe combinar búsqueda debounced, filtros/orden de la URL, página, límite y una firma de los IDs de `data.data`: `${search}|${searchParams.toString()}|${data.data.map(r => r.carreraId / r.materiaId / r.usuarioId).join(',')}` según la tabla. El spinner `isLoading` y el `QueryError` quedan fuera. No cambiar la paginación ni los parámetros de URL.
 
-- [ ] **Step 3: Verificar lint/build**
+- [x] **Step 3: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 4: QA manual**
+- [x] **Step 4: QA manual**
 
 - En `ProgresoPage` escribir en el buscador (debounce 300 ms) y cambiar filtro de estado: la lista hace fade/rise, el foco del input permanece y los acordeones abiertos conservan su estado.
 - En `CarrerasPage` → Explorar, buscar y limpiar: resultados y vacío animan.
 - En Admin (Carreras/Materias/Usuarios/Créditos) buscar, ordenar, cambiar página y aplicar filtros: la tabla se re-anima con los nuevos datos; el spinner de carga no anima falsamente.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/pages/ProgresoPage.tsx frontend/src/components/carrera/CarrerasPage.tsx frontend/src/components/admin
@@ -298,15 +298,15 @@ git commit -m "feat(frontend): animate filtered results and lists"
 - Consumes: `ViewTransition`, `MOTION_DURATION`, `MOTION_EASE`, `MOTION_SPRING` (Task 1).
 - Produces: `Tabs`/`SegmentedControl` con indicador activo animado; paneles con `ViewTransition` keyed por tab/vista.
 
-- [ ] **Step 1: Indicador activo en `Tabs.tsx`**
+- [x] **Step 1: Indicador activo en `Tabs.tsx`**
 
 Llamar `const indicatorId = useId();` una sola vez al inicio del componente (nunca dentro del `map`). En cada botón (`relative`), agregar un `<motion.span aria-hidden="true" layoutId={indicatorId} className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-primary" transition={MOTION_SPRING} />` solo cuando `activo`; quitar el `border-b-2 border-accent-primary` del botón activo (mantener `text-accent-text` y fondo). Mantener `role="tab"`, `aria-selected`, `tabIndex`, `aria-controls` y navegación existente. Si hay más de 4 tabs, conservar las flechas actuales.
 
-- [ ] **Step 2: Píldora activa en `SegmentedControl.tsx`**
+- [x] **Step 2: Píldora activa en `SegmentedControl.tsx`**
 
 Llamar `const indicatorId = useId();` una sola vez al inicio del componente y usar `layoutId={`segmented-${indicatorId}`}` en el fondo activo: `<motion.span aria-hidden="true" ... className="absolute inset-0 rounded bg-accent-primary" transition={MOTION_SPRING} />` dentro de cada botón `relative overflow-hidden` con `z-0`; el texto del botón va en un `<span className="relative z-10">`. El botón activo conserva `aria-pressed`, texto `text-accent-foreground`; los inactivos `text-text-muted hover:text-text-default`. No cambiar el manejo de teclado `ArrowLeft`/`ArrowRight` ni el `flex-wrap`.
 
-- [ ] **Step 3: `ViewTransition` en paneles**
+- [x] **Step 3: `ViewTransition` en paneles**
 
 Envolver el panel condicional con `<ViewTransition viewKey={...} order={...} className="min-w-0">`:
 - `AdminPage`: `viewKey={tab}`, `order={ADMIN_TAB_KEYS}`, envolver el `Card` de la tab activa (un solo bloque condicional en vez de cuatro hermanos; conservar los modales fuera).
@@ -319,16 +319,16 @@ Envolver el panel condicional con `<ViewTransition viewKey={...} order={...} cla
 
 Usar `initial={false}` (ya definido en `ViewTransition`) para que la carga inicial no se duplique. No cambiar la persistencia en URL/`localStorage`.
 
-- [ ] **Step 4: Verificar lint/build**
+- [x] **Step 4: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 5: QA manual**
+- [x] **Step 5: QA manual**
 
 Cambiar todas las tabs de Admin, tabs de edición de carrera, tabs de créditos, tabs de carreras, vistas de plan/progreso y modos de planificación: indicador/píldora se desliza y el panel hace fade/slide direccional. Verificar foco/teclado en `Tabs` y `SegmentedControl` (flechas), `aria-selected`/`aria-pressed` correctos y que `MapaCorrelativas` conserve su ancho completo/bleed y scroll móvil.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add frontend/src/components/ui/Tabs.tsx frontend/src/components/ui/SegmentedControl.tsx frontend/src/pages/AdminPage.tsx frontend/src/pages/CarreraEditPage.tsx frontend/src/components/admin/CreditosCatalogoTabs.tsx frontend/src/components/carrera/CarrerasPage.tsx frontend/src/components/carrera/PlanViewer.tsx frontend/src/pages/ProgresoPage.tsx frontend/src/pages/PlanificacionesPage.tsx
@@ -349,7 +349,7 @@ git commit -m "feat(frontend): animate tabs and view transitions"
 - Consumes: `AnimatePresence`, `motion` (`motion/react`), `MOTION_DURATION`, `MOTION_EASE` (Task 1).
 - Produces: apertura/cierre animados conservando teclado, foco y bloqueo de scroll.
 
-- [ ] **Step 1: `DropdownMenu`**
+- [x] **Step 1: `DropdownMenu`**
 
 Envolver el menú desplegable (`{open && <div role="menu" ...>}`) con `<AnimatePresence>` y reemplazar el `div` por `motion.div` con:
 - `initial={{ opacity: 0, y: -4, scale: 0.98 }}`
@@ -359,11 +359,11 @@ Envolver el menú desplegable (`{open && <div role="menu" ...>}`) con `<AnimateP
 - `style={{ transformOrigin: align === 'right' ? 'top right' : 'top left' }}`
 Mantener `id={menuId}`, `role="menu"`, `aria-label`, `onKeyDown={handleMenuKeyDown}`, refs de ítems y clases de posición. Durante el exit el menú no debe capturar foco: el foco vuelve al trigger solo cuando `devolverFoco=true` (comportamiento actual); los listeners de clic externo se limpian al cerrar `open`.
 
-- [ ] **Step 2: `Select`**
+- [x] **Step 2: `Select`**
 
 Envolver el listbox (`{open && <div id={listboxId} role="listbox" ...>}`) con `AnimatePresence` y `motion.div`: `initial={{ opacity: 0, y: -4, scale: 0.98 }}`, `animate={{ opacity: 1, y: 0, scale: 1 }}`, `exit={{ opacity: 0, y: -4, scale: 0.98 }}`, duración `fast`, `transformOrigin: 'top'`. El chevron del botón puede rotar con `motion.svg` (`animate={{ rotate: open ? 180 : 0 }}`, spring suave) conservando las clases. Mantener `role="combobox"`, `role="option"`, `aria-expanded`, `aria-activedescendant`, navegación por teclado y cierre por Escape/clic externo.
 
-- [ ] **Step 3: `Modal`**
+- [x] **Step 3: `Modal`**
 
 - Quitar `if (!isOpen) return null;`.
 - En `createPortal`, retornar `<AnimatePresence>{isOpen && (...)}</AnimatePresence>` con el overlay y el diálogo actuales.
@@ -373,23 +373,23 @@ Envolver el listbox (`{open && <div id={listboxId} role="listbox" ...>}`) con `A
 - Marcar overlay y diálogo con `style={{ pointerEvents: isOpen ? 'auto' : 'none' }}` (o `className` condicional `pointer-events-none`) durante el exit para que no capturen clics ni foco mientras se desvanecen.
 - Verificar que el `aria-hidden` del backdrop y el `onClick={onClose}` sigan funcionando.
 
-- [ ] **Step 4: `CarreraSelector`**
+- [x] **Step 4: `CarreraSelector`**
 
 Aplicar el mismo patrón que `DropdownMenu` a los dos menús (variante `collapsed` y normal), con `AnimatePresence`:
 - Colapsado: `initial={{ opacity: 0, x: -6, scale: 0.98 }}`, `animate={{ opacity: 1, x: 0, scale: 1 }}`, `exit={{ opacity: 0, x: -6, scale: 0.98 }}`, `transformOrigin: 'left top'`.
 - Normal: `initial={{ opacity: 0, y: -4, scale: 0.98 }}`, `animate={{ opacity: 1, y: 0, scale: 1 }}`, `exit={{ opacity: 0, y: -4, scale: 0.98 }}`, `transformOrigin: 'top'`.
 Mantener `role="menu"`, `menuitemradio`, foco inicial en la carrera activa, Escape y clic externo. El chevron existente puede usar `motion` con rotor suave.
 
-- [ ] **Step 5: Verificar lint/build**
+- [x] **Step 5: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 6: QA manual**
+- [x] **Step 6: QA manual**
 
 Abrir/cerrar con clic, teclado (Enter, Space, ArrowDown/Up, Home/End, Escape, Tab) `DropdownMenu`, `Select`, `CarreraSelector` y `Modal`/`ConfirmDialog`. Verificar foco al cerrar, que Escape cierre solo el modal superior, que el scroll de página se bloquee/restaure y que durante la animación de cierre no se pueda tabular a contenido saliente.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add frontend/src/components/ui/DropdownMenu.tsx frontend/src/components/ui/Select.tsx frontend/src/components/ui/Modal.tsx frontend/src/components/layout/CarreraSelector.tsx

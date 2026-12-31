@@ -1,6 +1,6 @@
 # Animaciones UI con Motion
 
-> **Estado:** En implementación (Tasks 1–3 completas; Tasks 4–12 pendientes). Este documento describe el diseño acordado y sirve como guía de implementación y QA; actualizar el estado cuando el resto de las tareas esté implementado.
+> **Estado:** En implementación (Tasks 1–6 completas; Tasks 7–12 pendientes). Este documento describe el diseño acordado y sirve como guía de implementación y QA; actualizar el estado cuando el resto de las tareas esté implementado.
 > **Objetivo:** incorporar animaciones de retroalimentación con `motion` en todas las páginas del frontend para las diez situaciones de interacción definidas, manteniendo accesibilidad, rendimiento y la estética sobria del rediseño «expediente académico vivo».
 
 ## 1. Alcance
@@ -178,15 +178,15 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
   - `CarrerasPage`, `CarreraDetailPage`, `ProgresoPage`, `CreditosPage`, `PlanificacionesPage`, `PlanificacionPage`, `ProgresoPlanificacionPage`, `TrayectoriaPage`, `AdminPage`, `CarreraEditPage`, `MateriaDetailPage`, `MateriaEditPage`, `UsuarioDetailPage`, `NotFoundPage`.
   - Mantener el branch de skeleton sin envolver; envolver retornos posteriores en `PageReveal`; secciones principales en `RevealSection` (sin anidarlas dentro de `FilterReveal`/`ViewTransition`).
 
-- [ ] **Task 4 — Animación de filtros y resultados**
+- [x] **Task 4 — Animación de filtros y resultados**
   - `FilterReveal` en `ProgresoPage` (árbol/tabla), `CarrerasPage` (Explorar) y tablas de admin (`TablaCarreras`, `TablaMaterias`, `TablaUsuarios`, `CreditosCatalogoCategoriasTab`, `CreditosCatalogoActividadesTab`).
   - `triggerKey` con búsqueda debounced, filtros/orden/página y firma de IDs; no remontar children ni envolver spinners/errores.
 
-- [ ] **Task 5 — Tabs, SegmentedControl y transición de paneles**
+- [x] **Task 5 — Tabs, SegmentedControl y transición de paneles**
   - Indicador con `layoutId` en `Tabs` y píldora con `layoutId` en `SegmentedControl` (`useId` a nivel de componente).
   - `ViewTransition` en `AdminPage`, `CarreraEditPage`, `CreditosCatalogoTabs`, `CarrerasPage`, `PlanViewer`, `ProgresoPage` y `PlanificacionesPage`.
 
-- [ ] **Task 6 — Dropdowns, Select y Modal**
+- [x] **Task 6 — Dropdowns, Select y Modal**
   - `AnimatePresence` + `motion` en `DropdownMenu`, `Select`, `CarreraSelector` (normal/colapsado) y `Modal`/`ConfirmDialog`.
   - `Modal` sin `return null` temprano, guards `if (!isOpen) return;` en efectos y `pointer-events-none` durante el exit.
 
