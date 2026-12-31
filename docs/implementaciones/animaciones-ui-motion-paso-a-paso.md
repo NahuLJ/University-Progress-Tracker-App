@@ -643,34 +643,51 @@ Usar `<AnimatePresence initial={false}>`: si `message` existe, renderizar `<moti
 - [x] **Step 2: Crear hook `useFieldErrorShake.ts`**
 
 ```tsx
-export function useFieldErrorShake(error: string | undefined) {
+export function useFieldErrorShake<T extends HTMLElement>(
+    error: string | undefined,
+    controlRef: RefObject<T | null>,
+) {
     const controls = useAnimationControls();
+    const hadError = useRef(Boolean(error));
+    const errorRef = useRef(error);
+    errorRef.current = error;
     useEffect(() => {
-        if (error) {
-            controls.start(
-                { x: [0, -6, 6, -5, 3, 0] },
-                { duration: 0.26, ease: 'easeInOut', repeat: Infinity },
-            );
-        } else {
+        const hasError = Boolean(error);
+        if (hasError && !hadError.current) {
+            controls.start({ x: [0, -6, 6, -5, 3, 0] }, { duration: 0.26, ease: 'easeInOut' });
+            hadError.current = true;
+        } else if (!hasError && hadError.current) {
             controls.stop();
             controls.set({ x: 0 });
+            hadError.current = false;
         }
     }, [error, controls]);
+    useEffect(() => {
+        const form = controlRef.current?.closest('form');
+        if (!form) return;
+        const handleSubmit = () => {
+            if (errorRef.current) {
+                controls.start({ x: [0, -6, 6, -5, 3, 0] }, { duration: 0.26, ease: 'easeInOut' });
+            }
+        };
+        form.addEventListener('submit', handleSubmit);
+        return () => form.removeEventListener('submit', handleSubmit);
+    }, [controlRef, controls]);
     return controls;
 }
 ```
-El sacudón se repite indefinidamente mientras el error esté presente, incluido el campo enfocado (el primer campo inválido que enfoca React Hook Form al enviar), y se detiene al limpiar el error.
+El sacudón corre una vez cuando el error aparece (incluido el campo enfocado, que React Hook Form enfoca al enviar) y vuelve a correr en cada `submit` del formulario si el campo ya tenía error; se detiene y vuelve a `x: 0` al limpiar el error.
 
 - [x] **Step 3: Integrar en `Input`, `PasswordInput` y `Select`**
 
 - En `Input`: agregar `controlRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)` y pasarlo al input/textarea, obtener `shakeControls = useFieldErrorShake(error)`, envolver el control (input/textarea) en `<motion.div animate={shakeControls}>` sin alterar el layout (`w-full`), y reemplazar el `<p>` de error por `<FieldError id={`${inputId}-error`} message={error} />`. Mantener `aria-invalid`, `aria-describedby`, helper/maxLength y el autoajuste de textarea.
 - En `PasswordInput`: mismo patrón con `inputRef` (tipar `useRef<HTMLInputElement>(null)`); conservar el botón de mostrar/ocultar contraseña y su posicionamiento `absolute` dentro del `relative` (animar solo el input o el contenedor interno sin mover el botón de forma incorrecta; si se envuelve el `div.relative` completo, el botón acompaña el sacudón, lo cual es aceptable). Reemplazar el `<p>` de error por `FieldError`.
 - En `Select`: usar `shakeControls = useFieldErrorShake(error)`, envolver el botón trigger en `<motion.div animate={shakeControls}>` (conservar ancho completo), y reemplazar el `<p>` de error por `FieldError` con `className="mt-0"` si es necesario conservar el spacing actual (`space-y-1` del contenedor). Mantener chevron/rotación de Task 6, `aria-invalid`, `role="combobox"`, listbox y teclado.
-- Asegurar que los errores de `Input`/`Select` disparados por React Hook Form al enviar o al hacer blur produzcan un sacudón indefinido mientras el error siga presente, incluso en el campo enfocado, que se detiene al corregir el error.
+- Asegurar que los errores de `Input`/`Select` disparados por React Hook Form al enviar produzcan sacudón al aparecer y lo vuelvan a producir en cada envío posterior si el error sigue presente, incluso en el campo enfocado.
 
 - [x] **Step 4: Campo nota de `EditarProgresoModal`**
 
-Importar `FieldError` y `useFieldErrorShake`; crear `notaRef = useRef<HTMLInputElement>(null)`, pasarlo al `<input>` de nota y calcular `shakeControls = useFieldErrorShake(errorNota)`, envolverlo en `<motion.div animate={shakeControls}>`, y reemplazar el `<p id="editar-progreso-nota-error">` condicional por `<FieldError id="editar-progreso-nota-error" message={errorNota} />`. Mantener `aria-invalid`, `aria-describedby`, `className="input ..."`, `min/max/step/maxLength` y la limpieza de error al escribir. Verificar que el shake se repita indefinidamente al enviar con nota inválida (aunque el campo reciba foco) y se detenga al corregir el error.
+Importar `FieldError` y `useFieldErrorShake`; crear `notaRef = useRef<HTMLInputElement>(null)`, pasarlo al `<input>` de nota y calcular `shakeControls = useFieldErrorShake(errorNota, notaRef)`, envolverlo en `<motion.div animate={shakeControls}>`, y reemplazar el `<p id="editar-progreso-nota-error">` condicional por `<FieldError id="editar-progreso-nota-error" message={errorNota} />`. Envolver los campos del modal en un `<form onSubmit={...}>` con «Guardar» como `type="submit"` para que el sacudón se repita en cada intento de guardado con error. Mantener `aria-invalid`, `aria-describedby`, `className="input ..."`, `min/max/step/maxLength` y la limpieza de error al escribir.
 
 - [x] **Step 5: Verificar lint/build**
 
@@ -679,7 +696,7 @@ Expected: sin errores.
 
 - [x] **Step 6: QA manual**
 
-- En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/inválido → mensaje aparece con fade/slide y el campo sacude de forma indefinida hasta corregir; al corregir → el sacudón se detiene y el error desaparece suavemente.
+- En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/inválido → mensaje aparece con fade/slide y el campo sacude una vez; volver a enviar con el error presente → el campo vuelve a sacudir; al corregir → el error desaparece suavemente.
 - Verificar borde rojo, `aria-invalid` y `aria-describedby`; con `prefers-reduced-motion: reduce` el sacudón y el despliegue igual se ven.
 
 - [x] **Step 7: Commit**

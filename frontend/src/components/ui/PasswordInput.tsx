@@ -25,7 +25,7 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
         },
         [forwardedRef],
     );
-    const shakeControls = useFieldErrorShake(error);
+    const shakeControls = useFieldErrorShake(error, inputRef);
 
     return (
         <div className="w-full">

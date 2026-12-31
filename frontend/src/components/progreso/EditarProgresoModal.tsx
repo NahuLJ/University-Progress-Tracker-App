@@ -34,7 +34,7 @@ export function EditarProgresoModal({
     const [errorTipo, setErrorTipo] = useState('');
     const notaRef = useRef<HTMLInputElement>(null);
     const tipoRef = useRef<HTMLSelectElement>(null);
-    const shakeControls = useFieldErrorShake(errorNota);
+    const shakeControls = useFieldErrorShake(errorNota, notaRef);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -87,76 +87,84 @@ export function EditarProgresoModal({
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Editar progreso" size="sm">
-            <p className="text-text-subtle mb-6">
-                <strong>{materiaNombre}</strong>
-            </p>
+            <form
+                noValidate
+                onSubmit={(e) => {
+                    e.preventDefault();
+                    handleGuardar();
+                }}
+            >
+                <p className="text-text-subtle mb-6">
+                    <strong>{materiaNombre}</strong>
+                </p>
 
-            <div className="space-y-4">
-                <Select
-                    label="Estado"
-                    name="estado"
-                    value={estado}
-                    onChange={(e) => setEstado(e.target.value)}
-                >
-                    <option value="Pendiente">Pendiente</option>
-                    <option value="En Proceso">En Proceso</option>
-                    <option value="Completada">Completada</option>
-                </Select>
+                <div className="space-y-4">
+                    <Select
+                        label="Estado"
+                        name="estado"
+                        value={estado}
+                        onChange={(e) => setEstado(e.target.value)}
+                    >
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En Proceso">En Proceso</option>
+                        <option value="Completada">Completada</option>
+                    </Select>
 
-                {estado === 'Completada' && (
-                    <>
-                        <div>
-                            <label htmlFor="editar-progreso-nota" className="label block mb-1">
-                                Nota {tipoAprobacion === 'Promocion' ? '(7-10)' : '(4-10)'}
-                            </label>
-                            <motion.div animate={shakeControls}>
-                                <input
-                                    ref={notaRef}
-                                    id="editar-progreso-nota"
-                                    name="nota"
-                                    type="number"
-                                    inputMode="numeric"
-                                    autoComplete="off"
-                                    min={tipoAprobacion === 'Promocion' ? 7 : 4}
-                                    max="10"
-                                    value={nota}
-                                    onChange={(e) => {
-                                        setNota(e.target.value);
-                                        setErrorNota('');
-                                    }}
-                                    aria-invalid={errorNota ? true : undefined}
-                                    aria-describedby={errorNota ? 'editar-progreso-nota-error' : undefined}
-                                    className={`input ${errorNota ? 'input-error' : ''}`}
-                                />
-                            </motion.div>
-                            <FieldError id="editar-progreso-nota-error" message={errorNota} />
-                        </div>
+                    {estado === 'Completada' && (
+                        <>
+                            <div>
+                                <label htmlFor="editar-progreso-nota" className="label block mb-1">
+                                    Nota {tipoAprobacion === 'Promocion' ? '(7-10)' : '(4-10)'}
+                                </label>
+                                <motion.div animate={shakeControls}>
+                                    <input
+                                        ref={notaRef}
+                                        id="editar-progreso-nota"
+                                        name="nota"
+                                        type="number"
+                                        inputMode="numeric"
+                                        autoComplete="off"
+                                        min={tipoAprobacion === 'Promocion' ? 7 : 4}
+                                        max="10"
+                                        value={nota}
+                                        onChange={(e) => {
+                                            setNota(e.target.value);
+                                            setErrorNota('');
+                                        }}
+                                        aria-invalid={errorNota ? true : undefined}
+                                        aria-describedby={errorNota ? 'editar-progreso-nota-error' : undefined}
+                                        className={`input ${errorNota ? 'input-error' : ''}`}
+                                    />
+                                </motion.div>
+                                <FieldError id="editar-progreso-nota-error" message={errorNota} />
+                            </div>
 
-                        <Select
-                            ref={tipoRef}
-                            label="Tipo de aprobación"
-                            name="tipoAprobacion"
-                            error={errorTipo}
-                            value={tipoAprobacion}
-                            onChange={(e) => {
-                                setTipoAprobacion(e.target.value);
-                                setErrorTipo('');
-                            }}
-                        >
-                            <option value="">Seleccioná tipo</option>
-                            <option value="Final">Final</option>
-                            <option value="Promocion">Promoción</option>
-                        </Select>
-                    </>
-                )}
-            </div>
+                            <Select
+                                ref={tipoRef}
+                                label="Tipo de aprobación"
+                                name="tipoAprobacion"
+                                error={errorTipo}
+                                value={tipoAprobacion}
+                                onChange={(e) => {
+                                    setTipoAprobacion(e.target.value);
+                                    setErrorTipo('');
+                                }}
+                            >
+                                <option value="">Seleccioná tipo</option>
+                                <option value="Final">Final</option>
+                                <option value="Promocion">Promoción</option>
+                            </Select>
+                        </>
+                    )}
+                </div>
 
-            <div className="flex justify-end gap-3 mt-6">
-                <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-                <Button onClick={handleGuardar} loading={isSaving}>
-                    Guardar
-                </Button>
-            </div>
+                <div className="flex justify-end gap-3 mt-6">
+                    <Button variant="ghost" onClick={onClose}>Cancelar</Button>
+                    <Button type="submit" loading={isSaving}>
+                        Guardar
+                    </Button>
+                </div>
+            </form>
         </Modal>
     );
 }
