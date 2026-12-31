@@ -26,7 +26,7 @@ export function Input({ label, error, helperText, className, id, textarea, ...pr
         },
         [forwardedRef],
     );
-    const shakeControls = useFieldErrorShake(error, controlRef);
+    const shakeControls = useFieldErrorShake(error);
 
     const baseInputClass = cn(
         'min-h-11 w-full px-3 py-2 text-sm rounded-control bg-bg-surface-secondary border border-hairline text-text-default placeholder:text-text-muted/50 transition-colors duration-150',

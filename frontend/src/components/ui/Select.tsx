@@ -66,7 +66,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         const containerRef = useRef<HTMLDivElement>(null);
         const listboxRef = useRef<HTMLDivElement>(null);
         const buttonRef = useRef<HTMLButtonElement>(null);
-        const shakeControls = useFieldErrorShake(error, buttonRef);
+        const shakeControls = useFieldErrorShake(error);
 
         const options = parseOptions(children);
         const selectedIndex = options.findIndex((o) => o.value === String(value));

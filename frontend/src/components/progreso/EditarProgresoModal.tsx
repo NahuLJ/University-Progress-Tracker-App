@@ -34,7 +34,7 @@ export function EditarProgresoModal({
     const [errorTipo, setErrorTipo] = useState('');
     const notaRef = useRef<HTMLInputElement>(null);
     const tipoRef = useRef<HTMLSelectElement>(null);
-    const shakeControls = useFieldErrorShake(errorNota, notaRef);
+    const shakeControls = useFieldErrorShake(errorNota);
 
     useEffect(() => {
         if (!isOpen) return;
