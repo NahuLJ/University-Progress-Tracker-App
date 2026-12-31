@@ -25,7 +25,11 @@ import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal
 import type { CrearPeriodoDto } from '../types/planificacion.types';
 
 const editarTrayectoriaSchema = z.object({
-    nombre: z.string().trim().min(1, 'El nombre es obligatorio').max(150),
+    nombre: z
+        .string()
+        .trim()
+        .min(1, 'El nombre es obligatorio')
+        .max(150, 'Máximo 150 caracteres'),
 });
 
 type EditarTrayectoriaFormData = z.infer<typeof editarTrayectoriaSchema>;

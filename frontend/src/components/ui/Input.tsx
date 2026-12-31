@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { FieldError } from './FieldError';
@@ -14,6 +14,18 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 export function Input({ label, error, helperText, className, id, textarea, ...props }: InputProps) {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
     const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+    const forwardedRef = (props as { ref?: React.Ref<HTMLInputElement | HTMLTextAreaElement> }).ref;
+    const setControlRef = useCallback(
+        (node: HTMLInputElement | HTMLTextAreaElement | null) => {
+            controlRef.current = node;
+            if (typeof forwardedRef === 'function') forwardedRef(node);
+            else if (forwardedRef) {
+                (forwardedRef as React.MutableRefObject<HTMLInputElement | HTMLTextAreaElement | null>).current =
+                    node;
+            }
+        },
+        [forwardedRef],
+    );
     const shakeControls = useFieldErrorShake(error, controlRef);
 
     const baseInputClass = cn(
@@ -34,7 +46,7 @@ export function Input({ label, error, helperText, className, id, textarea, ...pr
                 {textarea ? (
                     <textarea
                         {...(props as any)}
-                        ref={controlRef as React.RefObject<HTMLTextAreaElement>}
+                        ref={setControlRef}
                         id={inputId}
                         className={cn(
                             baseInputClass,
@@ -56,7 +68,7 @@ export function Input({ label, error, helperText, className, id, textarea, ...pr
                         aria-invalid={error ? true : false}
                         aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
                         {...props}
-                        ref={controlRef as React.RefObject<HTMLInputElement>}
+                        ref={setControlRef}
                     />
                 )}
             </motion.div>

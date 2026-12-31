@@ -25,7 +25,7 @@ const carreraSchema = z.object({
     nombre: z.string().min(3, 'Mínimo 3 caracteres').max(200, 'Máximo 200 caracteres'),
     descripcion: z.string().max(500, 'Máximo 500 caracteres').optional(),
     duracionAnios: z.coerce
-        .number()
+        .number({ error: 'Ingresá una duración válida' })
         .min(1, 'Mínimo 1 año')
         .max(10, 'Máximo 10 años')
         .refine((v) => Number.isInteger(v * 2), 'La duración debe ser múltiplo de 0.5'),

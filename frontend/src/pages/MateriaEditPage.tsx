@@ -20,8 +20,14 @@ const materiaSchema = z.object({
     nombre: z.string().min(1, 'El nombre es obligatorio').max(200, 'Máximo 200 caracteres'),
     codigo: z.string().min(1, 'El código es obligatorio').max(20, 'Máximo 20 caracteres'),
     descripcion: z.string().max(500, 'Máximo 500 caracteres').optional(),
-    cargaHoraria: z.coerce.number().int('Debe ser entero').min(1, 'Mínimo 1 hora'),
-    creditos: z.coerce.number().int('Debe ser entero').min(1, 'Mínimo 1 crédito'),
+    cargaHoraria: z.coerce
+        .number({ error: 'Ingresá un número válido' })
+        .int('Debe ser entero')
+        .min(1, 'Mínimo 1 hora'),
+    creditos: z.coerce
+        .number({ error: 'Ingresá un número válido' })
+        .int('Debe ser entero')
+        .min(1, 'Mínimo 1 crédito'),
 });
 
 type MateriaForm = z.input<typeof materiaSchema>;

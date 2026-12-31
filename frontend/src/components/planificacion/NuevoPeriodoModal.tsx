@@ -16,9 +16,15 @@ const ORDEN_INSTANCIA: Record<string, number> = {
 const INSTANCIAS = ['Verano', '1er Cuatrimestre', '2do Cuatrimestre'] as const;
 
 const nuevoPeriodoSchema = z.object({
-    anio: z.number().min(2020).max(2030),
-    instancia: z.enum(INSTANCIAS),
-    nombre: z.string().min(1, 'El nombre es obligatorio').max(100),
+    anio: z
+        .number({ error: 'Ingresá un año válido' })
+        .min(2020, 'El año mínimo es 2020')
+        .max(2030, 'El año máximo es 2030'),
+    instancia: z.enum(INSTANCIAS, { error: 'Seleccioná una instancia válida' }),
+    nombre: z
+        .string()
+        .min(1, 'El nombre es obligatorio')
+        .max(100, 'Máximo 100 caracteres'),
 });
 
 type NuevoPeriodoFormData = z.infer<typeof nuevoPeriodoSchema>;

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { FieldError } from './FieldError';
@@ -14,6 +14,17 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
     const [showPassword, setShowPassword] = useState(false);
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
     const inputRef = useRef<HTMLInputElement>(null);
+    const forwardedRef = (props as { ref?: React.Ref<HTMLInputElement> }).ref;
+    const setInputRef = useCallback(
+        (node: HTMLInputElement | null) => {
+            inputRef.current = node;
+            if (typeof forwardedRef === 'function') forwardedRef(node);
+            else if (forwardedRef) {
+                (forwardedRef as React.MutableRefObject<HTMLInputElement | null>).current = node;
+            }
+        },
+        [forwardedRef],
+    );
     const shakeControls = useFieldErrorShake(error, inputRef);
 
     return (
@@ -26,7 +37,6 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
             <motion.div animate={shakeControls}>
                 <div className="relative">
                     <input
-                        ref={inputRef}
                         id={inputId}
                         type={showPassword ? 'text' : 'password'}
                         autoComplete={autoComplete}
@@ -41,6 +51,7 @@ export function PasswordInput({ label, error, helperText, className, id, autoCom
                         aria-invalid={error ? 'true' : 'false'}
                         aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
                         {...props}
+                        ref={setInputRef}
                     />
                     <button
                         type="button"
