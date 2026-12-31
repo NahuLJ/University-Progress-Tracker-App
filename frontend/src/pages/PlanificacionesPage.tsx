@@ -11,6 +11,8 @@ import { Modal } from '../components/ui/Modal';
 import { Skeleton } from '../components/ui/Skeleton';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
@@ -114,38 +116,42 @@ export function PlanificacionesPage() {
 
     if (error) {
         return (
-            <QueryError
-                error={error}
-                onRetry={() => {
-                    if (modo === 'periodos') {
-                        queryClient.invalidateQueries({
-                            queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId],
-                        });
-                    } else {
-                        queryClient.invalidateQueries({ queryKey: ['trayectorias', usuarioCarreraId] });
-                    }
-                }}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={error}
+                    onRetry={() => {
+                        if (modo === 'periodos') {
+                            queryClient.invalidateQueries({
+                                queryKey: ['planificacion', 'periodos-paginado', usuarioCarreraId],
+                            });
+                        } else {
+                            queryClient.invalidateQueries({ queryKey: ['trayectorias', usuarioCarreraId] });
+                        }
+                    }}
+                />
+            </PageReveal>
         );
     }
 
     if (!usuarioCarreraId) {
         return (
-            <EmptyState
-                iconName="calendar"
-                title="No tenés carreras registradas"
-                description="Inscribite a una carrera para planificar tus horarios."
-                action={
-                    <ButtonLink to="/carreras" size="sm">
-                        Ver carreras
-                    </ButtonLink>
-                }
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="calendar"
+                    title="No tenés carreras registradas"
+                    description="Inscribite a una carrera para planificar tus horarios."
+                    action={
+                        <ButtonLink to="/carreras" size="sm">
+                            Ver carreras
+                        </ButtonLink>
+                    }
+                />
+            </PageReveal>
         );
     }
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title="Planificación"
                 meta={
@@ -168,7 +174,7 @@ export function PlanificacionesPage() {
                 }
             />
 
-            <div className="space-y-2">
+            <RevealSection className="space-y-2">
                 <SegmentedControl
                     ariaLabel="Modo de planificación"
                     value={modo}
@@ -182,54 +188,56 @@ export function PlanificacionesPage() {
                     Organizá un cuatrimestre puntual o encadená varios períodos con correlativas
                     que se desbloquean entre sí.
                 </p>
-            </div>
+            </RevealSection>
 
-            {modo === 'periodos' ? (
-                periodos.length === 0 ? (
+            <RevealSection className="space-y-6">
+                {modo === 'periodos' ? (
+                    periodos.length === 0 ? (
+                        <EmptyState
+                            iconName="calendar"
+                            title="No hay planificaciones"
+                            description="Usá «Nueva planificación» para organizar los horarios de tu cuatrimestre."
+                        />
+                    ) : (
+                        <>
+                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                                {periodos.map((periodo) => (
+                                    <PlanificacionCard
+                                        key={periodo.periodoId}
+                                        periodo={periodo}
+                                    />
+                                ))}
+                            </div>
+                            {periodosQuery.hasNextPage && (
+                                <div className="flex justify-center">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => periodosQuery.fetchNextPage()}
+                                        loading={periodosQuery.isFetchingNextPage}
+                                    >
+                                        Ver más
+                                    </Button>
+                                </div>
+                            )}
+                        </>
+                    )
+                ) : trayectorias.length === 0 ? (
                     <EmptyState
                         iconName="calendar"
-                        title="No hay planificaciones"
-                        description="Usá «Nueva planificación» para organizar los horarios de tu cuatrimestre."
+                        title="No hay trayectorias"
+                        description="Usá «Nueva trayectoria» para encadenar planificaciones a largo plazo."
                     />
                 ) : (
-                    <>
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                            {periodos.map((periodo) => (
-                                <PlanificacionCard
-                                    key={periodo.periodoId}
-                                    periodo={periodo}
-                                />
-                            ))}
-                        </div>
-                        {periodosQuery.hasNextPage && (
-                            <div className="flex justify-center">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => periodosQuery.fetchNextPage()}
-                                    loading={periodosQuery.isFetchingNextPage}
-                                >
-                                    Ver más
-                                </Button>
-                            </div>
-                        )}
-                    </>
-                )
-            ) : trayectorias.length === 0 ? (
-                <EmptyState
-                    iconName="calendar"
-                    title="No hay trayectorias"
-                    description="Usá «Nueva trayectoria» para encadenar planificaciones a largo plazo."
-                />
-            ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {trayectorias.map((trayectoria) => (
-                        <TrayectoriaCard
-                            key={trayectoria.trayectoriaId}
-                            trayectoria={trayectoria}
-                        />
-                    ))}
-                </div>
-            )}
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        {trayectorias.map((trayectoria) => (
+                            <TrayectoriaCard
+                                key={trayectoria.trayectoriaId}
+                                trayectoria={trayectoria}
+                            />
+                        ))}
+                    </div>
+                )}
+            </RevealSection>
 
             <NuevoPeriodoModal
                 isOpen={mostrarNuevoPeriodo}
@@ -277,7 +285,7 @@ export function PlanificacionesPage() {
                     </div>
                 </form>
             </Modal>
-        </div>
+        </PageReveal>
     );
 }
 

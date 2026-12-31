@@ -9,6 +9,8 @@ import { Icon } from '../components/ui/Icon';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { DropdownMenu } from '../components/ui/DropdownMenu';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { CalendarioSemanal } from '../components/planificacion/CalendarioSemanal';
 import { ConfirmarEliminacionModal } from '../components/planificacion/ConfirmarEliminacionModal';
 import { usePlanificacion } from '../hooks/usePlanificacion';
@@ -225,40 +227,46 @@ export function PlanificacionPage() {
 
     if (periodosError) {
         return (
-            <QueryError
-                error={periodosError}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['planificacion'] })}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={periodosError}
+                    onRetry={() => queryClient.invalidateQueries({ queryKey: ['planificacion'] })}
+                />
+            </PageReveal>
         );
     }
 
     if (!usuarioCarreraId) {
         return (
-            <EmptyState
-                iconName="calendar"
-                title="No tenés carreras registradas"
-                description="Inscribite a una carrera para planificar tus horarios."
-                action={
-                    <ButtonLink to="/carreras" size="sm">
-                        Ver carreras
-                    </ButtonLink>
-                }
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="calendar"
+                    title="No tenés carreras registradas"
+                    description="Inscribite a una carrera para planificar tus horarios."
+                    action={
+                        <ButtonLink to="/carreras" size="sm">
+                            Ver carreras
+                        </ButtonLink>
+                    }
+                />
+            </PageReveal>
         );
     }
 
     if (!periodoId || isNaN(periodoId) || (periodos && !periodoExiste)) {
         return (
-            <EmptyState
-                iconName="calendar"
-                title="Planificación no encontrada"
-                description="La planificación que buscás no existe o fue eliminada."
-                action={
-                    <ButtonLink to="/planificaciones" size="sm">
-                        Volver a planificaciones
-                    </ButtonLink>
-                }
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="calendar"
+                    title="Planificación no encontrada"
+                    description="La planificación que buscás no existe o fue eliminada."
+                    action={
+                        <ButtonLink to="/planificaciones" size="sm">
+                            Volver a planificaciones
+                        </ButtonLink>
+                    }
+                />
+            </PageReveal>
         );
     }
 
@@ -287,7 +295,7 @@ export function PlanificacionPage() {
     });
 
     return (
-        <div className={cn('space-y-6 pb-8', store.dirty && 'pb-24')}>
+        <PageReveal className={cn('space-y-6 pb-8', store.dirty && 'pb-24')}>
             <PageHeader
                 backTo={destinoVolver}
                 backLabel={etiquetaVolver}
@@ -356,13 +364,17 @@ export function PlanificacionPage() {
                 }
             />
 
-            <CalendarioSemanal
-                onBeforeQuitar={handleBeforeQuitar}
-                idsCompletadas={idsCompletadas}
-            />
+            <RevealSection>
+                <CalendarioSemanal
+                    onBeforeQuitar={handleBeforeQuitar}
+                    idsCompletadas={idsCompletadas}
+                />
+            </RevealSection>
 
             {materiasDesbloqueables.length > 0 && (
-                <MateriasDesbloqueablesList materias={materiasDesbloqueables} />
+                <RevealSection>
+                    <MateriasDesbloqueablesList materias={materiasDesbloqueables} />
+                </RevealSection>
             )}
 
             {store.dirty && (
@@ -576,7 +588,7 @@ export function PlanificacionPage() {
                     </Button>
                 </div>
             </Modal>
-        </div>
+        </PageReveal>
     );
 }
 

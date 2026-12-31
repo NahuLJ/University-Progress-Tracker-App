@@ -14,6 +14,8 @@ import { QueryError } from '../components/common/QueryError';
 import { formatearFecha } from '../utils/formato';
 import type { UsuarioCarrera } from '../types/carrera.types';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 function FilaCarrera({
     inscripcion,
@@ -93,7 +95,7 @@ export function UsuarioDetailPage() {
     } = useUsuarioDetalle(usuarioId);
 
     if (perfil.isLoading) return <LoadingSpinner />;
-    if (perfil.isError) return <QueryError error={perfil.error} onRetry={() => perfil.refetch()} />;
+    if (perfil.isError) return <PageReveal><QueryError error={perfil.error} onRetry={() => perfil.refetch()} /></PageReveal>;
     if (!perfil.data) return null;
 
     const carrerasInscribibles = (disponibles.data ?? []).filter((c) => !c.inscripto);
@@ -152,7 +154,7 @@ export function UsuarioDetailPage() {
     const totalInactivas = (inactivas.data ?? []).length;
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title={perfil.data.nombre}
                 breadcrumb={
@@ -181,41 +183,47 @@ export function UsuarioDetailPage() {
                 }
             />
 
-            <Card title="Información general">
-                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                    <div>
-                        <span className="text-text-muted">Email:</span>{' '}
-                        <span className="text-text-default">{perfil.data.email}</span>
+            <RevealSection>
+                <Card title="Información general">
+                    <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                            <span className="text-text-muted">Email:</span>{' '}
+                            <span className="text-text-default">{perfil.data.email}</span>
+                        </div>
+                        <div>
+                            <span className="text-text-muted">Fecha de registro:</span>{' '}
+                            <span className="text-text-default">{formatearFecha(perfil.data.fechaRegistro)}</span>
+                        </div>
                     </div>
-                    <div>
-                        <span className="text-text-muted">Fecha de registro:</span>{' '}
-                        <span className="text-text-default">{formatearFecha(perfil.data.fechaRegistro)}</span>
-                    </div>
-                </div>
-            </Card>
+                </Card>
+            </RevealSection>
 
-            <Card
-                title="Carreras activas"
-                subtitle={activas.isLoading ? 'Cargando…' : `${(activas.data ?? []).length} inscripciones`}
-            >
-                {activas.isLoading ? (
-                    <LoadingSpinner />
-                ) : filaActivas.length === 0 ? (
-                    <p className="py-6 text-center text-text-muted">No tiene carreras activas.</p>
-                ) : (
-                    <div className="space-y-2">{filaActivas}</div>
-                )}
-            </Card>
+            <RevealSection>
+                <Card
+                    title="Carreras activas"
+                    subtitle={activas.isLoading ? 'Cargando…' : `${(activas.data ?? []).length} inscripciones`}
+                >
+                    {activas.isLoading ? (
+                        <LoadingSpinner />
+                    ) : filaActivas.length === 0 ? (
+                        <p className="py-6 text-center text-text-muted">No tiene carreras activas.</p>
+                    ) : (
+                        <div className="space-y-2">{filaActivas}</div>
+                    )}
+                </Card>
+            </RevealSection>
 
-            <Card title={`Carreras inactivas (${totalInactivas})`}>
-                {inactivas.isLoading ? (
-                    <LoadingSpinner />
-                ) : filasInactivas.length === 0 ? (
-                    <p className="py-6 text-center text-text-muted">No tiene carreras desactivadas.</p>
-                ) : (
-                    <div className="space-y-2">{filasInactivas}</div>
-                )}
-            </Card>
+            <RevealSection>
+                <Card title={`Carreras inactivas (${totalInactivas})`}>
+                    {inactivas.isLoading ? (
+                        <LoadingSpinner />
+                    ) : filasInactivas.length === 0 ? (
+                        <p className="py-6 text-center text-text-muted">No tiene carreras desactivadas.</p>
+                    ) : (
+                        <div className="space-y-2">{filasInactivas}</div>
+                    )}
+                </Card>
+            </RevealSection>
 
             <Modal isOpen={inscribirOpen} onClose={() => setInscribirOpen(false)} title="Inscribir en carrera" size="md">
                 <div className="space-y-4">
@@ -331,6 +339,6 @@ export function UsuarioDetailPage() {
                     </div>
                 )}
             </Modal>
-        </div>
+        </PageReveal>
     );
 }

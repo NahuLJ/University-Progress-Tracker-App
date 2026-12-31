@@ -4,6 +4,8 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { Metric } from '../components/ui/Metric';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { PlanViewer } from '../components/carrera/PlanViewer';
@@ -131,16 +133,18 @@ export function ProgresoPlanificacionPage() {
 
     if (!periodoId) {
         return (
-            <EmptyState
-                iconName="calendar"
-                title="Planificación no encontrada"
-                description="La planificación que buscás no existe o fue eliminada."
-                action={
-                    <ButtonLink to="/planificaciones" size="sm">
-                        Ver planificaciones
-                    </ButtonLink>
-                }
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="calendar"
+                    title="Planificación no encontrada"
+                    description="La planificación que buscás no existe o fue eliminada."
+                    action={
+                        <ButtonLink to="/planificaciones" size="sm">
+                            Ver planificaciones
+                        </ButtonLink>
+                    }
+                />
+            </PageReveal>
         );
     }
 
@@ -155,39 +159,51 @@ export function ProgresoPlanificacionPage() {
 
         if (status === 400) {
             return (
-                <EmptyState
-                    iconName="calendar"
-                    title="Planificación sin trayectoria"
-                    description="El progreso del plan solo está disponible para planificaciones que pertenecen a una trayectoria."
-                    action={
-                        <ButtonLink to={`/planificacion/${periodoId}`} size="sm">
-                            Volver a la planificación
-                        </ButtonLink>
-                    }
-                />
+                <PageReveal className="space-y-6">
+                    <EmptyState
+                        iconName="calendar"
+                        title="Planificación sin trayectoria"
+                        description="El progreso del plan solo está disponible para planificaciones que pertenecen a una trayectoria."
+                        action={
+                            <ButtonLink to={`/planificacion/${periodoId}`} size="sm">
+                                Volver a la planificación
+                            </ButtonLink>
+                        }
+                    />
+                </PageReveal>
             );
         }
 
         if (status === 404) {
             return (
-                <EmptyState
-                    iconName="calendar"
-                    title="Planificación no encontrada"
-                    description="La planificación que buscás no existe o fue eliminada."
-                    action={
-                        <ButtonLink to="/planificaciones" size="sm">
-                            Ver planificaciones
-                        </ButtonLink>
-                    }
-                />
+                <PageReveal className="space-y-6">
+                    <EmptyState
+                        iconName="calendar"
+                        title="Planificación no encontrada"
+                        description="La planificación que buscás no existe o fue eliminada."
+                        action={
+                            <ButtonLink to="/planificaciones" size="sm">
+                                Ver planificaciones
+                            </ButtonLink>
+                        }
+                    />
+                </PageReveal>
             );
         }
 
-        return <QueryError error={error} onRetry={() => refetch()} />;
+        return (
+            <PageReveal className="space-y-6">
+                <QueryError error={error} onRetry={() => refetch()} />
+            </PageReveal>
+        );
     }
 
     if (!data || !planEstudios) {
-        return <QueryError error={new Error('No se pudo cargar el progreso del plan')} onRetry={() => refetch()} />;
+        return (
+            <PageReveal className="space-y-6">
+                <QueryError error={new Error('No se pudo cargar el progreso del plan')} onRetry={() => refetch()} />
+            </PageReveal>
+        );
     }
 
     const { planificacion, camino, resumen } = data;
@@ -230,7 +246,7 @@ export function ProgresoPlanificacionPage() {
     ];
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 backTo={`/planificacion/${periodoId}`}
                 backLabel="Volver a la planificación"
@@ -259,36 +275,40 @@ export function ProgresoPlanificacionPage() {
                 }
             />
 
-            <section
-                aria-label="Camino y resumen de la simulación"
-                className="rounded-card border border-hairline bg-bg-surface"
-            >
-                <div className="border-b border-hairline px-4 py-4 sm:px-5">
-                    <h2 className="label mb-3">Camino de planificaciones</h2>
-                    <CaminoPlanificaciones camino={camino} />
-                </div>
-                <dl className="grid grid-cols-2 px-4 py-4 sm:grid-cols-4 sm:px-5">
-                    {metricas.map((metrica, index) => (
-                        <Metric
-                            key={metrica.label}
-                            label={metrica.label}
-                            value={metrica.value}
-                            hint={metrica.hint}
-                            valueClassName={cn(metrica.valueClassName)}
-                            className={cn(METRICA_CLASES[index])}
-                        />
-                    ))}
-                </dl>
-            </section>
+            <RevealSection>
+                <section
+                    aria-label="Camino y resumen de la simulación"
+                    className="rounded-card border border-hairline bg-bg-surface"
+                >
+                    <div className="border-b border-hairline px-4 py-4 sm:px-5">
+                        <h2 className="label mb-3">Camino de planificaciones</h2>
+                        <CaminoPlanificaciones camino={camino} />
+                    </div>
+                    <dl className="grid grid-cols-2 px-4 py-4 sm:grid-cols-4 sm:px-5">
+                        {metricas.map((metrica, index) => (
+                            <Metric
+                                key={metrica.label}
+                                label={metrica.label}
+                                value={metrica.value}
+                                hint={metrica.hint}
+                                valueClassName={cn(metrica.valueClassName)}
+                                className={cn(METRICA_CLASES[index])}
+                            />
+                        ))}
+                    </dl>
+                </section>
+            </RevealSection>
 
-            <PlanViewer
-                planEstudios={planEstudios}
-                storageKey="planificacion-progreso-vista"
-                vistaPorDefecto="correlativas"
-                mostrarNota={false}
-                mostrarTipoAprobacion={false}
-            />
-        </div>
+            <RevealSection>
+                <PlanViewer
+                    planEstudios={planEstudios}
+                    storageKey="planificacion-progreso-vista"
+                    vistaPorDefecto="correlativas"
+                    mostrarNota={false}
+                    mostrarTipoAprobacion={false}
+                />
+            </RevealSection>
+        </PageReveal>
     );
 }
 

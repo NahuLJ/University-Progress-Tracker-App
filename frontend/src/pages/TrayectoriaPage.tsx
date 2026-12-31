@@ -12,6 +12,8 @@ import { Skeleton } from '../components/ui/Skeleton';
 import { DropdownMenu } from '../components/ui/DropdownMenu';
 import { Icon } from '../components/ui/Icon';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { useCarreraActiva } from '../hooks/useCarreras';
@@ -149,30 +151,34 @@ export function TrayectoriaPage() {
 
     if (trayectoriaError) {
         return (
-            <QueryError
-                error={trayectoriaError}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['trayectoria', trayectoriaId] })}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={trayectoriaError}
+                    onRetry={() => queryClient.invalidateQueries({ queryKey: ['trayectoria', trayectoriaId] })}
+                />
+            </PageReveal>
         );
     }
 
     if (!usuarioCarreraId) {
         return (
-            <EmptyState
-                iconName="calendar"
-                title="No tenés carreras registradas"
-                description="Inscribite a una carrera para gestionar trayectorias."
-                action={
-                    <ButtonLink to="/carreras" size="sm">
-                        Ver carreras
-                    </ButtonLink>
-                }
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="calendar"
+                    title="No tenés carreras registradas"
+                    description="Inscribite a una carrera para gestionar trayectorias."
+                    action={
+                        <ButtonLink to="/carreras" size="sm">
+                            Ver carreras
+                        </ButtonLink>
+                    }
+                />
+            </PageReveal>
         );
     }
 
     return (
-        <div className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] min-h-0 flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4">
+        <PageReveal className="flex h-[calc(100dvh-7rem-env(safe-area-inset-top))] min-h-0 flex-col gap-3 md:h-[calc(100dvh-4rem)] md:gap-4">
             <PageHeader
                 className="shrink-0 -mb-1 md:-mb-2"
                 backTo="/planificaciones?modo=trayectorias"
@@ -218,7 +224,7 @@ export function TrayectoriaPage() {
             />
 
             {sortedPlanificaciones.length === 0 ? (
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                <RevealSection className="min-h-0 flex-1 overflow-y-auto">
                     <EmptyState
                         iconName="calendar"
                         title="Trayectoria vacía"
@@ -229,7 +235,7 @@ export function TrayectoriaPage() {
                             </Button>
                         }
                     />
-                </div>
+                </RevealSection>
             ) : arbol && arbol.periodo ? (
                 <div className="min-h-0 flex-1">
                     <ArbolTrayectoria
@@ -297,7 +303,7 @@ export function TrayectoriaPage() {
                 origenAnio={origenPeriod?.anio}
                 origenInstancia={origenPeriod?.instancia as 'Verano' | '1er Cuatrimestre' | '2do Cuatrimestre' | undefined}
             />
-        </div>
+        </PageReveal>
     );
 }
 

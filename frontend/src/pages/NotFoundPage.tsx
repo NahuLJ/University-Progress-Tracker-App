@@ -1,8 +1,9 @@
 import { ButtonLink } from '../components/ui/ButtonLink';
+import { PageReveal } from '../components/motion/PageReveal';
 
 export function NotFoundPage() {
     return (
-        <div className="flex min-h-[calc(100dvh-8rem)] items-center justify-center px-4">
+        <PageReveal className="flex min-h-[calc(100dvh-8rem)] items-center justify-center px-4">
             <div className="text-center space-y-4">
                 <p className="text-6xl font-bold text-text-default font-mono">404</p>
                 <h1 className="type-page-title">Página no encontrada</h1>
@@ -18,7 +19,7 @@ export function NotFoundPage() {
                     </ButtonLink>
                 </div>
             </div>
-        </div>
+        </PageReveal>
     );
 }
 

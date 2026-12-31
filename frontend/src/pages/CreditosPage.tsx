@@ -1,5 +1,7 @@
 import { Skeleton } from '../components/ui/Skeleton';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { EmptyState } from '../components/common/EmptyState';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { QueryError } from '../components/common/QueryError';
@@ -25,16 +27,16 @@ export function CreditosPage() {
 
     if (progreso.isError) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader title={TITULO} description={DESCRIPCION} />
                 <QueryError error={progreso.error} onRetry={() => progreso.refetch()} />
-            </div>
+            </PageReveal>
         );
     }
 
     if (!usuarioCarreraId) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader title={TITULO} description={DESCRIPCION} />
                 <EmptyState
                     iconName="books"
@@ -46,13 +48,13 @@ export function CreditosPage() {
                         </ButtonLink>
                     }
                 />
-            </div>
+            </PageReveal>
         );
     }
 
     if (!progreso.data?.sistemaCreditos) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader
                     title={TITULO}
                     description={DESCRIPCION}
@@ -69,7 +71,7 @@ export function CreditosPage() {
                     title="Esta carrera no tiene sistema de créditos"
                     description="La carrera activa no exige créditos por actividades."
                 />
-            </div>
+            </PageReveal>
         );
     }
 
@@ -83,7 +85,7 @@ export function CreditosPage() {
     }));
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title={TITULO}
                 description={DESCRIPCION}
@@ -96,22 +98,26 @@ export function CreditosPage() {
                 }
             />
 
-            <CreditosResumenCard data={data} />
+            <RevealSection>
+                <CreditosResumenCard data={data} />
+            </RevealSection>
 
             {categoriasConActividades.length > 0 && (
-                <section aria-label="Categorías de créditos" className="space-y-4">
-                    {categoriasConActividades.map(({ categoria, actividades }) => (
-                        <CategoriaCreditosCard
-                            key={categoria.categoriaCreditoId}
-                            categoria={categoria}
-                            actividades={actividades}
-                            marcarCompletada={marcarCompletada}
-                            desmarcar={desmarcar}
-                        />
-                    ))}
-                </section>
+                <RevealSection>
+                    <section aria-label="Categorías de créditos" className="space-y-4">
+                        {categoriasConActividades.map(({ categoria, actividades }) => (
+                            <CategoriaCreditosCard
+                                key={categoria.categoriaCreditoId}
+                                categoria={categoria}
+                                actividades={actividades}
+                                marcarCompletada={marcarCompletada}
+                                desmarcar={desmarcar}
+                            />
+                        ))}
+                    </section>
+                </RevealSection>
             )}
-        </div>
+        </PageReveal>
     );
 }
 

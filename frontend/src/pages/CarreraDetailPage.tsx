@@ -22,6 +22,8 @@ import { useCarreraStore } from '../store/carrera.store';
 import { formatearFecha } from '../utils/formato';
 import { PageHeader } from '../components/layout/PageHeader';
 import { DropdownMenu } from '../components/ui/DropdownMenu';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 export function CarreraDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -120,21 +122,25 @@ export function CarreraDetailPage() {
 
     if (error) {
         return (
-            <QueryError
-                error={error}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['plan-estudios', parseInt(id!)] })}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={error}
+                    onRetry={() => queryClient.invalidateQueries({ queryKey: ['plan-estudios', parseInt(id!)] })}
+                />
+            </PageReveal>
         );
     }
 
     if (!planEstudios) {
         return (
-            <EmptyState
-                iconName="search"
-                title="Carrera no encontrada"
-                description="La carrera que estás buscando no existe o no está disponible."
-                action={<ButtonLink to="/carreras" size="sm">Ver otras carreras</ButtonLink>}
-            />
+            <PageReveal className="space-y-6">
+                <EmptyState
+                    iconName="search"
+                    title="Carrera no encontrada"
+                    description="La carrera que estás buscando no existe o no está disponible."
+                    action={<ButtonLink to="/carreras" size="sm">Ver otras carreras</ButtonLink>}
+                />
+            </PageReveal>
         );
     }
 
@@ -238,7 +244,7 @@ export function CarreraDetailPage() {
     );
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title={planEstudios.carrera.nombre}
                 description={planEstudios.carrera.descripcion ?? undefined}
@@ -285,15 +291,19 @@ export function CarreraDetailPage() {
             />
 
             {configCreditos?.sistemaCreditos && (
-                <SistemaCreditosCard config={configCreditos} />
+                <RevealSection>
+                    <SistemaCreditosCard config={configCreditos} />
+                </RevealSection>
             )}
 
-            <PlanViewer
-                planEstudios={planEstudios}
-                storageKey="carrera-detail-vista"
-                vistaPorDefecto="arbol"
-                mostrarNota={false}
-            />
+            <RevealSection>
+                <PlanViewer
+                    planEstudios={planEstudios}
+                    storageKey="carrera-detail-vista"
+                    vistaPorDefecto="arbol"
+                    mostrarNota={false}
+                />
+            </RevealSection>
 
             <InscribirCarreraModal
                 isOpen={mostrarInscribirModal}
@@ -371,7 +381,7 @@ export function CarreraDetailPage() {
                     </div>
                 </div>
             </Modal>
-        </div>
+        </PageReveal>
     );
 }
 

@@ -8,6 +8,8 @@ import { Button } from '../components/ui/Button';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { FiltroBusqueda, ResumenProgreso } from '../components/progreso';
@@ -110,7 +112,7 @@ export function ProgresoPage() {
 
     if (error) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader title={TITULO} description={DESCRIPCION} />
                 <QueryError
                     error={error}
@@ -118,13 +120,13 @@ export function ProgresoPage() {
                         queryClient.invalidateQueries({ queryKey: ['progreso', usuarioCarreraId] })
                     }
                 />
-            </div>
+            </PageReveal>
         );
     }
 
     if (!usuarioCarreraId) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader title={TITULO} description={DESCRIPCION} />
                 <EmptyState
                     iconName="books"
@@ -136,7 +138,7 @@ export function ProgresoPage() {
                         </ButtonLink>
                     }
                 />
-            </div>
+            </PageReveal>
         );
     }
 
@@ -158,7 +160,7 @@ export function ProgresoPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title={TITULO}
                 description={DESCRIPCION}
@@ -191,14 +193,16 @@ export function ProgresoPage() {
                 </Alert>
             )}
 
-            <ResumenProgreso
-                totales={totales}
-                filtroEstado={filtroEstado}
-                setFiltroEstado={setFiltroEstado}
-                mostrarFiltro={vista !== 'correlativas'}
-            />
+            <RevealSection>
+                <ResumenProgreso
+                    totales={totales}
+                    filtroEstado={filtroEstado}
+                    setFiltroEstado={setFiltroEstado}
+                    mostrarFiltro={vista !== 'correlativas'}
+                />
+            </RevealSection>
 
-            <div className="space-y-3">
+            <RevealSection className="space-y-3">
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                     <div className="min-w-0 sm:max-w-xs sm:flex-1">
                         {vista !== 'correlativas' && (
@@ -245,9 +249,10 @@ export function ProgresoPage() {
                         )}
                     </div>
                 )}
-            </div>
+            </RevealSection>
 
-            {vista === 'lista' ? (
+            <RevealSection>
+                {vista === 'lista' ? (
                 <ProgresoTree
                     progresos={progresos}
                     onSave={actualizar}
@@ -314,7 +319,8 @@ export function ProgresoPage() {
                         />
                     )}
                 </Card>
-            )}
+                )}
+            </RevealSection>
 
             <MateriaDetailModal
                 isOpen={!!materiaDetalle}
@@ -345,7 +351,7 @@ export function ProgresoPage() {
                     isSaving={isSaving}
                 />
             )}
-        </div>
+        </PageReveal>
     );
 }
 

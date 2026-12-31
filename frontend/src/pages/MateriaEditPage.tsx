@@ -13,6 +13,8 @@ import { Card } from '../components/ui/Card';
 import { PageHeader } from '../components/layout/PageHeader';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { QueryError } from '../components/common/QueryError';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 const materiaSchema = z.object({
     nombre: z.string().min(1, 'El nombre es obligatorio').max(200, 'Máximo 200 caracteres'),
@@ -85,10 +87,10 @@ export function MateriaEditPage() {
     };
 
     if (isLoading) return <LoadingSpinner />;
-    if (isError) return <QueryError error={error} onRetry={() => refetch()} />;
+    if (isError) return <PageReveal><QueryError error={error} onRetry={() => refetch()} /></PageReveal>;
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title="Editar materia"
                 description={materia?.nombre}
@@ -96,59 +98,61 @@ export function MateriaEditPage() {
                 backLabel="Volver al detalle de la materia"
             />
 
-            <Card padding="md" className="w-full">
-                <h2 className="type-card-title mb-1">Datos generales</h2>
-                <p className="text-sm text-text-muted mb-4">Información de la materia</p>
-                <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
-                    <Input
-                        label="Nombre"
-                        autoFocus
-                        autoComplete="off"
-                        placeholder="Ej. Álgebra Lineal…"
-                        error={form.formState.errors.nombre?.message}
-                        {...form.register('nombre')}
-                    />
-                    <Input
-                        label="Código"
-                        autoComplete="off"
-                        autoCapitalize="characters"
-                        spellCheck={false}
-                        placeholder="Ej. MAT102…"
-                        error={form.formState.errors.codigo?.message}
-                        {...form.register('codigo')}
-                    />
-                    <Input
-                        label="Descripción (opcional, máx. 500 caracteres)"
-                        placeholder="Breve descripción de la materia…"
-                        error={form.formState.errors.descripcion?.message}
-                        textarea
-                        maxLength={500}
-                        {...form.register('descripcion')}
-                    />
-                    <Input
-                        label="Carga horaria"
-                        type="number"
-                        min={1}
-                        error={form.formState.errors.cargaHoraria?.message}
-                        {...form.register('cargaHoraria')}
-                    />
-                    <Input
-                        label="Créditos"
-                        type="number"
-                        min={1}
-                        error={form.formState.errors.creditos?.message}
-                        {...form.register('creditos')}
-                    />
-                    <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap justify-end gap-3 border-t border-hairline bg-bg-surface px-5 py-3">
-                        <Button type="button" variant="ghost" onClick={handleCancelar}>
-                            Cancelar
-                        </Button>
-                        <Button type="submit" loading={actualizarMateria.isPending}>
-                            Guardar cambios
-                        </Button>
-                    </div>
-                </form>
-            </Card>
+            <RevealSection>
+                <Card padding="md" className="w-full">
+                    <h2 className="type-card-title mb-1">Datos generales</h2>
+                    <p className="text-sm text-text-muted mb-4">Información de la materia</p>
+                    <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+                        <Input
+                            label="Nombre"
+                            autoFocus
+                            autoComplete="off"
+                            placeholder="Ej. Álgebra Lineal…"
+                            error={form.formState.errors.nombre?.message}
+                            {...form.register('nombre')}
+                        />
+                        <Input
+                            label="Código"
+                            autoComplete="off"
+                            autoCapitalize="characters"
+                            spellCheck={false}
+                            placeholder="Ej. MAT102…"
+                            error={form.formState.errors.codigo?.message}
+                            {...form.register('codigo')}
+                        />
+                        <Input
+                            label="Descripción (opcional, máx. 500 caracteres)"
+                            placeholder="Breve descripción de la materia…"
+                            error={form.formState.errors.descripcion?.message}
+                            textarea
+                            maxLength={500}
+                            {...form.register('descripcion')}
+                        />
+                        <Input
+                            label="Carga horaria"
+                            type="number"
+                            min={1}
+                            error={form.formState.errors.cargaHoraria?.message}
+                            {...form.register('cargaHoraria')}
+                        />
+                        <Input
+                            label="Créditos"
+                            type="number"
+                            min={1}
+                            error={form.formState.errors.creditos?.message}
+                            {...form.register('creditos')}
+                        />
+                        <div className="sticky bottom-0 z-10 -mx-5 -mb-5 flex flex-wrap justify-end gap-3 border-t border-hairline bg-bg-surface px-5 py-3">
+                            <Button type="button" variant="ghost" onClick={handleCancelar}>
+                                Cancelar
+                            </Button>
+                            <Button type="submit" loading={actualizarMateria.isPending}>
+                                Guardar cambios
+                            </Button>
+                        </div>
+                    </form>
+                </Card>
+            </RevealSection>
 
             <ConfirmDialog
                 isOpen={confirmarSalidaOpen}
@@ -160,6 +164,6 @@ export function MateriaEditPage() {
                 cancelLabel="Seguir editando"
                 variant="danger"
             />
-        </div>
+        </PageReveal>
     );
 }

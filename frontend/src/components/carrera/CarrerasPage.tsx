@@ -13,6 +13,8 @@ import { QueryError } from '../common/QueryError';
 import { EmptyState } from '../common/EmptyState';
 import { CarreraCard } from './CarreraCard';
 import { PageHeader } from '../layout/PageHeader';
+import { PageReveal } from '../motion/PageReveal';
+import { RevealSection } from '../motion/RevealSection';
 import type { Carrera, UsuarioCarrera } from '../../types/carrera.types';
 
 type TabCarreras = 'mis-carreras' | 'explorar';
@@ -95,17 +97,19 @@ export function CarrerasPage() {
 
     if (error) {
         return (
-            <QueryError
-                error={error}
-                onRetry={() => {
-                    queryClient.invalidateQueries({ queryKey: ['carreras', 'activas', usuarioId] });
-                    queryClient.invalidateQueries({ queryKey: ['carreras', 'inactivas', usuarioId] });
-                    queryClient.invalidateQueries({ queryKey: ['carreras', 'disponibles', usuarioId] });
-                    queryClient.invalidateQueries({
-                        queryKey: ['estadisticas', 'carreras-resumen', usuarioId],
-                    });
-                }}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={error}
+                    onRetry={() => {
+                        queryClient.invalidateQueries({ queryKey: ['carreras', 'activas', usuarioId] });
+                        queryClient.invalidateQueries({ queryKey: ['carreras', 'inactivas', usuarioId] });
+                        queryClient.invalidateQueries({ queryKey: ['carreras', 'disponibles', usuarioId] });
+                        queryClient.invalidateQueries({
+                            queryKey: ['estadisticas', 'carreras-resumen', usuarioId],
+                        });
+                    }}
+                />
+            </PageReveal>
         );
     }
 
@@ -136,24 +140,27 @@ export function CarrerasPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title="Carreras"
                 description="Gestioná tus inscripciones y explorá el catálogo."
             />
 
-            <SegmentedControl
-                value={tab}
-                onChange={setTab}
-                options={[
-                    { value: 'mis-carreras', label: 'Mis carreras' },
-                    { value: 'explorar', label: 'Explorar' },
-                ]}
-                ariaLabel="Vista de carreras"
-            />
+            <RevealSection>
+                <SegmentedControl
+                    value={tab}
+                    onChange={setTab}
+                    options={[
+                        { value: 'mis-carreras', label: 'Mis carreras' },
+                        { value: 'explorar', label: 'Explorar' },
+                    ]}
+                    ariaLabel="Vista de carreras"
+                />
+            </RevealSection>
 
             {tab === 'mis-carreras' && (
-                <section className="space-y-6">
+                <RevealSection>
+                    <section className="space-y-6">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-text-default">
                         Mis carreras
                         <span className="badge badge-info">{totalActivas + totalInactivas}</span>
@@ -256,11 +263,13 @@ export function CarrerasPage() {
                             )}
                         </div>
                     )}
-                </section>
+                    </section>
+                </RevealSection>
             )}
 
             {tab === 'explorar' && (
-                <section className="space-y-6">
+                <RevealSection>
+                    <section className="space-y-6">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-text-default">
                         Carreras disponibles
                         <span className="badge badge-info">{totalDisponibles}</span>
@@ -334,9 +343,10 @@ export function CarrerasPage() {
                             </Button>
                         </div>
                     )}
-                </section>
+                    </section>
+                </RevealSection>
             )}
-        </div>
+        </PageReveal>
     );
 }
 

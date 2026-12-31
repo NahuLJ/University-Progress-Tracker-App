@@ -7,6 +7,8 @@ import { QueryError } from '../components/common/QueryError';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 interface GrupoReq {
     carreraNombre: string;
@@ -59,14 +61,14 @@ export function MateriaDetailPage() {
     const { data: materia, isLoading, isError, error, refetch } = useMateriaDetalle(materiaId);
 
     if (isLoading) return <LoadingSpinner />;
-    if (isError) return <QueryError error={error} onRetry={() => refetch()} />;
+    if (isError) return <PageReveal><QueryError error={error} onRetry={() => refetch()} /></PageReveal>;
     if (!materia) return null;
 
     const reqGroups = groupReq((materia as any).correlativasRequeridas ?? []);
     const escGroups = groupEsc((materia as any).esCorrelativaDe ?? []);
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title={materia.nombre}
                 breadcrumb={
@@ -85,52 +87,56 @@ export function MateriaDetailPage() {
                 }
             />
 
-            <Card title="Información general">
-                <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                    <div>
-                        <span className="text-text-muted">Código:</span>{' '}
-                        <Badge variant="info">{materia.codigo}</Badge>
+            <RevealSection>
+                <Card title="Información general">
+                    <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                            <span className="text-text-muted">Código:</span>{' '}
+                            <Badge variant="info">{materia.codigo}</Badge>
+                        </div>
+                        <div className="sm:col-span-2"><span className="text-text-muted">Descripción:</span> <span className="text-text-default">{materia.descripcion ?? '-'}</span></div>
+                        <div>
+                            <span className="text-text-muted">Carga horaria:</span>{' '}
+                            <Badge variant="default">{materia.cargaHoraria}h</Badge>
+                        </div>
+                        <div>
+                            <span className="text-text-muted">Créditos:</span>{' '}
+                            <Badge variant="default">{materia.creditos}</Badge>
+                        </div>
                     </div>
-                    <div className="sm:col-span-2"><span className="text-text-muted">Descripción:</span> <span className="text-text-default">{materia.descripcion ?? '-'}</span></div>
-                    <div>
-                        <span className="text-text-muted">Carga horaria:</span>{' '}
-                        <Badge variant="default">{materia.cargaHoraria}h</Badge>
-                    </div>
-                    <div>
-                        <span className="text-text-muted">Créditos:</span>{' '}
-                        <Badge variant="default">{materia.creditos}</Badge>
-                    </div>
-                </div>
-            </Card>
+                </Card>
+            </RevealSection>
 
             {(materia as any).carreras && (materia as any).carreras.length > 0 && (
-                <Card title="Carreras que la contienen">
-                    <>
-                        <div className="hidden border-b border-hairline text-left text-xs text-text-muted sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:pb-2">
-                            <span className="label">Carrera</span>
-                            <span className="label text-center">Año</span>
-                            <span className="label text-center">Cuatrimestre</span>
-                            <span className="label text-center">Orden</span>
-                        </div>
-                        <div className="mt-2 space-y-2 sm:mt-0 sm:space-y-0">
-                            {(materia as any).carreras.map((c: any) => (
-                                <div key={c.carreraId} className="rounded-md border border-hairline bg-bg-surface p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:rounded-none sm:border-0 sm:border-b sm:p-3 sm:px-0">
-                                    <Link to={`/carreras/${c.carreraId}`} className="break-words text-sm font-medium text-accent-text hover:underline">
-                                        {c.nombre}
-                                    </Link>
-                                    <div className="mt-2 flex flex-wrap gap-2 text-xs text-text-muted sm:mt-0 sm:contents">
-                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Año {c.anio}</span>
-                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Cuatrimestre {c.cuatrimestre}</span>
-                                        <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Orden {c.orden}</span>
+                <RevealSection>
+                    <Card title="Carreras que la contienen">
+                        <>
+                            <div className="hidden border-b border-hairline text-left text-xs text-text-muted sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:pb-2">
+                                <span className="label">Carrera</span>
+                                <span className="label text-center">Año</span>
+                                <span className="label text-center">Cuatrimestre</span>
+                                <span className="label text-center">Orden</span>
+                            </div>
+                            <div className="mt-2 space-y-2 sm:mt-0 sm:space-y-0">
+                                {(materia as any).carreras.map((c: any) => (
+                                    <div key={c.carreraId} className="rounded-md border border-hairline bg-bg-surface p-4 sm:grid sm:grid-cols-[minmax(0,1fr)_5rem_8rem_4rem] sm:items-center sm:gap-4 sm:rounded-none sm:border-0 sm:border-b sm:p-3 sm:px-0">
+                                        <Link to={`/carreras/${c.carreraId}`} className="break-words text-sm font-medium text-accent-text hover:underline">
+                                            {c.nombre}
+                                        </Link>
+                                        <div className="mt-2 flex flex-wrap gap-2 text-xs text-text-muted sm:mt-0 sm:contents">
+                                            <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Año {c.anio}</span>
+                                            <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Cuatrimestre {c.cuatrimestre}</span>
+                                            <span className="rounded bg-bg-surface-secondary px-2 py-1 font-mono tabular-nums sm:bg-transparent sm:p-0 sm:text-center">Orden {c.orden}</span>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
-                        </div>
-                    </>
-                </Card>
+                                ))}
+                            </div>
+                        </>
+                    </Card>
+                </RevealSection>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <RevealSection className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card title="Correlativas requeridas">
                     {reqGroups.length === 0 ? (
                         <p className="text-sm text-text-muted">No requiere correlativas.</p>
@@ -190,7 +196,7 @@ export function MateriaDetailPage() {
                         </div>
                     )}
                 </Card>
-            </div>
-        </div>
+            </RevealSection>
+        </PageReveal>
     );
 }

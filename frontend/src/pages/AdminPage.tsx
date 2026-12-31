@@ -11,6 +11,8 @@ import { CrearMateriaModal } from '../components/admin/CrearMateriaModal';
 import { Card, CardBody } from '../components/ui/Card';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { PageHeader } from '../components/layout/PageHeader';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 export function AdminPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -29,7 +31,7 @@ export function AdminPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title="Administración académica"
                 description="Gestioná el catálogo de carreras, materias, créditos, correlativas y usuarios."
@@ -37,33 +39,35 @@ export function AdminPage() {
 
             <AdminTabs active={tab} onChange={handleTabChange} />
 
-            {tab === 'carreras' && (
-                <Card padding="none">
-                    <CardBody padding="none">
-                        <TablaCarreras onCrear={() => setCarreraModalOpen(true)} />
-                    </CardBody>
-                </Card>
-            )}
+            <RevealSection>
+                {tab === 'carreras' && (
+                    <Card padding="none">
+                        <CardBody padding="none">
+                            <TablaCarreras onCrear={() => setCarreraModalOpen(true)} />
+                        </CardBody>
+                    </Card>
+                )}
 
-            {tab === 'materias' && (
-                <Card padding="none">
-                    <CardBody padding="none">
-                        <TablaMaterias onCrear={() => setMateriaModalOpen(true)} />
-                    </CardBody>
-                </Card>
-            )}
+                {tab === 'materias' && (
+                    <Card padding="none">
+                        <CardBody padding="none">
+                            <TablaMaterias onCrear={() => setMateriaModalOpen(true)} />
+                        </CardBody>
+                    </Card>
+                )}
 
-            {tab === 'creditos' && (
-                <Card padding="none">
-                    <CardBody padding="none"><CreditosCatalogoTabs /></CardBody>
-                </Card>
-            )}
+                {tab === 'creditos' && (
+                    <Card padding="none">
+                        <CardBody padding="none"><CreditosCatalogoTabs /></CardBody>
+                    </Card>
+                )}
 
-            {tab === 'usuarios' && (
-                <Card padding="none">
-                    <CardBody padding="none"><TablaUsuarios /></CardBody>
-                </Card>
-            )}
+                {tab === 'usuarios' && (
+                    <Card padding="none">
+                        <CardBody padding="none"><TablaUsuarios /></CardBody>
+                    </Card>
+                )}
+            </RevealSection>
 
             <CrearCarreraModal
                 isOpen={carreraModalOpen}
@@ -73,6 +77,6 @@ export function AdminPage() {
                 isOpen={materiaModalOpen}
                 onClose={() => setMateriaModalOpen(false)}
             />
-        </div>
+        </PageReveal>
     );
 }
