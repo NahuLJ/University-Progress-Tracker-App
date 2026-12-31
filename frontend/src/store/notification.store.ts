@@ -19,6 +19,7 @@ interface Notification {
   type: NotificationType;
   action?: NotificationAction;
   aboveStickyBar?: boolean;
+  exiting?: boolean;
 }
 
 interface NotificationState {
@@ -33,7 +34,9 @@ interface NotificationState {
 
 let counter = 0;
 
-export const useNotificationStore = create<NotificationState>((set) => ({
+const NOTIFICATION_EXIT_MS = 160;
+
+export const useNotificationStore = create<NotificationState>((set, get) => ({
   notifications: [],
   addNotification: (message, type = 'info', options) => {
     const id = `notif-${++counter}`;
@@ -52,14 +55,21 @@ export const useNotificationStore = create<NotificationState>((set) => ({
     const duration =
       options?.duration ?? (options?.action ? 6000 : type === 'error' ? 5000 : 3000);
     setTimeout(() => {
-      set((state) => ({
-        notifications: state.notifications.filter((n) => n.id !== id),
-      }));
+      get().removeNotification(id);
     }, duration);
   },
   removeNotification: (id) => {
+    const actual = get().notifications.find((n) => n.id === id);
+    if (!actual || actual.exiting) return;
     set((state) => ({
-      notifications: state.notifications.filter((n) => n.id !== id),
+      notifications: state.notifications.map((n) =>
+        n.id === id ? { ...n, exiting: true } : n,
+      ),
     }));
+    setTimeout(() => {
+      set((state) => ({
+        notifications: state.notifications.filter((n) => n.id !== id),
+      }));
+    }, NOTIFICATION_EXIT_MS);
   },
 }));

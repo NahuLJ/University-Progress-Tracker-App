@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import { useNotificationStore } from '../../store/notification.store';
+import { MOTION_DURATION, MOTION_EASE } from '../../lib/motion';
 
 const icons: Record<string, React.ReactNode> = {
   success: (
@@ -41,9 +43,22 @@ export function Snackbar() {
       }`}
     >
       {notifications.map((n) => (
-        <div
+        <motion.div
           key={n.id}
-          className={`pointer-events-auto flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg ${styles[n.type]}`}
+          layout
+          initial={{ opacity: 0, y: 12, scale: 0.98 }}
+          animate={
+            n.exiting
+              ? { opacity: 0, x: 24, scale: 0.98 }
+              : { opacity: 1, x: 0, y: 0, scale: 1 }
+          }
+          transition={{
+            duration: n.exiting ? MOTION_DURATION.exit : MOTION_DURATION.base,
+            ease: MOTION_EASE,
+          }}
+          className={`flex min-h-14 items-center gap-3 rounded-md border bg-bg-surface px-3 py-2.5 shadow-lg ${
+            n.exiting ? 'pointer-events-none' : 'pointer-events-auto'
+          } ${styles[n.type]}`}
           role={n.type === 'error' ? 'alert' : 'status'}
         >
           <div className="shrink-0">{icons[n.type]}</div>
@@ -51,26 +66,32 @@ export function Snackbar() {
           {n.action && (
             <button
               type="button"
+              disabled={n.exiting}
               onClick={() => {
+                if (n.exiting) return;
                 n.action?.onClick();
                 removeNotification(n.id);
               }}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-control px-2 text-sm font-semibold text-current underline underline-offset-2 transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-control px-2 text-sm font-semibold text-current underline underline-offset-2 transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-current disabled:opacity-50"
             >
               {n.action.label}
             </button>
           )}
           <button
             type="button"
-            onClick={() => removeNotification(n.id)}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-current opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+            disabled={n.exiting}
+            onClick={() => {
+              if (n.exiting) return;
+              removeNotification(n.id);
+            }}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-current opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current disabled:opacity-50"
             aria-label="Cerrar"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-        </div>
+        </motion.div>
       ))}
     </div>
   );
