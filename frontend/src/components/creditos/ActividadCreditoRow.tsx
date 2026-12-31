@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { cn } from '../../utils/cn';
 import { Icon } from '../ui/Icon';
+import { Checkbox } from '../ui/Checkbox';
 import type { CreditosProgreso } from '../../types/creditos.types';
 
 interface Props {
@@ -45,45 +46,16 @@ export function ActividadCreditoRow({ actividad, marcarCompletada, desmarcar }: 
                 pendiente && 'opacity-70',
             )}
         >
-            <span className="relative mt-0.5 inline-flex h-11 w-11 shrink-0 items-center justify-center">
-                <input
-                    type="checkbox"
-                    checked={actividad.completada}
-                    onChange={toggle}
-                    disabled={!puedeCompletar || pendiente}
-                    aria-label={etiquetaCheckbox}
-                    aria-describedby={
-                        conRequisitos && !requisitosCumplidos ? motivoId : undefined
-                    }
-                    className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-                />
-                <span
-                    aria-hidden="true"
-                    className={cn(
-                        'pointer-events-none flex h-5 w-5 items-center justify-center rounded border transition-colors',
-                        actividad.completada
-                            ? 'border-status-success bg-status-success text-bg-page'
-                            : 'border-text-muted/60 bg-transparent text-transparent',
-                        'peer-focus-visible:ring-2 peer-focus-visible:ring-accent-text peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg-surface',
-                        !puedeCompletar && !actividad.completada && 'opacity-60',
-                    )}
-                >
-                    <svg
-                        className="h-3.5 w-3.5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={3}
-                            d="M5 13l4 4L19 7"
-                        />
-                    </svg>
-                </span>
-            </span>
+            <Checkbox
+                checked={actividad.completada}
+                onChange={toggle}
+                disabled={!puedeCompletar || pendiente}
+                aria-label={etiquetaCheckbox}
+                aria-describedby={
+                    conRequisitos && !requisitosCumplidos ? motivoId : undefined
+                }
+                className="mt-0.5 h-11 w-11"
+            />
 
             <div className="min-w-0 flex-1">
                 <p

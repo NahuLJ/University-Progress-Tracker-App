@@ -3,6 +3,7 @@ import { useAdminCreditosCatalogo } from '../../hooks/useAdminCreditosCatalogo';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
+import { Checkbox } from '../ui/Checkbox';
 import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
 import { DataTable, type DataTableColumn } from '../ui/DataTable';
 import { FilterReveal } from '../motion/FilterReveal';
@@ -322,11 +323,10 @@ export function CreditosCatalogoCategoriasTab() {
                     </div>
                     {restaurarConfirm && inactivasDeCategoria(restaurarConfirm.categoriaCreditoId) > 0 ? (
                         <label className="flex items-start gap-2 text-sm text-text-default cursor-pointer">
-                            <input
-                                type="checkbox"
+                            <Checkbox
                                 checked={restaurarActividades}
                                 onChange={(e) => setRestaurarActividades(e.target.checked)}
-                                className="text-status-celeste mt-0.5"
+                                className="mt-0.5 h-5 w-5"
                             />
                             <span>
                                 Restaurar también las{' '}

@@ -7,6 +7,7 @@ import { Card } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { Checkbox } from '../ui/Checkbox';
 import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
 import { Icon } from '../ui/Icon';
@@ -686,8 +687,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                         key={m.materiaId}
                                         className="flex items-center gap-2 text-sm text-text-default cursor-pointer hover:bg-bg-surface-secondary rounded px-1 py-0.5"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={actRequisitos.includes(m.materiaId)}
                                             onChange={(e) =>
                                                 setActRequisitos((prev) =>
@@ -696,7 +696,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                                         : prev.filter((id) => id !== m.materiaId),
                                                 )
                                             }
-                                            className="text-status-celeste"
+                                            className="h-5 w-5"
                                         />
                                         <span className="truncate">{m.nombre}</span>
                                         <Badge variant="info" size="sm" className="ml-auto shrink-0">
@@ -811,8 +811,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                         key={m.materiaId}
                                         className="flex items-center gap-2 text-sm text-text-default cursor-pointer hover:bg-bg-surface-secondary rounded px-1 py-0.5"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <Checkbox
                                             checked={requisitosSeleccion.includes(m.materiaId)}
                                             onChange={(e) =>
                                                 setRequisitosSeleccion((prev) =>
@@ -821,7 +820,7 @@ export function CreditosEditor({ carreraId }: Props) {
                                                         : prev.filter((id) => id !== m.materiaId),
                                                 )
                                             }
-                                            className="text-status-celeste"
+                                            className="h-5 w-5"
                                         />
                                         <span className="truncate">{m.nombre}</span>
                                         <Badge variant="info" size="sm" className="ml-auto shrink-0">
