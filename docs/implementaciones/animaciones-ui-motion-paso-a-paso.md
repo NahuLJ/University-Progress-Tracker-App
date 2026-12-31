@@ -571,7 +571,7 @@ git commit -m "feat(frontend): animate snackbar enter and exit"
 - Consumes: `motion`, `AnimatePresence`, `MOTION_DURATION`, `MOTION_EASE`, `MOTION_SPRING` (Task 1).
 - Produces: `Accordion` con apertura/cierre por altura animada y chevron con spring; sidebar escritorio/móvil animados.
 
-- [ ] **Step 1: Animar `Accordion.tsx`**
+- [x] **Step 1: Animar `Accordion.tsx`**
 
 - Mantener el botón y sus atributos (`aria-expanded`, `aria-controls`, focus ring).
 - Reemplazar el `div` interno con clases `grid transition-[grid-template-rows,opacity]` por un `motion.div` siempre montado (para conservar estado interno de los children) con:
@@ -584,31 +584,31 @@ git commit -m "feat(frontend): animate snackbar enter and exit"
 - Reemplazar el SVG del chevron por `motion.svg` con `animate={{ rotate: isOpen ? 180 : 0 }}` y `transition={MOTION_SPRING}` (conservar tamaño/color/clases y `aria-hidden="true"`).
 - Como `PlanEstudiosTree` y `ProgresoTree` delegan en `Accordion`, sus años/cuatrimestres y los botones «Expandir todo»/«Contraer todo» heredan la animación sin cambios adicionales; verificar que el estado controlado `open` actualice correctamente la animación.
 
-- [ ] **Step 2: Sidebar de escritorio en `MainLayout.tsx`**
+- [x] **Step 2: Sidebar de escritorio en `MainLayout.tsx`**
 
 - Cambiar el `<aside>` fijo de escritorio a `motion.aside` con `initial={false}`, `animate={{ width: collapsed ? 80 : 224 }}`, `transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE }}` (tween con la misma curva que el margen del main; no spring, para que ambos queden sincronizados), `className` con `fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r ... md:flex` (quitar `transition-[width]` y las clases `w-20`/`w-56`; conservar `hidden md:flex`).
 - En el `<main>`, sincronizar el margen con la misma animación: conservar `md:ml-20`/`md:ml-56` y cambiar la transición a `transition-[margin] duration-300 md:transition-[margin]` (eliminar `md:transition-none`) con `ease-[cubic-bezier(0.22,1,0.36,1)]`.
 - Etiquetas/logo/usuario: usar `AnimatePresence initial={false}` + `motion.span` (`initial={{ opacity: 0, width: 0 }}`, `animate={{ opacity: 1, width: 'auto' }}`, `exit={{ opacity: 0, width: 0 }}`, `overflow-hidden whitespace-nowrap`) para el texto del logo, los labels de nav y el bloque de usuario; conservar `title`/`aria-label` en collapsed, los iconos y las clases de los links. En collapsed, los links deben seguir centrados (`justify-center px-0`) sin saltos bruscos.
 
-- [ ] **Step 3: Drawer móvil y overlay en `MainLayout.tsx`**
+- [x] **Step 3: Drawer móvil y overlay en `MainLayout.tsx`**
 
 - Mantener el `<aside id="sidebar-movil">` montado con `inert={!mobileOpen}` y convertirlo en `motion.aside` con `initial={false}`, `animate={{ x: mobileOpen ? 0 : '-100%' }}`, `transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE }}`; quitar `transition-transform duration-300` y las clases `translate-x-0`/`-translate-x-full`.
 - Envolver el botón overlay (`{mobileOpen && <button ...>}`) en `AnimatePresence` y usar `motion.button` con `initial={{ opacity: 0 }}`, `animate={{ opacity: 1 }}`, `exit={{ opacity: 0 }}`, `transition={{ duration: MOTION_DURATION.exit, ease: MOTION_EASE }}`. Mantener `onClick`, `aria-label`, `z-40`, `md:hidden`.
 - No modificar el `useEffect` de bloqueo de scroll/foco/Escape ni la barra superior móvil.
 
-- [ ] **Step 4: Verificar lint/build**
+- [x] **Step 4: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 5: QA manual**
+- [x] **Step 5: QA manual**
 
 - Alternar acordeones en Dashboard, Carreras («Desinscriptas»), PlanEstudiosTree, ProgresoTree, créditos y SistemaCreditosCard; abrir/cerrar anidados y usar «Expandir todo»/«Contraer todo» (árbol de progreso y de plan): altura y flecha animan, `aria-expanded` correcto, children no reciben foco cerrados.
 - En escritorio contraer/expandir sidebar: ancho, margen del main y etiquetas se mueven suavemente; estado persistido en `localStorage` no provoca animación al cargar.
 - En móvil abrir/cerrar drawer con botón, overlay, Escape y cambio de ruta: slide/fade, foco atrapado y restaurado, scroll bloqueado y restaurado.
 - `TrayectoriaPage` no muestra cambios de layout/animación en su árbol.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add frontend/src/components/ui/Accordion.tsx frontend/src/layouts/MainLayout.tsx
@@ -637,11 +637,11 @@ export function FieldError({ id, message, className }: { id: string; message?: s
 export function useFieldErrorShake<T extends HTMLElement>(error: string | undefined, controlRef: RefObject<T | null>): ReturnType<typeof useAnimationControls>;
 ```
 
-- [ ] **Step 1: Crear `FieldError.tsx`**
+- [x] **Step 1: Crear `FieldError.tsx`**
 
 Usar `<AnimatePresence initial={false}>`: si `message` existe, renderizar `<motion.p id={id} role="alert" initial={{ opacity: 0, y: -4, height: 0 }} animate={{ opacity: 1, y: 0, height: 'auto' }} exit={{ opacity: 0, y: -4, height: 0 }} transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }} className={`${className ?? 'mt-1'} overflow-hidden text-xs text-status-danger`}>{message}</motion.p>`. Para `Select`/campos sin margen superior, pasar `className="mt-0"` cuando corresponda; mantener el `id` exacto usado en `aria-describedby` (`${inputId}-error`, `${selectId}-error`, `editar-progreso-nota-error`).
 
-- [ ] **Step 2: Crear hook `useFieldErrorShake.ts`**
+- [x] **Step 2: Crear hook `useFieldErrorShake.ts`**
 
 ```tsx
 export function useFieldErrorShake<T extends HTMLElement>(
@@ -663,28 +663,28 @@ export function useFieldErrorShake<T extends HTMLElement>(
 ```
 El sacudón solo se dispara cuando el error aparece después de no existir y el control no tiene foco; si el usuario escribe y el error cambia estando enfocado, no sacude. Al limpiar el error se actualiza `hadError.current` a `false` para que un nuevo error por blur/submit vuelva a sacudir.
 
-- [ ] **Step 3: Integrar en `Input`, `PasswordInput` y `Select`**
+- [x] **Step 3: Integrar en `Input`, `PasswordInput` y `Select`**
 
 - En `Input`: agregar `controlRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)` y pasarlo al input/textarea, obtener `shakeControls = useFieldErrorShake(error, controlRef)`, envolver el control (input/textarea) en `<motion.div animate={shakeControls}>` sin alterar el layout (`w-full`), y reemplazar el `<p>` de error por `<FieldError id={`${inputId}-error`} message={error} />`. Mantener `aria-invalid`, `aria-describedby`, helper/maxLength y el autoajuste de textarea.
 - En `PasswordInput`: mismo patrón con `inputRef` (tipar `useRef<HTMLInputElement>(null)`); conservar el botón de mostrar/ocultar contraseña y su posicionamiento `absolute` dentro del `relative` (animar solo el input o el contenedor interno sin mover el botón de forma incorrecta; si se envuelve el `div.relative` completo, el botón acompaña el sacudón, lo cual es aceptable). Reemplazar el `<p>` de error por `FieldError`.
 - En `Select`: usar `buttonRef` como `controlRef` (ya existe) para `shakeControls = useFieldErrorShake(error, buttonRef)`, envolver el botón trigger en `<motion.div animate={shakeControls}>` (conservar ancho completo), y reemplazar el `<p>` de error por `FieldError` con `className="mt-0"` si es necesario conservar el spacing actual (`space-y-1` del contenedor). Mantener chevron/rotación de Task 6, `aria-invalid`, `role="combobox"`, listbox y teclado.
 - Asegurar que los errores de `Input`/`Select` disparados por React Hook Form al enviar o al hacer blur produzcan sacudón; mientras se escribe con el campo enfocado, solo fade/slide del mensaje y borde rojo.
 
-- [ ] **Step 4: Campo nota de `EditarProgresoModal`**
+- [x] **Step 4: Campo nota de `EditarProgresoModal`**
 
 Importar `FieldError` y `useFieldErrorShake`; crear `notaRef = useRef<HTMLInputElement>(null)`, pasarlo al `<input>` de nota y calcular `shakeControls = useFieldErrorShake(errorNota, notaRef)`, envolverlo en `<motion.div animate={shakeControls}>`, y reemplazar el `<p id="editar-progreso-nota-error">` condicional por `<FieldError id="editar-progreso-nota-error" message={errorNota} />`. Mantener `aria-invalid`, `aria-describedby`, `className="input ..."`, `min/max/step/maxLength` y la limpieza de error al escribir. Verificar que el shake no se dispare mientras se escribe (input enfocado) y sí al enviar con nota inválida o al blur.
 
-- [ ] **Step 5: Verificar lint/build**
+- [x] **Step 5: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 6: QA manual**
+- [x] **Step 6: QA manual**
 
 - En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/ inválido → mensaje aparece con fade/slide y el campo hace un sacudón corto; corregir mientras se escribe → sin sacudón; blur con error → sacudón; error desaparece suavemente al corregir.
 - Verificar borde rojo, `aria-invalid` y `aria-describedby`; con reduced motion no hay sacudón ni desplazamiento y el mensaje aparece visible.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add frontend/src/components/ui/FieldError.tsx frontend/src/hooks/useFieldErrorShake.ts frontend/src/components/ui/Input.tsx frontend/src/components/ui/PasswordInput.tsx frontend/src/components/ui/Select.tsx frontend/src/components/progreso/EditarProgresoModal.tsx
@@ -703,11 +703,11 @@ git commit -m "feat(frontend): animate form field errors"
 - Consumes: todas las tareas anteriores.
 - Produces: documentación de tokens, componentes y checklist QA; verificación final.
 
-- [ ] **Step 1: Documentar implementación**
+- [x] **Step 1: Documentar implementación**
 
 Crear `docs/implementaciones/animaciones-ui-motion.md` con: motivo, dependencia `motion@^15.0.4`, tokens de `frontend/src/lib/motion.ts`, primitivas `frontend/src/components/motion/`, componentes tocados, decisiones por situación (1–10), comportamiento con `prefers-reduced-motion`, que no hay tests automatizados y checklist manual. Agregar una fila en la tabla de documentación de `AGENTS.md`.
 
-- [ ] **Step 2: Verificación final**
+- [x] **Step 2: Verificación final**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: lint sin warnings y build OK.
@@ -726,7 +726,7 @@ Checklist manual final (todas las situaciones):
 
 Además: reduced motion activado, móvil 360/425 px y escritorio 1440 px, teclado (Tab/Escape/flechas), foco visible y sin scroll horizontal.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/implementaciones/animaciones-ui-motion.md AGENTS.md

@@ -1,6 +1,6 @@
 # Animaciones UI con Motion
 
-> **Estado:** En implementación (Tasks 1–9 completas; Tasks 10–12 pendientes). Este documento describe el diseño acordado y sirve como guía de implementación y QA; actualizar el estado cuando el resto de las tareas esté implementado.
+> **Estado:** Implementada (Tasks 1–12 completas; `npm run lint` y `npm run build` OK; QA manual de la sección 6 pendiente de validación del usuario).
 > **Objetivo:** incorporar animaciones de retroalimentación con `motion` en todas las páginas del frontend para las diez situaciones de interacción definidas, manteniendo accesibilidad, rendimiento y la estética sobria del rediseño «expediente académico vivo».
 
 ## 1. Alcance
@@ -202,16 +202,16 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
   - `notification.store.ts`: flag `exiting`, salida de 160 ms y auto-cierre vía `removeNotification`.
   - `Snackbar.tsx`: `motion.div` con layout, entrada y salida, `pointer-events-none` al salir; conservar `aria-live` y roles.
 
-- [ ] **Task 10 — Acordeones, árboles y sidebar**
+- [x] **Task 10 — Acordeones, árboles y sidebar**
   - `Accordion`: `height` `auto`/`0` + opacidad con `motion.div` y chevron con spring; `PlanEstudiosTree`/`ProgresoTree` heredan.
   - `MainLayout`: `motion.aside` de escritorio con ancho 80/224 sincronizado con margen del main, etiquetas con `AnimatePresence`; drawer móvil con slide y overlay animado.
   - No modificar `TrayectoriaPage`/`ArbolTrayectoria`.
 
-- [ ] **Task 11 — Errores de formulario animados**
+- [x] **Task 11 — Errores de formulario animados**
   - Crear `FieldError.tsx` y `useFieldErrorShake.ts`.
   - Integrar en `Input`, `PasswordInput`, `Select` y campo nota de `EditarProgresoModal`: fade/slide del mensaje, borde rojo y sacudón de ~4 px/180 ms solo al aparecer por envío/blur (nunca escribiendo con foco).
 
-- [ ] **Task 12 — Documentación y QA final**
+- [x] **Task 12 — Documentación y QA final**
   - Crear `docs/implementaciones/animaciones-ui-motion.md` (este documento).
   - Agregar fila en la tabla de documentación de `AGENTS.md` y actualizar el estado del proyecto.
   - Ejecutar `npm run lint` + `npm run build` y la checklist manual de la sección 6.
