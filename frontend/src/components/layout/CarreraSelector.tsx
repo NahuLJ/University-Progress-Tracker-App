@@ -1,9 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Icon } from '../ui/Icon';
 import { useCarreras } from '../../hooks/useCarreras';
 import { useCarreraStore } from '../../store/carrera.store';
 import { usePlanificacionStore } from '../../store/planificacion.store';
 import { cn } from '../../utils/cn';
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from '../../lib/motion';
 
 interface CarreraSelectorProps {
     collapsed?: boolean;
@@ -41,6 +43,19 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
             document.removeEventListener('mousedown', alClicExterno);
             document.removeEventListener('keydown', alEsc);
         };
+    }, [abierto]);
+
+    // AnimatePresence congela las props del hijo que sale; aplicar inert/pointer-events al DOM garantiza que el menú saliente no capture foco ni clics.
+    useLayoutEffect(() => {
+        const menu = menuRef.current;
+        if (!menu) return;
+        if (abierto) {
+            menu.style.pointerEvents = '';
+            menu.removeAttribute('inert');
+        } else {
+            menu.style.pointerEvents = 'none';
+            menu.setAttribute('inert', '');
+        }
     }, [abierto]);
 
     const alTecladoMenu = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -148,17 +163,24 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                     <Icon name="school" className="h-5 w-5 text-accent-text" />
                 </button>
 
-                {abierto && (
-                    <div
-                        ref={menuRef}
-                        role="menu"
-                        aria-label="Carreras"
-                        onKeyDown={alTecladoMenu}
-                        className="absolute left-full top-0 z-50 ml-2 w-60 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
-                    >
-                        {opciones}
-                    </div>
-                )}
+                <AnimatePresence>
+                    {abierto && (
+                        <motion.div
+                            ref={menuRef}
+                            role="menu"
+                            aria-label="Carreras"
+                            onKeyDown={alTecladoMenu}
+                            initial={{ opacity: 0, x: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, x: 0, scale: 1 }}
+                            exit={{ opacity: 0, x: -6, scale: 0.98 }}
+                            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                            style={{ transformOrigin: 'left top' }}
+                            className="absolute left-full top-0 z-50 ml-2 w-60 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
+                        >
+                            {opciones}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
             </div>
         );
     }
@@ -179,23 +201,33 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                 <span className="flex-1 truncate">
                     {carreraActiva?.carrera?.nombre ?? 'Carrera'}
                 </span>
-                <Icon
-                    name="chevron"
-                    className={cn('h-4 w-4 shrink-0 text-text-muted transition-transform', abierto && 'rotate-180')}
-                />
+                <motion.span
+                    className="inline-flex shrink-0"
+                    animate={{ rotate: abierto ? 180 : 0 }}
+                    transition={MOTION_SPRING}
+                >
+                    <Icon name="chevron" className="h-4 w-4 shrink-0 text-text-muted" />
+                </motion.span>
             </button>
 
-            {abierto && (
-                <div
-                    ref={menuRef}
-                    role="menu"
-                    aria-label="Carreras"
-                    onKeyDown={alTecladoMenu}
-                    className="absolute left-0 right-0 z-50 mt-2 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
-                >
-                    {opciones}
-                </div>
-            )}
+            <AnimatePresence>
+                {abierto && (
+                    <motion.div
+                        ref={menuRef}
+                        role="menu"
+                        aria-label="Carreras"
+                        onKeyDown={alTecladoMenu}
+                        initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                        style={{ transformOrigin: 'top' }}
+                        className="absolute left-0 right-0 z-50 mt-2 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
+                    >
+                        {opciones}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

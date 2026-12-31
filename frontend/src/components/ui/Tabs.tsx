@@ -1,4 +1,7 @@
+import { useId } from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
+import { MOTION_SPRING } from '../../lib/motion';
 
 export interface TabItem<T extends string> {
     key: T;
@@ -16,6 +19,7 @@ interface TabsProps<T extends string> {
 
 export function Tabs<T extends string>({ tabs, active, onChange, ariaLabel, className }: TabsProps<T>) {
     const tabKeys = tabs.map((tab) => tab.key);
+    const indicatorId = useId();
 
     return (
         <div
@@ -38,10 +42,18 @@ export function Tabs<T extends string>({ tabs, active, onChange, ariaLabel, clas
                         className={cn(
                             'flex flex-col h-11 w-full rounded-md relative overflow-hidden focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                             activo
-                                ? 'border-b-2 border-accent-primary text-accent-text bg-bg-surface'
+                                ? 'text-accent-text bg-bg-surface'
                                 : 'border-transparent text-text-muted hover:text-text-default',
                         )}
                     >
+                        {activo && (
+                            <motion.span
+                                aria-hidden="true"
+                                layoutId={indicatorId}
+                                className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-primary"
+                                transition={MOTION_SPRING}
+                            />
+                        )}
                         <div className="flex items-center justify-between w-full px-2 pb-1">
                             <span className="text-sm text-text-muted truncate">{tab.label}</span>
                             {tab.count !== undefined && (

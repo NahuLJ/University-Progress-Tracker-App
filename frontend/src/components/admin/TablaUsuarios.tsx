@@ -10,6 +10,7 @@ import { Input } from '../ui/Input';
 import { Paginador } from '../ui/Paginador';
 import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
 import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { FilterReveal } from '../motion/FilterReveal';
 import { EmptyState } from '../common/EmptyState';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { LoadingSpinner } from '../common/LoadingSpinner';
@@ -211,7 +212,9 @@ export function TablaUsuarios() {
             )}
 
             {data && (
-                <>
+                <FilterReveal
+                    triggerKey={`${debouncedSearch}|${filters.sortBy}|${filters.sortOrder}|${searchParams.toString()}|${data.data.map((r) => r.usuarioId).join(',')}`}
+                >
                     <DataTable
                         rows={data.data}
                         columns={columns}
@@ -287,7 +290,7 @@ export function TablaUsuarios() {
                             onLimitChange={handleLimitChange}
                         />
                     </div>
-                </>
+                </FilterReveal>
             )}
 
             <FiltrosModal

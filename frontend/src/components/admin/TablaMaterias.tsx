@@ -7,6 +7,7 @@ import { Badge } from '../ui/Badge';
 import { Paginador } from '../ui/Paginador';
 import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
 import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { FilterReveal } from '../motion/FilterReveal';
 import { EmptyState } from '../common/EmptyState';
 import { FiltrosModal, type FiltrosState } from './FiltrosModal';
 import { Modal } from '../ui/Modal';
@@ -204,7 +205,9 @@ export function TablaMaterias({ onCrear }: TablaMateriasProps) {
             )}
 
             {data && (
-                <>
+                <FilterReveal
+                    triggerKey={`${debouncedSearch}|${filters.sortBy}|${filters.sortOrder}|${searchParams.toString()}|${data.data.map((r) => r.materiaId).join(',')}`}
+                >
                     <DataTable
                         rows={data.data}
                         columns={columns}
@@ -277,7 +280,7 @@ export function TablaMaterias({ onCrear }: TablaMateriasProps) {
                             onLimitChange={handleLimitChange}
                         />
                     </div>
-                </>
+                </FilterReveal>
             )}
 
             <FiltrosModal

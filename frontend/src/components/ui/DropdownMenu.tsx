@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { To } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { Icon, type IconName } from './Icon';
 import { cn } from '../../utils/cn';
+import { MOTION_DURATION, MOTION_EASE } from '../../lib/motion';
 
 export interface DropdownMenuItem {
     label: string;
@@ -44,6 +46,7 @@ export function DropdownMenu({
     const [open, setOpen] = useState(false);
     const menuId = useId();
     const containerRef = useRef<HTMLDivElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
     const itemRefs = useRef<(HTMLButtonElement | HTMLAnchorElement | null)[]>([]);
 
@@ -70,6 +73,19 @@ export function DropdownMenu({
         enfocables()[0]?.focus();
 
         return () => document.removeEventListener('mousedown', alClicExterno);
+    }, [open]);
+
+    // AnimatePresence congela las props del hijo que sale; aplicar inert/pointer-events al DOM garantiza que el menú saliente no capture foco ni clics.
+    useLayoutEffect(() => {
+        const menu = menuRef.current;
+        if (!menu) return;
+        if (open) {
+            menu.style.pointerEvents = '';
+            menu.removeAttribute('inert');
+        } else {
+            menu.style.pointerEvents = 'none';
+            menu.setAttribute('inert', '');
+        }
     }, [open]);
 
     const moverFoco = (direccion: 1 | -1) => {
@@ -141,12 +157,19 @@ export function DropdownMenu({
                 {triggerContent ?? <Icon name={icon} className="h-4 w-4" />}
             </button>
 
-            {open && (
-                <div
+            <AnimatePresence>
+                {open && (
+                <motion.div
+                    ref={menuRef}
                     id={menuId}
                     role="menu"
                     aria-label={labelAccesible}
                     onKeyDown={handleMenuKeyDown}
+                    initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                    style={{ transformOrigin: align === 'right' ? 'top right' : 'top left' }}
                     className={cn(
                         'absolute top-full z-50 mt-1 min-w-[11rem] rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30',
                         align === 'right' ? 'right-0' : 'left-0',
@@ -202,8 +225,9 @@ export function DropdownMenu({
                             </button>
                         );
                     })}
-                </div>
-            )}
+                </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

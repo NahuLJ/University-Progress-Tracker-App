@@ -1,4 +1,7 @@
+import { useId } from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
+import { MOTION_SPRING } from '../../lib/motion';
 
 interface SegmentedControlProps<T extends string> {
     value: T;
@@ -15,6 +18,8 @@ export function SegmentedControl<T extends string>({
     ariaLabel,
     className,
 }: SegmentedControlProps<T>) {
+    const indicatorId = useId();
+
     return (
         <div
             role="group"
@@ -43,14 +48,22 @@ export function SegmentedControl<T extends string>({
                             siguienteElemento?.focus();
                         }}
                         className={cn(
-                            'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded px-3 text-xs font-medium transition-colors sm:min-h-10',
+                            'relative inline-flex min-h-11 items-center justify-center overflow-hidden whitespace-nowrap rounded px-3 text-xs font-medium transition-colors sm:min-h-10',
                             'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
                             activo
-                                ? 'bg-accent-primary text-accent-foreground'
+                                ? 'text-accent-foreground'
                                 : 'text-text-muted hover:text-text-default',
                         )}
                     >
-                        {option.label}
+                        {activo && (
+                            <motion.span
+                                aria-hidden="true"
+                                layoutId={`segmented-${indicatorId}`}
+                                className="absolute inset-0 rounded bg-accent-primary"
+                                transition={MOTION_SPRING}
+                            />
+                        )}
+                        <span className="relative z-10">{option.label}</span>
                     </button>
                 );
             })}

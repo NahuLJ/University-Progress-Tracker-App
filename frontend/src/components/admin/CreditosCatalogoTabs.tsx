@@ -3,6 +3,7 @@ import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { Tabs } from '../ui/Tabs';
 import { CreditosCatalogoCategoriasTab } from './CreditosCatalogoCategoriasTab';
 import { CreditosCatalogoActividadesTab } from './CreditosCatalogoActividadesTab';
+import { ViewTransition } from '../motion/ViewTransition';
 
 type TabKey = 'categorias' | 'actividades';
 
@@ -36,8 +37,13 @@ export function CreditosCatalogoTabs() {
                 />
             </div>
 
-            {tab === 'categorias' && <CreditosCatalogoCategoriasTab />}
-            {tab === 'actividades' && <CreditosCatalogoActividadesTab />}
+            <ViewTransition viewKey={tab} order={['categorias', 'actividades']} className="min-w-0">
+                {tab === 'categorias' ? (
+                    <CreditosCatalogoCategoriasTab />
+                ) : (
+                    <CreditosCatalogoActividadesTab />
+                )}
+            </ViewTransition>
         </div>
     );
 }

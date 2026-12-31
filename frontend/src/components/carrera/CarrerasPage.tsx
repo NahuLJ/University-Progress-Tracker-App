@@ -15,6 +15,8 @@ import { CarreraCard } from './CarreraCard';
 import { PageHeader } from '../layout/PageHeader';
 import { PageReveal } from '../motion/PageReveal';
 import { RevealSection } from '../motion/RevealSection';
+import { ViewTransition } from '../motion/ViewTransition';
+import { FilterReveal } from '../motion/FilterReveal';
 import type { Carrera, UsuarioCarrera } from '../../types/carrera.types';
 
 type TabCarreras = 'mis-carreras' | 'explorar';
@@ -158,8 +160,9 @@ export function CarrerasPage() {
                 />
             </RevealSection>
 
+            <RevealSection>
+                <ViewTransition viewKey={tab} order={['mis-carreras', 'explorar']} className="min-w-0">
             {tab === 'mis-carreras' && (
-                <RevealSection>
                     <section className="space-y-6">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-text-default">
                         Mis carreras
@@ -264,11 +267,9 @@ export function CarrerasPage() {
                         </div>
                     )}
                     </section>
-                </RevealSection>
             )}
 
             {tab === 'explorar' && (
-                <RevealSection>
                     <section className="space-y-6">
                     <h2 className="flex items-center gap-2 text-sm font-semibold text-text-default">
                         Carreras disponibles
@@ -299,6 +300,7 @@ export function CarrerasPage() {
                         </p>
                     </div>
 
+                    <FilterReveal triggerKey={terminoBusqueda}>
                     {filtradas.length === 0 && !disponibles.isFetching ? (
                         terminoBusqueda ? (
                             <EmptyState
@@ -329,6 +331,7 @@ export function CarrerasPage() {
                             ))}
                         </div>
                     )}
+                    </FilterReveal>
 
                     {disponibles.hasNextPage && (
                         <div className="flex justify-center">
@@ -344,8 +347,9 @@ export function CarrerasPage() {
                         </div>
                     )}
                     </section>
-                </RevealSection>
             )}
+                </ViewTransition>
+            </RevealSection>
         </PageReveal>
     );
 }

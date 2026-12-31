@@ -10,6 +10,8 @@ import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PageHeader } from '../components/layout/PageHeader';
 import { PageReveal } from '../components/motion/PageReveal';
 import { RevealSection } from '../components/motion/RevealSection';
+import { ViewTransition } from '../components/motion/ViewTransition';
+import { FilterReveal } from '../components/motion/FilterReveal';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { FiltroBusqueda, ResumenProgreso } from '../components/progreso';
@@ -252,6 +254,13 @@ export function ProgresoPage() {
             </RevealSection>
 
             <RevealSection>
+                <ViewTransition
+                    viewKey={vista}
+                    order={['lista', 'tabla', 'correlativas']}
+                    className="min-w-0"
+                >
+                {vista === 'lista' || vista === 'tabla' ? (
+                <FilterReveal triggerKey={`${vista}|${busqueda.trim().toLowerCase()}|${filtroEstado}`}>
                 {vista === 'lista' ? (
                 <ProgresoTree
                     progresos={progresos}
@@ -274,7 +283,7 @@ export function ProgresoPage() {
                     hayFiltros={busqueda.trim().length > 0 || filtroEstado !== 'todas'}
                     onLimpiarFiltros={limpiarFiltros}
                 />
-            ) : vista === 'tabla' ? (
+            ) : (
                 <ProgresoTable
                     progresos={progresos}
                     onSave={actualizar}
@@ -294,6 +303,8 @@ export function ProgresoPage() {
                     hayFiltros={busqueda.trim().length > 0 || filtroEstado !== 'todas'}
                     onLimpiarFiltros={limpiarFiltros}
                 />
+            )}
+                </FilterReveal>
             ) : (
                 <Card padding="none" className="min-w-0 max-w-full overflow-hidden">
                     {cargandoPlan ? (
@@ -320,6 +331,7 @@ export function ProgresoPage() {
                     )}
                 </Card>
                 )}
+                </ViewTransition>
             </RevealSection>
 
             <MateriaDetailModal

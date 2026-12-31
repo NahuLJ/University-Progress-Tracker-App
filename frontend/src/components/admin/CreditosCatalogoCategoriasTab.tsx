@@ -5,6 +5,7 @@ import { Badge } from '../ui/Badge';
 import { Modal } from '../ui/Modal';
 import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
 import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { FilterReveal } from '../motion/FilterReveal';
 import { EmptyState } from '../common/EmptyState';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
@@ -182,6 +183,9 @@ export function CreditosCatalogoCategoriasTab() {
             )}
 
             {categoriasQuery.data && (
+                <FilterReveal
+                    triggerKey={`${query}|${filtradas.map((f) => f.categoriaCreditoId).join(',')}`}
+                >
                 <DataTable
                     rows={filtradas}
                     columns={columns}
@@ -248,6 +252,7 @@ export function CreditosCatalogoCategoriasTab() {
                         />
                     }
                 />
+                </FilterReveal>
             )}
 
             <CreditoCategoriaModal

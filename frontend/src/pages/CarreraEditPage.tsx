@@ -19,6 +19,7 @@ import { CreditosEditor } from '../components/admin/CreditosEditor';
 import { PageHeader } from '../components/layout/PageHeader';
 import { PageReveal } from '../components/motion/PageReveal';
 import { RevealSection } from '../components/motion/RevealSection';
+import { ViewTransition } from '../components/motion/ViewTransition';
 
 const carreraSchema = z.object({
     nombre: z.string().min(3, 'Mínimo 3 caracteres').max(200, 'Máximo 200 caracteres'),
@@ -108,6 +109,7 @@ export function CarreraEditPage() {
             <CarreraEditTabs active={tab} onChange={guardarTab} />
 
             <RevealSection>
+                <ViewTransition viewKey={tab} order={['datos', 'plan', 'correlativas', 'creditos']} className="min-w-0">
                 {tab === 'datos' && (
                     <Card padding="md" className="w-full">
                         <h2 className="type-card-title mb-1">Datos generales</h2>
@@ -174,6 +176,7 @@ export function CarreraEditPage() {
                 )}
 
                 {tab === 'creditos' && <CreditosEditor carreraId={carreraId} />}
+                </ViewTransition>
             </RevealSection>
 
             <ConfirmDialog

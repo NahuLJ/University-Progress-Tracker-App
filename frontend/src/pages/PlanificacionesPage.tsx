@@ -13,6 +13,7 @@ import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { PageHeader } from '../components/layout/PageHeader';
 import { PageReveal } from '../components/motion/PageReveal';
 import { RevealSection } from '../components/motion/RevealSection';
+import { ViewTransition } from '../components/motion/ViewTransition';
 import { EmptyState } from '../components/common/EmptyState';
 import { QueryError } from '../components/common/QueryError';
 import { NuevoPeriodoModal } from '../components/planificacion/NuevoPeriodoModal';
@@ -191,6 +192,7 @@ export function PlanificacionesPage() {
             </RevealSection>
 
             <RevealSection className="space-y-6">
+                <ViewTransition viewKey={modo} order={['periodos', 'trayectorias']} className="min-w-0">
                 {modo === 'periodos' ? (
                     periodos.length === 0 ? (
                         <EmptyState
@@ -237,6 +239,7 @@ export function PlanificacionesPage() {
                         ))}
                     </div>
                 )}
+                </ViewTransition>
             </RevealSection>
 
             <NuevoPeriodoModal

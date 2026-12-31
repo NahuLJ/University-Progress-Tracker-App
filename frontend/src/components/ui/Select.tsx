@@ -1,5 +1,7 @@
-import React, { forwardRef, useState, useRef, useEffect } from 'react';
+import React, { forwardRef, useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../utils/cn';
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from '../../lib/motion';
 
 interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
     label?: string;
@@ -60,6 +62,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         const [open, setOpen] = useState(false);
         const [activeIndex, setActiveIndex] = useState(-1);
         const containerRef = useRef<HTMLDivElement>(null);
+        const listboxRef = useRef<HTMLDivElement>(null);
         const buttonRef = useRef<HTMLButtonElement>(null);
 
         const options = parseOptions(children);
@@ -105,6 +108,19 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             };
             document.addEventListener('keydown', handleEscape);
             return () => document.removeEventListener('keydown', handleEscape);
+        }, [open]);
+
+        // AnimatePresence congela las props del hijo que sale; aplicar inert/pointer-events al DOM garantiza que el listbox saliente no capture foco ni clics.
+        useLayoutEffect(() => {
+            const listbox = listboxRef.current;
+            if (!listbox) return;
+            if (open) {
+                listbox.style.pointerEvents = '';
+                listbox.removeAttribute('inert');
+            } else {
+                listbox.style.pointerEvents = 'none';
+                listbox.setAttribute('inert', '');
+            }
         }, [open]);
 
         const openListbox = () => {
@@ -195,21 +211,30 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     aria-describedby={error ? `${selectId}-error` : ariaDescribedBy}
                 >
                     <span className="truncate">{displayText}</span>
-                    <svg
+                    <motion.svg
                         className="w-4 h-4 text-text-muted flex-shrink-0 ml-2"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                         aria-hidden="true"
+                        animate={{ rotate: open ? 180 : 0 }}
+                        transition={MOTION_SPRING}
                     >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    </motion.svg>
                 </button>
-                {open && (
-                    <div
+                <AnimatePresence>
+                    {open && (
+                    <motion.div
+                        ref={listboxRef}
                         id={listboxId}
                         role="listbox"
                         aria-label={label || ariaLabel || 'Opciones'}
+                        initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                        style={{ transformOrigin: 'top' }}
                         className="absolute z-30 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto"
                     >
                         {options.map((option, index) => (
@@ -236,8 +261,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                                 {option.label}
                             </button>
                         ))}
-                    </div>
-                )}
+                    </motion.div>
+                    )}
+                </AnimatePresence>
                 {error && (
                     <p id={`${selectId}-error`} className="text-xs text-status-danger" role="alert">
                         {error}

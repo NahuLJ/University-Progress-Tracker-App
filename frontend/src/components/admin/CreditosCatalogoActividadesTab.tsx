@@ -7,6 +7,7 @@ import { Select } from '../ui/Select';
 import { Modal } from '../ui/Modal';
 import { Toolbar, ToolbarSearch } from '../ui/Toolbar';
 import { DataTable, type DataTableColumn } from '../ui/DataTable';
+import { FilterReveal } from '../motion/FilterReveal';
 import { EmptyState } from '../common/EmptyState';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { QueryError } from '../common/QueryError';
@@ -200,6 +201,9 @@ export function CreditosCatalogoActividadesTab() {
             )}
 
             {actividadesQuery.data && (
+                <FilterReveal
+                    triggerKey={`${query}|${categoriaFiltro}|${grupos.flatMap((g) => g.actividades.map((a) => a.actividadCreditoId)).join(',')}`}
+                >
                 <div>
                     {grupos.map(({ categoria, actividades: grupoActividades }) => (
                         <section key={categoria.categoriaCreditoId} aria-label={`Actividades de ${categoria.nombre}`}>
@@ -255,6 +259,7 @@ export function CreditosCatalogoActividadesTab() {
                         </div>
                     )}
                 </div>
+                </FilterReveal>
             )}
 
             <CreditoActividadModal

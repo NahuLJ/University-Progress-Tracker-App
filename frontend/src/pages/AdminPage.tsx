@@ -13,6 +13,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage';
 import { PageHeader } from '../components/layout/PageHeader';
 import { PageReveal } from '../components/motion/PageReveal';
 import { RevealSection } from '../components/motion/RevealSection';
+import { ViewTransition } from '../components/motion/ViewTransition';
 
 export function AdminPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -40,33 +41,29 @@ export function AdminPage() {
             <AdminTabs active={tab} onChange={handleTabChange} />
 
             <RevealSection>
-                {tab === 'carreras' && (
-                    <Card padding="none">
-                        <CardBody padding="none">
-                            <TablaCarreras onCrear={() => setCarreraModalOpen(true)} />
-                        </CardBody>
-                    </Card>
-                )}
-
-                {tab === 'materias' && (
-                    <Card padding="none">
-                        <CardBody padding="none">
-                            <TablaMaterias onCrear={() => setMateriaModalOpen(true)} />
-                        </CardBody>
-                    </Card>
-                )}
-
-                {tab === 'creditos' && (
-                    <Card padding="none">
-                        <CardBody padding="none"><CreditosCatalogoTabs /></CardBody>
-                    </Card>
-                )}
-
-                {tab === 'usuarios' && (
-                    <Card padding="none">
-                        <CardBody padding="none"><TablaUsuarios /></CardBody>
-                    </Card>
-                )}
+                <ViewTransition viewKey={tab} order={ADMIN_TAB_KEYS} className="min-w-0">
+                    {tab === 'carreras' ? (
+                        <Card padding="none">
+                            <CardBody padding="none">
+                                <TablaCarreras onCrear={() => setCarreraModalOpen(true)} />
+                            </CardBody>
+                        </Card>
+                    ) : tab === 'materias' ? (
+                        <Card padding="none">
+                            <CardBody padding="none">
+                                <TablaMaterias onCrear={() => setMateriaModalOpen(true)} />
+                            </CardBody>
+                        </Card>
+                    ) : tab === 'creditos' ? (
+                        <Card padding="none">
+                            <CardBody padding="none"><CreditosCatalogoTabs /></CardBody>
+                        </Card>
+                    ) : (
+                        <Card padding="none">
+                            <CardBody padding="none"><TablaUsuarios /></CardBody>
+                        </Card>
+                    )}
+                </ViewTransition>
             </RevealSection>
 
             <CrearCarreraModal

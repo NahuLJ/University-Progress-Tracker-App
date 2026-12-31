@@ -10,6 +10,7 @@ import { MateriaDetailModal } from './MateriaDetailModal';
 import { MapaCorrelativas } from '../correlativas/MapaCorrelativas';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useLayoutBleed } from '../../layouts/LayoutBleedContext';
+import { ViewTransition } from '../motion/ViewTransition';
 import type { MateriaPlanEstudios, PlanEstudios } from '../../types/carrera.types';
 
 export type VistaPlan = 'arbol' | 'tabla' | 'correlativas';
@@ -134,23 +135,27 @@ export function PlanViewer({
                         title="Sin plan de estudios cargado"
                         description="Esta carrera todavía no tiene materias cargadas. Contactá a un administrador para configurar el plan de estudios."
                     />
-                ) : vistaActiva === 'arbol' ? (
-                    <PlanEstudiosTree
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                        expandirSignal={expandirSignal}
-                        contraerSignal={contraerSignal}
-                    />
-                ) : vistaActiva === 'tabla' ? (
-                    <PlanEstudiosTabla
-                        planEstudios={planEstudios}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                    />
                 ) : (
-                    <MapaCorrelativas
-                        materias={planEstudios.materias}
-                        onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
-                    />
+                    <ViewTransition viewKey={vistaActiva} order={['arbol', 'tabla', 'correlativas']} className="min-w-0">
+                        {vistaActiva === 'arbol' ? (
+                            <PlanEstudiosTree
+                                planEstudios={planEstudios}
+                                onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
+                                expandirSignal={expandirSignal}
+                                contraerSignal={contraerSignal}
+                            />
+                        ) : vistaActiva === 'tabla' ? (
+                            <PlanEstudiosTabla
+                                planEstudios={planEstudios}
+                                onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
+                            />
+                        ) : (
+                            <MapaCorrelativas
+                                materias={planEstudios.materias}
+                                onMateriaClick={(materia) => setMateriaSeleccionada(materia)}
+                            />
+                        )}
+                    </ViewTransition>
                 )}
             </Card>
 
