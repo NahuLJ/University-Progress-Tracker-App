@@ -221,3 +221,11 @@
     /* Radio pill exclusivo para progress, dots y el spinner de carga */
     .pill { @apply rounded-full; }
 }
+
+/* La vista previa del login se oculta en pantallas bajas para que el login no haga scroll. */
+@media (max-height: 700px) {
+    /* Doble clase para ganarle a lg:flex sin importar el orden en que Tailwind emita las utilidades. */
+    .auth-preview-panel.auth-preview-panel {
+        display: none;
+    }
+}

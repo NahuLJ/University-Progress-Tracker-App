@@ -33,7 +33,7 @@ const MATERIAS_EJEMPLO = [
 
 export function AuthPreviewPanel() {
     return (
-        <aside className="h-full min-h-0 w-[54%] flex-col justify-center overflow-hidden border-l border-hairline bg-bg-surface p-6 lg:flex xl:p-10 [@media(max-height:700px):hidden]">
+        <aside className="auth-preview-panel hidden h-full min-h-0 w-[54%] flex-col justify-center overflow-hidden border-l border-hairline bg-bg-surface p-6 lg:flex xl:p-10">
             <div className="mx-auto flex w-full max-w-md flex-col gap-5">
                 <div>
                     <p className="label">Tu expediente académico</p>
