@@ -2,6 +2,8 @@ import React, { forwardRef, useState, useRef, useEffect, useLayoutEffect } from 
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from '../../lib/motion';
+import { FieldError } from './FieldError';
+import { useFieldErrorShake } from '../../hooks/useFieldErrorShake';
 
 interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
     label?: string;
@@ -64,6 +66,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         const containerRef = useRef<HTMLDivElement>(null);
         const listboxRef = useRef<HTMLDivElement>(null);
         const buttonRef = useRef<HTMLButtonElement>(null);
+        const shakeControls = useFieldErrorShake(error, buttonRef);
 
         const options = parseOptions(children);
         const selectedIndex = options.findIndex((o) => o.value === String(value));
@@ -175,54 +178,56 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         {label}
                     </label>
                 )}
-                <button
-                    type="button"
-                    id={selectId}
-                    ref={(node) => {
-                        buttonRef.current = node;
-                        if (typeof ref === 'function') {
-                            ref(node as unknown as HTMLSelectElement);
-                        } else if (ref) {
-                            (ref as React.MutableRefObject<HTMLSelectElement | null>).current =
-                                node as unknown as HTMLSelectElement;
-                        }
-                    }}
-                    role="combobox"
-                    className={cn(
-                        'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default transition-colors duration-150 flex items-center justify-between',
-                        'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
-                        error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
-                        disabled && 'opacity-50 cursor-not-allowed',
-                        className,
-                    )}
-                    onClick={() => {
-                        if (disabled) return;
-                        if (open) setOpen(false);
-                        else openListbox();
-                    }}
-                    onKeyDown={handleButtonKeyDown}
-                    disabled={disabled}
-                    aria-haspopup="listbox"
-                    aria-expanded={open}
-                    aria-controls={listboxId}
-                    aria-activedescendant={open && activeIndex >= 0 ? `${selectId}-opt-${activeIndex}` : undefined}
-                    aria-label={!label ? (ariaLabel || 'Seleccionar opción') : undefined}
-                    aria-invalid={error ? true : undefined}
-                    aria-describedby={error ? `${selectId}-error` : ariaDescribedBy}
-                >
-                    <span className="truncate">{displayText}</span>
-                    <motion.svg
-                        className="w-4 h-4 text-text-muted flex-shrink-0 ml-2"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                        animate={{ rotate: open ? 180 : 0 }}
-                        transition={MOTION_SPRING}
+                <motion.div animate={shakeControls} className="w-full">
+                    <button
+                        type="button"
+                        id={selectId}
+                        ref={(node) => {
+                            buttonRef.current = node;
+                            if (typeof ref === 'function') {
+                                ref(node as unknown as HTMLSelectElement);
+                            } else if (ref) {
+                                (ref as React.MutableRefObject<HTMLSelectElement | null>).current =
+                                    node as unknown as HTMLSelectElement;
+                            }
+                        }}
+                        role="combobox"
+                        className={cn(
+                            'w-full px-3 py-2 text-sm rounded-md bg-bg-surface-secondary border border-hairline text-text-default transition-colors duration-150 flex items-center justify-between',
+                            'focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page',
+                            error ? 'border-status-danger/70 focus:border-status-danger focus-visible:ring-status-danger/40' : '',
+                            disabled && 'opacity-50 cursor-not-allowed',
+                            className,
+                        )}
+                        onClick={() => {
+                            if (disabled) return;
+                            if (open) setOpen(false);
+                            else openListbox();
+                        }}
+                        onKeyDown={handleButtonKeyDown}
+                        disabled={disabled}
+                        aria-haspopup="listbox"
+                        aria-expanded={open}
+                        aria-controls={listboxId}
+                        aria-activedescendant={open && activeIndex >= 0 ? `${selectId}-opt-${activeIndex}` : undefined}
+                        aria-label={!label ? (ariaLabel || 'Seleccionar opción') : undefined}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? `${selectId}-error` : ariaDescribedBy}
                     >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </motion.svg>
-                </button>
+                        <span className="truncate">{displayText}</span>
+                        <motion.svg
+                            className="w-4 h-4 text-text-muted flex-shrink-0 ml-2"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            animate={{ rotate: open ? 180 : 0 }}
+                            transition={MOTION_SPRING}
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                        </motion.svg>
+                    </button>
+                </motion.div>
                 <AnimatePresence>
                     {open && (
                     <motion.div
@@ -264,11 +269,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                     </motion.div>
                     )}
                 </AnimatePresence>
-                {error && (
-                    <p id={`${selectId}-error`} className="text-xs text-status-danger" role="alert">
-                        {error}
-                    </p>
-                )}
+                <FieldError id={`${selectId}-error`} message={error} className="mt-0" />
             </div>
         );
     },

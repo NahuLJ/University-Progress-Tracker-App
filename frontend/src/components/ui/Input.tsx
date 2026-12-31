@@ -1,4 +1,8 @@
+import { useRef } from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
+import { FieldError } from './FieldError';
+import { useFieldErrorShake } from '../../hooks/useFieldErrorShake';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
     label?: string;
@@ -9,6 +13,8 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export function Input({ label, error, helperText, className, id, textarea, ...props }: InputProps) {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
+    const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+    const shakeControls = useFieldErrorShake(error, controlRef);
 
     const baseInputClass = cn(
         'min-h-11 w-full px-3 py-2 text-sm rounded-control bg-bg-surface-secondary border border-hairline text-text-default placeholder:text-text-muted/50 transition-colors duration-150',
@@ -24,37 +30,37 @@ export function Input({ label, error, helperText, className, id, textarea, ...pr
                     {label}
                 </label>
             )}
-            {textarea ? (
-                <textarea
-                    {...(props as any)}
-                    id={inputId}
-                    className={cn(
-                        baseInputClass,
-                        'resize-none overflow-hidden',
-                        className,
-                    )}
-                    aria-invalid={error ? true : false}
-                    aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
-                    onInput={(e) => {
-                        const target = e.currentTarget;
-                        target.style.height = 'auto';
-                        target.style.height = target.scrollHeight + 'px';
-                    }}
-                />
-            ) : (
-                <input
-                    id={inputId}
-                    className={cn(baseInputClass, className)}
-                    aria-invalid={error ? true : false}
-                    aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
-                    {...props}
-                />
-            )}
-            {error && (
-                <p id={`${inputId}-error`} className="mt-1 text-xs text-status-danger" role="alert">
-                    {error}
-                </p>
-            )}
+            <motion.div animate={shakeControls} className="w-full">
+                {textarea ? (
+                    <textarea
+                        {...(props as any)}
+                        ref={controlRef as React.RefObject<HTMLTextAreaElement>}
+                        id={inputId}
+                        className={cn(
+                            baseInputClass,
+                            'resize-none overflow-hidden',
+                            className,
+                        )}
+                        aria-invalid={error ? true : false}
+                        aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
+                        onInput={(e) => {
+                            const target = e.currentTarget;
+                            target.style.height = 'auto';
+                            target.style.height = target.scrollHeight + 'px';
+                        }}
+                    />
+                ) : (
+                    <input
+                        id={inputId}
+                        className={cn(baseInputClass, className)}
+                        aria-invalid={error ? true : false}
+                        aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
+                        {...props}
+                        ref={controlRef as React.RefObject<HTMLInputElement>}
+                    />
+                )}
+            </motion.div>
+            <FieldError id={`${inputId}-error`} message={error} />
             {helperText && !error && (
                 <p id={`${inputId}-helper`} className="mt-1 text-xs text-text-muted">
                     {helperText}

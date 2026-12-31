@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { Select } from '../ui/Select';
+import { FieldError } from '../ui/FieldError';
+import { useFieldErrorShake } from '../../hooks/useFieldErrorShake';
 
 interface EditarProgresoModalProps {
     isOpen: boolean;
@@ -31,6 +34,7 @@ export function EditarProgresoModal({
     const [errorTipo, setErrorTipo] = useState('');
     const notaRef = useRef<HTMLInputElement>(null);
     const tipoRef = useRef<HTMLSelectElement>(null);
+    const shakeControls = useFieldErrorShake(errorNota, notaRef);
 
     useEffect(() => {
         if (!isOpen) return;
@@ -105,29 +109,27 @@ export function EditarProgresoModal({
                             <label htmlFor="editar-progreso-nota" className="label block mb-1">
                                 Nota {tipoAprobacion === 'Promocion' ? '(7-10)' : '(4-10)'}
                             </label>
-                            <input
-                                ref={notaRef}
-                                id="editar-progreso-nota"
-                                name="nota"
-                                type="number"
-                                inputMode="numeric"
-                                autoComplete="off"
-                                min={tipoAprobacion === 'Promocion' ? 7 : 4}
-                                max="10"
-                                value={nota}
-                                onChange={(e) => {
-                                    setNota(e.target.value);
-                                    setErrorNota('');
-                                }}
-                                aria-invalid={errorNota ? true : undefined}
-                                aria-describedby={errorNota ? 'editar-progreso-nota-error' : undefined}
-                                className={`input ${errorNota ? 'input-error' : ''}`}
-                            />
-                            {errorNota && (
-                                <p id="editar-progreso-nota-error" className="text-xs text-status-danger mt-1" role="alert">
-                                    {errorNota}
-                                </p>
-                            )}
+                            <motion.div animate={shakeControls}>
+                                <input
+                                    ref={notaRef}
+                                    id="editar-progreso-nota"
+                                    name="nota"
+                                    type="number"
+                                    inputMode="numeric"
+                                    autoComplete="off"
+                                    min={tipoAprobacion === 'Promocion' ? 7 : 4}
+                                    max="10"
+                                    value={nota}
+                                    onChange={(e) => {
+                                        setNota(e.target.value);
+                                        setErrorNota('');
+                                    }}
+                                    aria-invalid={errorNota ? true : undefined}
+                                    aria-describedby={errorNota ? 'editar-progreso-nota-error' : undefined}
+                                    className={`input ${errorNota ? 'input-error' : ''}`}
+                                />
+                            </motion.div>
+                            <FieldError id="editar-progreso-nota-error" message={errorNota} />
                         </div>
 
                         <Select
