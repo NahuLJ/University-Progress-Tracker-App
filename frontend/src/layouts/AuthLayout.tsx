@@ -1,7 +1,10 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { MOTION_EASE } from '../lib/motion';
 import { AuthPreviewPanel } from '../components/auth/AuthPreviewPanel';
 
 export function AuthLayout() {
+    const location = useLocation();
     return (
         <div className="flex min-h-dvh bg-bg-page lg:h-dvh lg:overflow-hidden">
             <div className="flex w-full flex-col lg:h-full lg:w-[46%] lg:min-h-0">
@@ -18,7 +21,14 @@ export function AuthLayout() {
                                 Seguimiento Universitario
                             </span>
                         </div>
-                        <Outlet />
+                        <motion.div
+                            key={location.pathname}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.18, ease: MOTION_EASE }}
+                        >
+                            <Outlet />
+                        </motion.div>
                     </div>
                 </main>
             </div>

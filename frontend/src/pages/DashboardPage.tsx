@@ -23,6 +23,8 @@ import { usePlanEstudios } from '../hooks/usePlanEstudios';
 import { useCarreraStore } from '../store/carrera.store';
 import { formatearPromedio } from '../utils/formato';
 import { cn } from '../utils/cn';
+import { PageReveal } from '../components/motion/PageReveal';
+import { RevealSection } from '../components/motion/RevealSection';
 
 const METRICA_CLASES = [
     'pb-4 pr-4 sm:pb-0',
@@ -88,16 +90,18 @@ export function DashboardPage() {
 
     if (error) {
         return (
-            <QueryError
-                error={error}
-                onRetry={() => queryClient.invalidateQueries({ queryKey: ['estadisticas'] })}
-            />
+            <PageReveal className="space-y-6">
+                <QueryError
+                    error={error}
+                    onRetry={() => queryClient.invalidateQueries({ queryKey: ['estadisticas'] })}
+                />
+            </PageReveal>
         );
     }
 
     if (carreras?.length === 0) {
         return (
-            <div className="space-y-6">
+            <PageReveal className="space-y-6">
                 <PageHeader
                     title="Tu próximo paso"
                     description="Un resumen de tu avance académico y lo que podés hacer ahora."
@@ -113,7 +117,7 @@ export function DashboardPage() {
                         </ButtonLink>
                     }
                 />
-            </div>
+            </PageReveal>
         );
     }
 
@@ -153,7 +157,7 @@ export function DashboardPage() {
     );
 
     return (
-        <div className="space-y-6">
+        <PageReveal className="space-y-6">
             <PageHeader
                 title="Tu próximo paso"
                 description="Un resumen de tu avance académico y lo que podés hacer ahora."
@@ -166,7 +170,7 @@ export function DashboardPage() {
                 }
             />
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <RevealSection className="grid grid-cols-1 gap-5 lg:grid-cols-3">
                 <Card padding="lg" className="lg:col-span-2">
                     <div className="flex h-full flex-col justify-between gap-5">
                         <div>
@@ -305,92 +309,103 @@ export function DashboardPage() {
                         </div>
                     </Card>
                 </div>
-            </div>
+            </RevealSection>
 
-            <section
-                aria-label="Avance del plan"
-                className="rounded-card border border-hairline bg-bg-surface px-4 py-4 sm:px-5"
-            >
-                <dl className="grid grid-cols-2 sm:grid-cols-4">
-                    {[
-                        {
-                            label: 'Promedio general',
-                            value:
-                                resumen?.promedioGeneral != null
-                                    ? formatearPromedio(resumen.promedioGeneral)
-                                    : '—',
-                        },
-                        {
-                            label: 'Materias aprobadas',
-                            value: `${aprobadas}/${totalMaterias}`,
-                        },
-                        { label: 'Avance', value: `${Math.round(progreso)}%` },
-                        { label: 'Materias restantes', value: `${restantes}` },
-                    ].map((metrica, index) => (
-                        <div key={metrica.label} className={cn('min-w-0', METRICA_CLASES[index])}>
-                            <Metric label={metrica.label} value={metrica.value} />
-                        </div>
-                    ))}
-                </dl>
-            </section>
+            <RevealSection>
+                <section
+                    aria-label="Avance del plan"
+                    className="rounded-card border border-hairline bg-bg-surface px-4 py-4 sm:px-5"
+                >
+                    <dl className="grid grid-cols-2 sm:grid-cols-4">
+                        {[
+                            {
+                                label: 'Promedio general',
+                                value:
+                                    resumen?.promedioGeneral != null
+                                        ? formatearPromedio(resumen.promedioGeneral)
+                                        : '—',
+                            },
+                            {
+                                label: 'Materias aprobadas',
+                                value: `${aprobadas}/${totalMaterias}`,
+                            },
+                            { label: 'Avance', value: `${Math.round(progreso)}%` },
+                            { label: 'Materias restantes', value: `${restantes}` },
+                        ].map((metrica, index) => (
+                            <div
+                                key={metrica.label}
+                                className={cn('min-w-0', METRICA_CLASES[index])}
+                            >
+                                <Metric label={metrica.label} value={metrica.value} />
+                            </div>
+                        ))}
+                    </dl>
+                </section>
+            </RevealSection>
 
-            <Accordion
-                title="Avance por año"
-                open={anioAbierto}
-                onOpenChange={setAnioAbierto}
-            >
-                {anioAbierto && (
-                    <div>
-                        <p className="mb-4 max-w-prose text-sm text-text-muted">
-                            Materias del plan por año y estado.
-                        </p>
-                        <ProgresoPorAnioChart
-                            key={`anio-${usuarioCarreraId ?? 'none'}`}
-                            data={progresoPorAnio ?? []}
-                            animacionKey={usuarioCarreraId ?? 'none'}
-                            embedded
-                        />
-                    </div>
-                )}
-            </Accordion>
-
-            <Accordion
-                title="Análisis"
-                open={analisisAbierto}
-                onOpenChange={setAnalisisAbierto}
-            >
-                {analisisAbierto && (
-                    <>
-                        <p className="mb-4 max-w-prose text-sm text-text-muted">
-                            Distribución de tus materias por estado y por rango de notas.
-                        </p>
-                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                            <MateriasPorEstadoChart
-                                key={`estado-${usuarioCarreraId ?? 'none'}`}
-                                data={distribucion ?? []}
+            <RevealSection>
+                <Accordion
+                    title="Avance por año"
+                    open={anioAbierto}
+                    onOpenChange={setAnioAbierto}
+                >
+                    {anioAbierto && (
+                        <div>
+                            <p className="mb-4 max-w-prose text-sm text-text-muted">
+                                Materias del plan por año y estado.
+                            </p>
+                            <ProgresoPorAnioChart
+                                key={`anio-${usuarioCarreraId ?? 'none'}`}
+                                data={progresoPorAnio ?? []}
                                 animacionKey={usuarioCarreraId ?? 'none'}
-                            />
-                            <NotasDistribucionChart
-                                key={`notas-${usuarioCarreraId ?? 'none'}`}
-                                data={notasDistribucion}
-                                animacionKey={usuarioCarreraId ?? 'none'}
+                                embedded
                             />
                         </div>
-                    </>
-                )}
-            </Accordion>
+                    )}
+                </Accordion>
+            </RevealSection>
+
+            <RevealSection>
+                <Accordion
+                    title="Análisis"
+                    open={analisisAbierto}
+                    onOpenChange={setAnalisisAbierto}
+                >
+                    {analisisAbierto && (
+                        <>
+                            <p className="mb-4 max-w-prose text-sm text-text-muted">
+                                Distribución de tus materias por estado y por rango de notas.
+                            </p>
+                            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                                <MateriasPorEstadoChart
+                                    key={`estado-${usuarioCarreraId ?? 'none'}`}
+                                    data={distribucion ?? []}
+                                    animacionKey={usuarioCarreraId ?? 'none'}
+                                />
+                                <NotasDistribucionChart
+                                    key={`notas-${usuarioCarreraId ?? 'none'}`}
+                                    data={notasDistribucion}
+                                    animacionKey={usuarioCarreraId ?? 'none'}
+                                />
+                            </div>
+                        </>
+                    )}
+                </Accordion>
+            </RevealSection>
 
             {carreras && carreras.length > 1 && resumenCarreras && resumenCarreras.length > 0 && (
-                <section className="space-y-3">
-                    <h2 className="type-section-title">Mis carreras</h2>
-                    <CarrerasResumenList
-                        carreras={resumenCarreras}
-                        usuarioCarreraIdActivo={usuarioCarreraId}
-                        onSeleccionar={setUsuarioCarreraId}
-                    />
-                </section>
+                <RevealSection>
+                    <section className="space-y-3">
+                        <h2 className="type-section-title">Mis carreras</h2>
+                        <CarrerasResumenList
+                            carreras={resumenCarreras}
+                            usuarioCarreraIdActivo={usuarioCarreraId}
+                            onSeleccionar={setUsuarioCarreraId}
+                        />
+                    </section>
+                </RevealSection>
             )}
-        </div>
+        </PageReveal>
     );
 }
 

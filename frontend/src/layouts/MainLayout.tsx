@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { MOTION_EASE } from '../lib/motion';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { CarreraSelector } from '../components/layout/CarreraSelector';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -315,7 +317,15 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
             >
                 <PageContainer bleed={bleedActivo}>
                     <LayoutBleedContext.Provider value={bleedContextValue}>
-                        <Outlet />
+                        <motion.div
+                            key={location.pathname}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.16, ease: MOTION_EASE }}
+                            className="min-w-0"
+                        >
+                            <Outlet />
+                        </motion.div>
                     </LayoutBleedContext.Provider>
                 </PageContainer>
             </main>
