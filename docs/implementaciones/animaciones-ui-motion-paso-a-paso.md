@@ -645,29 +645,32 @@ Usar `<AnimatePresence initial={false}>`: si `message` existe, renderizar `<moti
 ```tsx
 export function useFieldErrorShake(error: string | undefined) {
     const controls = useAnimationControls();
-    const hadError = useRef(Boolean(error));
     useEffect(() => {
-        const hasError = Boolean(error);
-        if (hasError && !hadError.current) {
-            controls.start({ x: [0, -6, 6, -5, 3, 0] }, { duration: 0.26, ease: 'easeInOut' });
+        if (error) {
+            controls.start(
+                { x: [0, -6, 6, -5, 3, 0] },
+                { duration: 0.26, ease: 'easeInOut', repeat: Infinity },
+            );
+        } else {
+            controls.stop();
+            controls.set({ x: 0 });
         }
-        hadError.current = hasError;
     }, [error, controls]);
     return controls;
 }
 ```
-El sacudón se dispara cuando el error aparece después de no existir, incluido el campo enfocado (el primer campo inválido que enfoca React Hook Form al enviar). Al limpiar el error se actualiza `hadError.current` a `false` para que un nuevo error vuelva a sacudir. Los formularios validan al enviar (modo por defecto de RHF), así que escribir con un error ya visible no dispara el sacudón.
+El sacudón se repite indefinidamente mientras el error esté presente, incluido el campo enfocado (el primer campo inválido que enfoca React Hook Form al enviar), y se detiene al limpiar el error.
 
 - [x] **Step 3: Integrar en `Input`, `PasswordInput` y `Select`**
 
 - En `Input`: agregar `controlRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null)` y pasarlo al input/textarea, obtener `shakeControls = useFieldErrorShake(error)`, envolver el control (input/textarea) en `<motion.div animate={shakeControls}>` sin alterar el layout (`w-full`), y reemplazar el `<p>` de error por `<FieldError id={`${inputId}-error`} message={error} />`. Mantener `aria-invalid`, `aria-describedby`, helper/maxLength y el autoajuste de textarea.
 - En `PasswordInput`: mismo patrón con `inputRef` (tipar `useRef<HTMLInputElement>(null)`); conservar el botón de mostrar/ocultar contraseña y su posicionamiento `absolute` dentro del `relative` (animar solo el input o el contenedor interno sin mover el botón de forma incorrecta; si se envuelve el `div.relative` completo, el botón acompaña el sacudón, lo cual es aceptable). Reemplazar el `<p>` de error por `FieldError`.
 - En `Select`: usar `shakeControls = useFieldErrorShake(error)`, envolver el botón trigger en `<motion.div animate={shakeControls}>` (conservar ancho completo), y reemplazar el `<p>` de error por `FieldError` con `className="mt-0"` si es necesario conservar el spacing actual (`space-y-1` del contenedor). Mantener chevron/rotación de Task 6, `aria-invalid`, `role="combobox"`, listbox y teclado.
-- Asegurar que los errores de `Input`/`Select` disparados por React Hook Form al enviar o al hacer blur produzcan sacudón, incluso en el campo enfocado; mientras se escribe con un error ya visible, no sacude.
+- Asegurar que los errores de `Input`/`Select` disparados por React Hook Form al enviar o al hacer blur produzcan un sacudón indefinido mientras el error siga presente, incluso en el campo enfocado, que se detiene al corregir el error.
 
 - [x] **Step 4: Campo nota de `EditarProgresoModal`**
 
-Importar `FieldError` y `useFieldErrorShake`; crear `notaRef = useRef<HTMLInputElement>(null)`, pasarlo al `<input>` de nota y calcular `shakeControls = useFieldErrorShake(errorNota)`, envolverlo en `<motion.div animate={shakeControls}>`, y reemplazar el `<p id="editar-progreso-nota-error">` condicional por `<FieldError id="editar-progreso-nota-error" message={errorNota} />`. Mantener `aria-invalid`, `aria-describedby`, `className="input ..."`, `min/max/step/maxLength` y la limpieza de error al escribir. Verificar que el shake se dispare al enviar con nota inválida (aunque el campo reciba foco) y no mientras se escribe con un error ya visible.
+Importar `FieldError` y `useFieldErrorShake`; crear `notaRef = useRef<HTMLInputElement>(null)`, pasarlo al `<input>` de nota y calcular `shakeControls = useFieldErrorShake(errorNota)`, envolverlo en `<motion.div animate={shakeControls}>`, y reemplazar el `<p id="editar-progreso-nota-error">` condicional por `<FieldError id="editar-progreso-nota-error" message={errorNota} />`. Mantener `aria-invalid`, `aria-describedby`, `className="input ..."`, `min/max/step/maxLength` y la limpieza de error al escribir. Verificar que el shake se repita indefinidamente al enviar con nota inválida (aunque el campo reciba foco) y se detenga al corregir el error.
 
 - [x] **Step 5: Verificar lint/build**
 
@@ -676,7 +679,7 @@ Expected: sin errores.
 
 - [x] **Step 6: QA manual**
 
-- En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/ inválido → mensaje aparece con fade/slide y el campo hace un sacudón corto; corregir mientras se escribe → sin sacudón; blur con error → sacudón; error desaparece suavemente al corregir.
+- En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/inválido → mensaje aparece con fade/slide y el campo sacude de forma indefinida hasta corregir; al corregir → el sacudón se detiene y el error desaparece suavemente.
 - Verificar borde rojo, `aria-invalid` y `aria-describedby`; con `prefers-reduced-motion: reduce` el sacudón y el despliegue igual se ven.
 
 - [x] **Step 7: Commit**

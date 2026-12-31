@@ -35,7 +35,7 @@ También se animan `Modal` (apertura/cierre), la transición de ruta al montar c
 | D9 | Los gráficos animan en cada montaje y cuando cambian los datos; se elimina la restricción de una sola animación por sesión (`sessionStorage`). No se agregan refetchs ni queries nuevas. |
 | D10 | El Snackbar anima entrada y salida conservando `aria-live`, roles y acciones. |
 | D11 | Todos los plegables usan `Accordion` o heredan su animación; el sidebar de escritorio y el drawer móvil se animan con etiquetas que no saltan. |
-| D12 | Los errores de formulario animan mensaje, borde rojo y un sacudón horizontal corto (~6 px, ~260 ms) cuando el error pasa de ausente a presente, incluido el campo enfocado (primer campo inválido al enviar), no mientras se escribe. |
+| D12 | Los errores de formulario animan mensaje, borde rojo y un sacudón horizontal (~6 px, ~260 ms) que se repite indefinidamente mientras el error esté presente, incluido el campo enfocado; al limpiar el error se detiene. |
 | D13 | La transición de ruta es un fade/rise corto al montar el contenido; no hay animación de salida que demore la navegación. |
 | D14 | Por decisión explícita del usuario (2026-12-30), la app no sigue `prefers-reduced-motion`: usa `MotionConfig reducedMotion="never"`, sin chequeos de reduced motion en componentes ni regla CSS global que anule transiciones. Las animaciones se ven aunque Windows tenga desactivados los «Efectos de animación» (`ClientAreaAnimation = False`). |
 | D15 | No se agrega infraestructura de tests (Vitest/Testing Library). La verificación es `npm run lint`, `npm run build` y QA manual guiada. |
@@ -129,8 +129,8 @@ En `frontend/src/components/motion/`:
 ### 4.8 Errores de formulario
 
 - `FieldError`: `AnimatePresence initial={false}` con `motion.p` (`opacity`, `y`, `height`) y `role="alert"`; acepta `className` y mantiene el `id` usado por `aria-describedby`.
-- `useFieldErrorShake(error)`: dispara `{ x: [0, -6, 6, -5, 3, 0] }` durante 260 ms cuando el error pasa de ausente a presente, sin excluir el campo enfocado. El borde rojo se transiciona por las clases de error existentes.
-- Se integra en `Input`, `PasswordInput`, `Select` y en el campo nota de `EditarProgresoModal`. Todos los campos que reciben un error nuevo sacuden, incluido el primer campo enfocado al enviar; los errores ya visibles no vuelven a sacudir mientras se escribe.
+- `useFieldErrorShake(error)`: mientras `error` esté presente repite `{ x: [0, -6, 6, -5, 3, 0] }` con `duration: 0.26` y `repeat: Infinity` (sin excluir el campo enfocado); al limpiar el error hace `stop()` y vuelve `x` a 0. El borde rojo se transiciona por las clases de error existentes.
+- Se integra en `Input`, `PasswordInput`, `Select` y en el campo nota de `EditarProgresoModal`. Todos los campos con error sacuden de forma continua, incluido el primer campo enfocado al enviar, y dejan de hacerlo apenas se corrige el error.
 
 ## 5. Archivos principales
 
@@ -158,7 +158,7 @@ No hay tests automatizados nuevos (decisión D15).
 6. **Gráficos**: animan al abrir «Avance por año»/«Análisis», al cambiar de carrera y al volver a Dashboard; sin refetch extra en Network; con datos sin cambios no se re-animan solos.
 7. **Snackbar**: entrada animada al aparecer y salida animada por auto-cierre, cierre o acción; «Deshacer» ejecuta la acción antes de salir y no bloquea clics.
 8. **Árboles/sidebar**: acordeones, `PlanEstudiosTree`, `ProgresoTree`, «Expandir todo»/«Contraer todo» y sidebar escritorio/móvil animan; etiquetas no saltan; `TrayectoriaPage` queda igual.
-9. **Errores de formulario**: en Login/Registro y formularios de Admin, Carreras, Materias, Usuarios, Créditos, `InscribirCarreraModal` y `EditarProgresoModal`, el mensaje aparece con fade/slide y todos los campos con error nuevo sacuden (incluido el enfocado); al corregir mientras se escribe no sacude; `aria-invalid`/`aria-describedby` correctos.
+9. **Errores de formulario**: en Login/Registro y formularios de Admin, Carreras, Materias, Usuarios, Créditos, `InscribirCarreraModal` y `EditarProgresoModal`, el mensaje aparece con fade/slide y todos los campos con error sacuden de forma indefinida (incluido el enfocado) hasta corregir el error; `aria-invalid`/`aria-describedby` correctos.
 10. **Reduced motion del sistema**: con `prefers-reduced-motion: reduce` (DevTools → Rendering o Windows sin «Efectos de animación») las animaciones igual se reproducen: shake y despliegue del error, gráficos, pulses y transiciones CSS; la app no depende de esa preferencia.
 
 ## 7. Tareas de implementación (12)
@@ -211,7 +211,7 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
 
 - [x] **Task 11 — Errores de formulario animados**
   - Crear `FieldError.tsx` y `useFieldErrorShake.ts`.
-  - Integrar en `Input`, `PasswordInput`, `Select` y campo nota de `EditarProgresoModal`: fade/slide del mensaje, borde rojo y sacudón de ~6 px/260 ms al aparecer el error, incluido el campo enfocado (nunca escribiendo con foco).
+  - Integrar en `Input`, `PasswordInput`, `Select` y campo nota de `EditarProgresoModal`: fade/slide del mensaje, borde rojo y sacudón continuo de ~6 px/260 ms mientras el error esté presente (incluido el campo enfocado), deteniéndose al corregir.
 
 - [x] **Task 12 — Documentación y QA final**
   - Crear `docs/implementaciones/animaciones-ui-motion.md` (este documento).
