@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Icon } from '../ui/Icon';
 import { useCarreras } from '../../hooks/useCarreras';
@@ -17,14 +18,43 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
     const setUsuarioCarreraId = useCarreraStore((s) => s.setUsuarioCarreraId);
 
     const [abierto, setAbierto] = useState(false);
+    const [posicion, setPosicion] = useState<{ left: number; top: number; width?: number } | null>(null);
     const contenedorRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const triggerRef = useRef<HTMLButtonElement>(null);
 
+    const actualizarPosicion = useCallback(() => {
+        const trigger = triggerRef.current;
+        if (!trigger) return;
+        const rect = trigger.getBoundingClientRect();
+        if (collapsed) {
+            setPosicion({ left: rect.right + 8, top: rect.top });
+        } else {
+            setPosicion({ left: rect.left, top: rect.bottom + 8, width: rect.width });
+        }
+    }, [collapsed]);
+
+    useLayoutEffect(() => {
+        if (!abierto) return;
+        actualizarPosicion();
+        const alRedimensionar = () => actualizarPosicion();
+        window.addEventListener('resize', alRedimensionar);
+        window.addEventListener('scroll', alRedimensionar, true);
+        return () => {
+            window.removeEventListener('resize', alRedimensionar);
+            window.removeEventListener('scroll', alRedimensionar, true);
+        };
+    }, [abierto, actualizarPosicion]);
+
     useEffect(() => {
         if (!abierto) return;
         const alClicExterno = (e: MouseEvent) => {
-            if (contenedorRef.current && !contenedorRef.current.contains(e.target as Node)) {
+            const objetivo = e.target as Node;
+            if (
+                contenedorRef.current &&
+                !contenedorRef.current.contains(objetivo) &&
+                !menuRef.current?.contains(objetivo)
+            ) {
                 setAbierto(false);
             }
         };
@@ -147,6 +177,37 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
         </>
     );
 
+    // El menú se porta a <body>: el aside tiene overflow-hidden y z-40, y el menú debe quedar por encima del contenido.
+    const menu = createPortal(
+        <AnimatePresence>
+            {abierto && (
+                <motion.div
+                    ref={menuRef}
+                    role="menu"
+                    aria-label="Carreras"
+                    onKeyDown={alTecladoMenu}
+                    initial={collapsed ? { opacity: 0, x: -6, scale: 0.98 } : { opacity: 0, y: -4, scale: 0.98 }}
+                    animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                    exit={collapsed ? { opacity: 0, x: -6, scale: 0.98 } : { opacity: 0, y: -4, scale: 0.98 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                    style={{
+                        left: posicion?.left ?? 0,
+                        top: posicion?.top ?? 0,
+                        width: collapsed ? undefined : posicion?.width,
+                        transformOrigin: collapsed ? 'left top' : 'top',
+                    }}
+                    className={cn(
+                        'fixed z-[60] space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30',
+                        collapsed ? 'w-60' : '',
+                    )}
+                >
+                    {opciones}
+                </motion.div>
+            )}
+        </AnimatePresence>,
+        document.body,
+    );
+
     if (collapsed) {
         return (
             <div className="relative" ref={contenedorRef}>
@@ -163,24 +224,7 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                     <Icon name="school" className="h-5 w-5 text-accent-text" />
                 </button>
 
-                <AnimatePresence>
-                    {abierto && (
-                        <motion.div
-                            ref={menuRef}
-                            role="menu"
-                            aria-label="Carreras"
-                            onKeyDown={alTecladoMenu}
-                            initial={{ opacity: 0, x: -6, scale: 0.98 }}
-                            animate={{ opacity: 1, x: 0, scale: 1 }}
-                            exit={{ opacity: 0, x: -6, scale: 0.98 }}
-                            transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
-                            style={{ transformOrigin: 'left top' }}
-                            className="absolute left-full top-0 z-50 ml-2 w-60 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
-                        >
-                            {opciones}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {menu}
             </div>
         );
     }
@@ -210,24 +254,7 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
                 </motion.span>
             </button>
 
-            <AnimatePresence>
-                {abierto && (
-                    <motion.div
-                        ref={menuRef}
-                        role="menu"
-                        aria-label="Carreras"
-                        onKeyDown={alTecladoMenu}
-                        initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
-                        style={{ transformOrigin: 'top' }}
-                        className="absolute left-0 right-0 z-50 mt-2 space-y-0.5 rounded-card border border-hairline bg-bg-surface p-1.5 shadow-lg shadow-black/30"
-                    >
-                        {opciones}
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {menu}
         </div>
     );
 }
