@@ -30,7 +30,13 @@ export function CarreraSelector({ collapsed = false }: CarreraSelectorProps) {
         if (collapsed) {
             setPosicion({ left: rect.right + 8, top: rect.top });
         } else {
-            setPosicion({ left: rect.left, top: rect.bottom + 8, width: rect.width });
+            // Ancho mínimo igual al del menú colapsado (w-60 = 240px) para que las carreras no se corten.
+            const width = Math.max(rect.width, 240);
+            setPosicion({
+                left: Math.min(rect.left, Math.max(8, window.innerWidth - width - 8)),
+                top: rect.bottom + 8,
+                width,
+            });
         }
     }, [collapsed]);
 

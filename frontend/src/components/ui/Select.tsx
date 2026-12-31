@@ -1,4 +1,5 @@
-import React, { forwardRef, useState, useRef, useEffect, useLayoutEffect } from 'react';
+import React, { forwardRef, useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../utils/cn';
 import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from '../../lib/motion';
@@ -63,6 +64,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         const listboxId = `${selectId}-listbox`;
         const [open, setOpen] = useState(false);
         const [activeIndex, setActiveIndex] = useState(-1);
+        const [posicion, setPosicion] = useState<{
+            left: number;
+            top?: number;
+            bottom?: number;
+            width: number;
+        } | null>(null);
         const containerRef = useRef<HTMLDivElement>(null);
         const listboxRef = useRef<HTMLDivElement>(null);
         const buttonRef = useRef<HTMLButtonElement>(null);
@@ -91,9 +98,45 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             return -1;
         };
 
+        const optionsCount = options.length;
+        const actualizarPosicion = useCallback(() => {
+            const trigger = buttonRef.current;
+            if (!trigger) return;
+            const rect = trigger.getBoundingClientRect();
+            const listbox = listboxRef.current;
+            const listHeight = listbox
+                ? listbox.offsetHeight
+                : Math.min(optionsCount * 36 + 2, 192);
+            const gap = 4;
+            const spaceBelow = window.innerHeight - rect.bottom - gap;
+            const spaceAbove = rect.top - gap;
+            const openUp = spaceBelow < listHeight && spaceAbove > spaceBelow;
+            const maxLeft = Math.max(4, window.innerWidth - rect.width - 4);
+            const left = Math.min(Math.max(4, rect.left), maxLeft);
+            if (openUp) {
+                setPosicion({
+                    left,
+                    bottom: window.innerHeight - rect.top + gap,
+                    width: rect.width,
+                });
+            } else {
+                setPosicion({
+                    left,
+                    top: rect.bottom + gap,
+                    width: rect.width,
+                });
+            }
+            // optionsCount define la altura estimada cuando el listbox aún no está montado.
+        }, [optionsCount]);
+
         useEffect(() => {
             const handleClick = (e: MouseEvent) => {
-                if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                const objetivo = e.target as Node;
+                if (
+                    containerRef.current &&
+                    !containerRef.current.contains(objetivo) &&
+                    !listboxRef.current?.contains(objetivo)
+                ) {
                     setOpen(false);
                 }
             };
@@ -101,16 +144,31 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             return () => document.removeEventListener('mousedown', handleClick);
         }, []);
 
+        useLayoutEffect(() => {
+            if (!open) return;
+            actualizarPosicion();
+            const handleReposition = () => actualizarPosicion();
+            window.addEventListener('resize', handleReposition);
+            window.addEventListener('scroll', handleReposition, true);
+            return () => {
+                window.removeEventListener('resize', handleReposition);
+                window.removeEventListener('scroll', handleReposition, true);
+            };
+        }, [open, actualizarPosicion]);
+
         useEffect(() => {
             if (!open) return;
+            // En captura sobre window para cerrar solo el listbox y no el Modal que lo contiene.
             const handleEscape = (e: KeyboardEvent) => {
                 if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
                     setOpen(false);
                     buttonRef.current?.focus();
                 }
             };
-            document.addEventListener('keydown', handleEscape);
-            return () => document.removeEventListener('keydown', handleEscape);
+            window.addEventListener('keydown', handleEscape, true);
+            return () => window.removeEventListener('keydown', handleEscape, true);
         }, [open]);
 
         // AnimatePresence congela las props del hijo que sale; aplicar inert/pointer-events al DOM garantiza que el listbox saliente no capture foco ni clics.
@@ -228,47 +286,57 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
                         </motion.svg>
                     </button>
                 </motion.div>
-                <AnimatePresence>
-                    {open && (
-                    <motion.div
-                        ref={listboxRef}
-                        id={listboxId}
-                        role="listbox"
-                        aria-label={label || ariaLabel || 'Opciones'}
-                        initial={{ opacity: 0, y: -4, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -4, scale: 0.98 }}
-                        transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
-                        style={{ transformOrigin: 'top' }}
-                        className="absolute z-30 w-full mt-1 bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto"
-                    >
-                        {options.map((option, index) => (
-                            <button
-                                key={option.value + index}
-                                type="button"
-                                id={`${selectId}-opt-${index}`}
-                                role="option"
-                                tabIndex={-1}
-                                aria-selected={option.value === String(value)}
-                                aria-disabled={option.disabled || undefined}
-                                className={cn(
-                                    'block w-full px-3 py-2 text-left text-sm cursor-pointer transition-colors',
-                                    index === activeIndex && 'bg-bg-surface-secondary',
-                                    option.value === String(value)
-                                        ? 'bg-accent-primary/10 text-accent-text'
-                                        : 'text-text-default',
-                                    option.disabled && 'opacity-40 cursor-not-allowed',
-                                )}
-                                onMouseEnter={() => !option.disabled && setActiveIndex(index)}
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => !option.disabled && handleSelect(option.value)}
+                {createPortal(
+                    <AnimatePresence>
+                        {open && (
+                            <motion.div
+                                ref={listboxRef}
+                                id={listboxId}
+                                role="listbox"
+                                aria-label={label || ariaLabel || 'Opciones'}
+                                initial={{ opacity: 0, y: -4, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                                transition={{ duration: MOTION_DURATION.fast, ease: MOTION_EASE }}
+                                style={{
+                                    left: posicion?.left ?? 0,
+                                    ...(posicion?.bottom !== undefined
+                                        ? { bottom: posicion.bottom }
+                                        : { top: posicion?.top ?? 0 }),
+                                    width: posicion?.width,
+                                    transformOrigin: posicion?.bottom !== undefined ? 'bottom' : 'top',
+                                }}
+                                className="fixed z-[70] bg-bg-surface border border-hairline rounded-md max-h-48 overflow-y-auto shadow-lg shadow-black/20"
                             >
-                                {option.label}
-                            </button>
-                        ))}
-                    </motion.div>
-                    )}
-                </AnimatePresence>
+                                {options.map((option, index) => (
+                                    <button
+                                        key={option.value + index}
+                                        type="button"
+                                        id={`${selectId}-opt-${index}`}
+                                        role="option"
+                                        tabIndex={-1}
+                                        aria-selected={option.value === String(value)}
+                                        aria-disabled={option.disabled || undefined}
+                                        className={cn(
+                                            'block w-full px-3 py-2 text-left text-sm cursor-pointer transition-colors',
+                                            index === activeIndex && 'bg-bg-surface-secondary',
+                                            option.value === String(value)
+                                                ? 'bg-accent-primary/10 text-accent-text'
+                                                : 'text-text-default',
+                                            option.disabled && 'opacity-40 cursor-not-allowed',
+                                        )}
+                                        onMouseEnter={() => !option.disabled && setActiveIndex(index)}
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() => !option.disabled && handleSelect(option.value)}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>,
+                    document.body,
+                )}
                 <FieldError id={`${selectId}-error`} message={error} className="mt-0" />
             </div>
         );
