@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 /** Duración de la animación inicial de los gráficos (≤ 1200 ms). */
-export const CHART_ANIMATION_DURATION = 500;
+export const CHART_ANIMATION_DURATION = 600;
 
 /**
  * Devuelve true al montar un gráfico y cada vez que cambia su clave

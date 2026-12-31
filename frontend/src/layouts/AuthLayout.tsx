@@ -1,6 +1,6 @@
 import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { MOTION_EASE } from '../lib/motion';
+import { MOTION_DURATION, MOTION_EASE } from '../lib/motion';
 import { AuthPreviewPanel } from '../components/auth/AuthPreviewPanel';
 
 export function AuthLayout() {
@@ -25,7 +25,7 @@ export function AuthLayout() {
                             key={location.pathname}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.18, ease: MOTION_EASE }}
+                            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE }}
                         >
                             <Outlet />
                         </motion.div>

@@ -34,7 +34,7 @@ interface NotificationState {
 
 let counter = 0;
 
-const NOTIFICATION_EXIT_MS = 160;
+const NOTIFICATION_EXIT_MS = 240;
 
 export const useNotificationStore = create<NotificationState>((set, get) => ({
   notifications: [],

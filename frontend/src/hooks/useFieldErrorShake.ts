@@ -12,7 +12,7 @@ export function useFieldErrorShake<T extends HTMLElement>(
     useEffect(() => {
         const hasError = Boolean(error);
         if (hasError && !hadError.current && document.activeElement !== controlRef.current && !reduceMotion) {
-            controls.start({ x: [0, -4, 4, -4, 2, 0] }, { duration: 0.18, ease: 'easeInOut' });
+            controls.start({ x: [0, -4, 4, -4, 2, 0] }, { duration: 0.22, ease: 'easeInOut' });
         }
         hadError.current = hasError;
     }, [error, controls, controlRef, reduceMotion]);

@@ -347,7 +347,7 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                 id="contenido-principal"
                 tabIndex={-1}
                 className={cn(
-                    'min-w-0 flex-1 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none sm:px-6 md:pt-8 md:transition-[margin] lg:px-8',
+                    'min-w-0 flex-1 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] transition-[margin] duration-500 ease-[cubic-bezier(0.22,0.61,0.36,1)] focus:outline-none sm:px-6 md:pt-8 md:transition-[margin] lg:px-8',
                     collapsed ? 'md:ml-20' : 'md:ml-56',
                 )}
             >
@@ -357,7 +357,7 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                             key={location.pathname}
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ duration: 0.16, ease: MOTION_EASE }}
+                            transition={{ duration: MOTION_DURATION.base, ease: MOTION_EASE }}
                             className="min-w-0"
                         >
                             <Outlet />

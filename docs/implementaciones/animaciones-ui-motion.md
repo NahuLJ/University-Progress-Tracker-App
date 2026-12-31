@@ -26,7 +26,7 @@ También se animan `Modal` (apertura/cierre), la transición de ruta al montar c
 |---|---|
 | D1 | Usar la librería `motion` (`motion@^15.0.4`, compatible con React 19) importando desde `motion/react`. |
 | D2 | Centralizar tokens y primitivas para aplicar las animaciones en todas las páginas sin duplicar lógica por pantalla. |
-| D3 | Estilo expresivo pero sobrio: fade + desplazamientos cortos (3–8 px), duraciones 140–320 ms, springs suaves sin rebotes bruscos, stagger de 30–40 ms. |
+| D3 | Estilo expresivo pero sobrio: fade + desplazamientos cortos (4–10 px), duraciones 240–500 ms con easing suave, springs suaves sin rebotes bruscos, stagger de 60 ms. |
 | D4 | La animación de carga se reproduce en cada montaje/navegación aunque los datos vengan de caché; skeleton → contenido se anima al resolver la carga. |
 | D5 | En filtros solo hay animación de entrada con fade/rise (~140 ms); no se animan ítems salientes ni reacomodos de layout. |
 | D6 | Tabs y `SegmentedControl` animan el indicador/píldora activa y la transición del panel. |
@@ -53,13 +53,13 @@ También se animan `Modal` (apertura/cierre), la transición de ruta al montar c
 En `frontend/src/lib/motion.ts`:
 
 ```ts
-export const MOTION_DURATION = { fast: 0.14, base: 0.22, exit: 0.16, slow: 0.3 } as const;
-export const MOTION_EASE = [0.22, 1, 0.36, 1] as const;
-export const MOTION_SPRING = { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 } as const;
+export const MOTION_DURATION = { fast: 0.24, base: 0.38, exit: 0.24, slow: 0.5 } as const;
+export const MOTION_EASE = [0.22, 0.61, 0.36, 1] as const;
+export const MOTION_SPRING = { type: 'spring', stiffness: 280, damping: 32, mass: 0.9 } as const;
 ```
 
-- `pageVariants`: entrada de página (`opacity: 0, y: 8` → `opacity: 1, y: 0`) con `staggerChildren: 0.04` y `delayChildren: 0.02`.
-- `sectionVariants`: entrada de sección (`opacity: 0, y: 6` → `opacity: 1, y: 0`).
+- `pageVariants`: entrada de página (`opacity: 0, y: 10` → `opacity: 1, y: 0`) con `staggerChildren: 0.06` y `delayChildren: 0.03`.
+- `sectionVariants`: entrada de sección (`opacity: 0, y: 8` → `opacity: 1, y: 0`).
 
 ### 3.3 Primitivas compartidas
 
@@ -109,25 +109,25 @@ En `frontend/src/components/motion/`:
 ### 4.5 Gráficos del Dashboard
 
 - `useChartAnimation(key)` ya no usa `sessionStorage`: devuelve `true` en cada montaje y al cambiar la firma de datos, y pasa a `false` tras `CHART_ANIMATION_DURATION + 100` ms. Con reduced motion siempre es `false`.
-- `CHART_ANIMATION_DURATION` = 500 ms (rango 450–600 ms), `animationEasing="ease-out"`.
+- `CHART_ANIMATION_DURATION` = 600 ms, `animationEasing="ease-out"`.
 - `Charts.tsx` calcula una firma estable de datos (`JSON.stringify(data)`) y la incorpora al `key` del hook, de modo que la animación se repite al cambiar de carrera, al reabrir el acordeón o tras una mutación que renueve datos, sin agregar refetchs.
 
 ### 4.6 Snackbar
 
-- `notification.store.ts`: las notificaciones tienen `exiting?: boolean`; `removeNotification` marca `exiting` y elimina la notificación tras `NOTIFICATION_EXIT_MS = 160` ms. El auto-cierre llama a `removeNotification` en lugar de filtrar de inmediato. Las firmas públicas y duraciones de auto-cierre no cambian.
+- `notification.store.ts`: las notificaciones tienen `exiting?: boolean`; `removeNotification` marca `exiting` y elimina la notificación tras `NOTIFICATION_EXIT_MS = 240` ms. El auto-cierre llama a `removeNotification` en lugar de filtrar de inmediato. Las firmas públicas y duraciones de auto-cierre no cambian.
 - `Snackbar.tsx`: cada notificación es un `motion.div` con layout; anima entrada y, cuando `exiting`, sale deslizándose y desvaneciéndose. Durante la salida el ítem tiene `pointer-events-none`. Se conservan `aria-live`, roles y posicionamiento `aboveStickyBar`.
 
 ### 4.7 Acordeones, árboles y sidebar
 
 - `Accordion`: el contenido permanece montado y anima `height` (`0` ↔ `auto`) y `opacity` con `MOTION_DURATION.slow`/`MOTION_EASE`; el chevron rota con spring. Se conservan `aria-expanded`, `aria-controls`, `aria-hidden` e `inert`. `PlanEstudiosTree` y `ProgresoTree` heredan la animación, incluidos «Expandir todo»/«Contraer todo».
-- Sidebar de escritorio: `motion.aside` anima ancho (80 ↔ 224 px) con tween de 300 ms y la misma curva que el margen del `<main>` (`cubic-bezier(0.22, 1, 0.36, 1)`), para que queden sincronizados. Las etiquetas usan `AnimatePresence` + `motion.span` (fade y ancho) para no saltar.
+- Sidebar de escritorio: `motion.aside` anima ancho (80 ↔ 224 px) con tween de 500 ms y la misma curva que el margen del `<main>` (`cubic-bezier(0.22, 0.61, 0.36, 1)`), para que queden sincronizados. Las etiquetas usan `AnimatePresence` + `motion.span` (fade y ancho) para no saltar.
 - Drawer móvil: `motion.aside` anima `x` (`-100%` ↔ `0`); overlay con `AnimatePresence` y fade. Se conserva el bloqueo de scroll, foco atrapado/restaurado y cierre por Escape.
 - `TrayectoriaPage` y `ArbolTrayectoria` no se modifican.
 
 ### 4.8 Errores de formulario
 
 - `FieldError`: `AnimatePresence initial={false}` con `motion.p` (`opacity`, `y`, `height`) y `role="alert"`; acepta `className` y mantiene el `id` usado por `aria-describedby`.
-- `useFieldErrorShake(error, controlRef)`: dispara `{ x: [0, -4, 4, -4, 2, 0] }` durante 180 ms solo cuando el error pasa de ausente a presente y el control no está enfocado; con reduced motion no sacude. El borde rojo se transiciona por las clases de error existentes.
+- `useFieldErrorShake(error, controlRef)`: dispara `{ x: [0, -4, 4, -4, 2, 0] }` durante 220 ms solo cuando el error pasa de ausente a presente y el control no está enfocado; con reduced motion no sacude. El borde rojo se transiciona por las clases de error existentes.
 - Se integra en `Input`, `PasswordInput`, `Select` y en el campo nota de `EditarProgresoModal`. Los errores que aparecen por envío o blur sacuden; los que cambian mientras se escribe con el campo enfocado solo muestran el mensaje.
 
 ## 5. Archivos principales
