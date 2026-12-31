@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { motion } from 'motion/react';
-import { MOTION_EASE } from '../lib/motion';
+import { AnimatePresence, motion } from 'motion/react';
+import { MOTION_DURATION, MOTION_EASE } from '../lib/motion';
 import { Icon, type IconName } from '../components/ui/Icon';
 import { CarreraSelector } from '../components/layout/CarreraSelector';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -137,7 +137,18 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                 )}
             >
                 <Icon name={item.icon} className="h-5 w-5 shrink-0" />
-                {!collapsed && <span className="truncate">{item.label}</span>}
+                <AnimatePresence initial={false}>
+                    {!collapsed && (
+                        <motion.span
+                            initial={{ opacity: 0, width: 0 }}
+                            animate={{ opacity: 1, width: 'auto' }}
+                            exit={{ opacity: 0, width: 0 }}
+                            className="overflow-hidden whitespace-nowrap"
+                        >
+                            {item.label}
+                        </motion.span>
+                    )}
+                </AnimatePresence>
             </Link>
         );
     };
@@ -159,28 +170,27 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                     collapsed ? 'justify-center gap-1 px-2' : 'justify-between px-4',
                 )}
             >
-                {collapsed ? (
-                    <Link
-                        to="/dashboard"
-                        aria-label="Seguimiento Universitario — Ir al inicio"
-                        title="Seguimiento Universitario"
-                        onClick={() => setMobileOpen(false)}
-                        className="rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
-                    >
-                        {monograma}
-                    </Link>
-                ) : (
-                    <Link
-                        to="/dashboard"
-                        onClick={() => setMobileOpen(false)}
-                        className="flex min-w-0 items-center gap-2 rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
-                    >
-                        {monograma}
-                        <span className="truncate text-sm font-semibold leading-tight text-text-default">
-                            Seguimiento Universitario
-                        </span>
-                    </Link>
-                )}
+                <Link
+                    to="/dashboard"
+                    aria-label={collapsed ? 'Seguimiento Universitario — Ir al inicio' : undefined}
+                    title={collapsed ? 'Seguimiento Universitario' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className="flex min-w-0 items-center gap-2 rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
+                >
+                    {monograma}
+                    <AnimatePresence initial={false}>
+                        {!collapsed && (
+                            <motion.span
+                                initial={{ opacity: 0, width: 0 }}
+                                animate={{ opacity: 1, width: 'auto' }}
+                                exit={{ opacity: 0, width: 0 }}
+                                className="overflow-hidden whitespace-nowrap text-sm font-semibold leading-tight text-text-default"
+                            >
+                                Seguimiento Universitario
+                            </motion.span>
+                        )}
+                    </AnimatePresence>
+                </Link>
                 <button
                     type="button"
                     onClick={toggle}
@@ -209,20 +219,29 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
             </nav>
 
             <div className="border-t border-hairline-subtle p-3">
-                {!collapsed && usuario && (
-                    <div className="mb-3 flex items-center gap-3 px-1">
-                        <div
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-sm font-semibold text-accent-text"
-                            aria-hidden="true"
+                <AnimatePresence initial={false}>
+                    {!collapsed && usuario && (
+                        <motion.div
+                            initial={{ opacity: 0, width: 0 }}
+                            animate={{ opacity: 1, width: 'auto' }}
+                            exit={{ opacity: 0, width: 0 }}
+                            className="mb-3 overflow-hidden"
                         >
-                            {iniciales(usuario.nombre)}
-                        </div>
-                        <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-text-default">{usuario.nombre}</p>
-                            <p className="truncate text-xs text-text-muted">{usuario.email}</p>
-                        </div>
-                    </div>
-                )}
+                            <div className="flex items-center gap-3 px-1">
+                                <div
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-primary/15 text-sm font-semibold text-accent-text"
+                                    aria-hidden="true"
+                                >
+                                    {iniciales(usuario.nombre)}
+                                </div>
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium text-text-default">{usuario.nombre}</p>
+                                    <p className="truncate text-xs text-text-muted">{usuario.email}</p>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
                 <Button
                     type="button"
                     variant="danger"
@@ -232,7 +251,18 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                     className="w-full"
                 >
                     <Icon name="close" className="h-4 w-4 shrink-0" />
-                    {!collapsed && 'Cerrar sesión'}
+                    <AnimatePresence initial={false}>
+                        {!collapsed && (
+                            <motion.span
+                                initial={{ opacity: 0, width: 0 }}
+                                animate={{ opacity: 1, width: 'auto' }}
+                                exit={{ opacity: 0, width: 0 }}
+                                className="overflow-hidden whitespace-nowrap"
+                            >
+                                Cerrar sesión
+                            </motion.span>
+                        )}
+                    </AnimatePresence>
                 </Button>
             </div>
         </>
@@ -248,39 +278,45 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
             </a>
 
             {/* Sidebar fijo en md+ */}
-            <aside
-                className={cn(
-                    'fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-hairline-subtle bg-bg-sidebar transition-[width] duration-300 md:flex',
-                    collapsed ? 'w-20' : 'w-56',
-                )}
+            <motion.aside
+                initial={false}
+                animate={{ width: collapsed ? 80 : 224 }}
+                transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE }}
+                className="fixed inset-y-0 left-0 z-40 hidden flex-col overflow-hidden border-r border-hairline-subtle bg-bg-sidebar md:flex"
             >
                 {sidebarContent}
-            </aside>
+            </motion.aside>
 
             {/* Overlay móvil */}
-            {mobileOpen && (
-                <button
-                    type="button"
-                    className="fixed inset-0 z-40 cursor-pointer bg-black/60 md:hidden"
-                    aria-label="Cerrar menú de navegación"
-                    onClick={() => setMobileOpen(false)}
-                />
-            )}
+            <AnimatePresence>
+                {mobileOpen && (
+                    <motion.button
+                        type="button"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: MOTION_DURATION.exit, ease: MOTION_EASE }}
+                        className="fixed inset-0 z-40 cursor-pointer bg-black/60 md:hidden"
+                        aria-label="Cerrar menú de navegación"
+                        onClick={() => setMobileOpen(false)}
+                    />
+                )}
+            </AnimatePresence>
 
             {/* Sidebar overlay en móvil */}
-            <aside
+            <motion.aside
                 ref={mobileAsideRef}
                 id="sidebar-movil"
                 aria-label="Navegación principal"
                 inert={!mobileOpen}
-                className={cn(
-                    'fixed inset-y-0 left-0 z-50 flex w-56 flex-col border-r border-hairline-subtle bg-bg-sidebar transition-transform duration-300 overscroll-contain md:hidden',
-                    mobileOpen ? 'translate-x-0' : '-translate-x-full',
-                )}
+                initial={false}
+                animate={{ x: mobileOpen ? 0 : '-100%' }}
+                transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE }}
+                className="fixed inset-y-0 left-0 z-50 flex w-56 flex-col border-r border-hairline-subtle bg-bg-sidebar overscroll-contain md:hidden"
                 style={{ paddingLeft: 'env(safe-area-inset-left)' }}
             >
                 {sidebarContent}
-            </aside>
+            </motion.aside>
 
             {/* Barra superior móvil: muestra la sección actual */}
             <div
@@ -311,7 +347,7 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                 id="contenido-principal"
                 tabIndex={-1}
                 className={cn(
-                    'min-w-0 flex-1 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] transition-[margin] duration-300 focus:outline-none sm:px-6 md:pt-8 lg:px-8 md:transition-none',
+                    'min-w-0 flex-1 px-4 pb-8 pt-[calc(5rem+env(safe-area-inset-top))] transition-[margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none sm:px-6 md:pt-8 md:transition-[margin] lg:px-8',
                     collapsed ? 'md:ml-20' : 'md:ml-56',
                 )}
             >

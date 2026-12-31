@@ -1,5 +1,7 @@
 import { forwardRef, useState, useEffect, useId } from 'react';
+import { motion } from 'motion/react';
 import { cn } from '../../utils/cn';
+import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING } from '../../lib/motion';
 
 interface AccordionProps {
     title: string;
@@ -49,29 +51,31 @@ export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
                     aria-controls={contentId}
                 >
                     <span className="text-sm font-semibold text-text-default">{title}</span>
-                    <svg
-                        className={cn('w-5 h-5 text-text-muted transition-transform', isOpen && 'rotate-180')}
+                    <motion.svg
+                        className="w-5 h-5 text-text-muted"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
                         aria-hidden="true"
+                        animate={{ rotate: isOpen ? 180 : 0 }}
+                        transition={MOTION_SPRING}
                     >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    </motion.svg>
                 </button>
-                <div
+                <motion.div
                     id={contentId}
                     aria-hidden={isOpen ? undefined : true}
                     inert={isOpen ? undefined : true}
-                    className={cn(
-                        'grid transition-[grid-template-rows,opacity] duration-300',
-                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-                    )}
+                    initial={false}
+                    animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
+                    transition={{ duration: MOTION_DURATION.slow, ease: MOTION_EASE }}
+                    style={{ overflow: 'hidden' }}
                 >
                     <div className="min-h-0 overflow-hidden">
                         <div className="p-4">{children}</div>
                     </div>
-                </div>
+                </motion.div>
             </div>
         );
     },
