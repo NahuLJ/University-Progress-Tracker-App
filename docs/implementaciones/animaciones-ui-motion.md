@@ -1,6 +1,6 @@
 # Animaciones UI con Motion
 
-> **Estado:** En implementación (Tasks 1–6 completas; Tasks 7–12 pendientes). Este documento describe el diseño acordado y sirve como guía de implementación y QA; actualizar el estado cuando el resto de las tareas esté implementado.
+> **Estado:** En implementación (Tasks 1–9 completas; Tasks 10–12 pendientes). Este documento describe el diseño acordado y sirve como guía de implementación y QA; actualizar el estado cuando el resto de las tareas esté implementado.
 > **Objetivo:** incorporar animaciones de retroalimentación con `motion` en todas las páginas del frontend para las diez situaciones de interacción definidas, manteniendo accesibilidad, rendimiento y la estética sobria del rediseño «expediente académico vivo».
 
 ## 1. Alcance
@@ -190,15 +190,15 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
   - `AnimatePresence` + `motion` en `DropdownMenu`, `Select`, `CarreraSelector` (normal/colapsado) y `Modal`/`ConfirmDialog`.
   - `Modal` sin `return null` temprano, guards `if (!isOpen) return;` en efectos y `pointer-events-none` durante el exit.
 
-- [ ] **Task 7 — Checkboxes animados en toda la app**
+- [x] **Task 7 — Checkboxes animados en toda la app**
   - Crear `frontend/src/components/ui/Checkbox.tsx` con tick SVG animado (`pathLength`), input real accesible y `whileTap`.
   - Reemplazar checkboxes en `ActividadCreditoRow`, `CreditosEditor` (2) y `CreditosCatalogoCategoriasTab`; conservar 44 px y estados deshabilitados sin animación.
 
-- [ ] **Task 8 — Gráficos del Dashboard siempre animados**
+- [x] **Task 8 — Gráficos del Dashboard siempre animados**
   - `useChartAnimation`: quitar `sessionStorage`, duración 500 ms, animar en cada montaje/cambio de `key` y respetar reduced motion.
   - `Charts.tsx`: `key` del hook con firma `JSON.stringify(data)` para los tres gráficos; sin refetch adicional.
 
-- [ ] **Task 9 — Snackbar con entrada y salida animadas**
+- [x] **Task 9 — Snackbar con entrada y salida animadas**
   - `notification.store.ts`: flag `exiting`, salida de 160 ms y auto-cierre vía `removeNotification`.
   - `Snackbar.tsx`: `motion.div` con layout, entrada y salida, `pointer-events-none` al salir; conservar `aria-live` y roles.
 

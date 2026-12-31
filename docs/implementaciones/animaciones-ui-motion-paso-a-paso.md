@@ -418,7 +418,7 @@ export function Checkbox(props: CheckboxProps): JSX.Element;
 ```
 (El `onChange`, `disabled`, `aria-label`, `aria-describedby`, `name`, `value` se pasan al `<input type="checkbox">`).
 
-- [ ] **Step 1: Crear `Checkbox.tsx`**
+- [x] **Step 1: Crear `Checkbox.tsx`**
 
 Renderizar un `<span className={cn('relative inline-flex shrink-0 items-center justify-center', className)}>` con:
 - `<input type="checkbox" ... className="peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />` (mantener props y `disabled`).
@@ -427,22 +427,22 @@ Renderizar un `<span className={cn('relative inline-flex shrink-0 items-center j
 - El estado deshabilitado conserva `opacity` reducida y sin hover.
 No introducir estado local para `checked`; usar siempre la prop controlada.
 
-- [ ] **Step 2: Reemplazar los cuatro checkboxes existentes**
+- [x] **Step 2: Reemplazar los cuatro checkboxes existentes**
 
 - `ActividadCreditoRow.tsx`: reemplazar el `<span>` con `<input>` + `<span>` visual actual por `<Checkbox checked={actividad.completada} onChange={toggle} disabled={!puedeCompletar || pendiente} aria-label={etiquetaCheckbox} aria-describedby={...} className="mt-0.5 h-11 w-11" />`. Conservar el layout `flex items-start gap-2.5`, la etiqueta `<label>` contenedora y el área táctil 44 px (`h-11 w-11`).
 - `CreditosEditor.tsx`: reemplazar los dos `<input type="checkbox" className="text-status-celeste">` (lista de requisitos de actividad y de selección) por `<Checkbox ... className="h-5 w-5" />` con los mismos `checked`/`onChange`.
 - `CreditosCatalogoCategoriasTab.tsx`: reemplazar el `input type="checkbox"` del modal de restauración por `<Checkbox ... className="mt-0.5 h-5 w-5" />`, conservando `checked={restaurarActividades}`, `onChange` y el texto del label.
 
-- [ ] **Step 3: Verificar lint/build**
+- [x] **Step 3: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 4: QA manual**
+- [x] **Step 4: QA manual**
 
 En `/creditos` marcar/desmarcar actividades (incluidas deshabilitadas por requisitos): tick se dibuja y hay feedback de escala; en admin editar créditos y restaurar categoría: todos los checkboxes animan. Probar teclado (Tab/Space) y lector (`aria-label`), foco visible y área táctil 44 px en móvil.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/components/ui/Checkbox.tsx frontend/src/components/creditos/ActividadCreditoRow.tsx frontend/src/components/admin/CreditosEditor.tsx frontend/src/components/admin/CreditosCatalogoCategoriasTab.tsx
@@ -461,7 +461,7 @@ git commit -m "feat(frontend): add animated checkbox component"
 - Consumes: `usePrefersReducedMotion` existente, `CHART_ANIMATION_DURATION`.
 - Produces: `useChartAnimation(key: string): boolean` que devuelve `true` en cada montaje y al cambiar `key`, y `false` tras `CHART_ANIMATION_DURATION + 100` ms o con reduced motion.
 
-- [ ] **Step 1: Quitar `sessionStorage` de `useChartAnimation`**
+- [x] **Step 1: Quitar `sessionStorage` de `useChartAnimation`**
 
 Eliminar `PREFIX` y todo uso de `window.sessionStorage`. Ajustar `CHART_ANIMATION_DURATION` a `500` (rango acordado 450–600 ms). Implementación:
 ```ts
@@ -478,7 +478,7 @@ export function useChartAnimation(key: string): boolean {
 ```
 No tocar el resto de la lógica de Recharts.
 
-- [ ] **Step 2: Clave de animación dependiente de los datos en `Charts.tsx`**
+- [x] **Step 2: Clave de animación dependiente de los datos en `Charts.tsx`**
 
 En `MateriasPorEstadoChart`, `NotasDistribucionChart` y `ProgresoPorAnioChart`, construir una firma estable de datos (por ejemplo `JSON.stringify(data)` o map de campos numéricos) y pasarla al hook:
 ```ts
@@ -487,19 +487,19 @@ const animar = useChartAnimation(`anio-${animacionKey}-${datosKey}`);
 ```
 Aplicar el equivalente a los otros dos gráficos (`estado-...`, `notas-...`). Mantener `isAnimationActive={animar}`, `animationDuration={CHART_ANIMATION_DURATION}` y `animationEasing="ease-out"`; en el gráfico circular/línea existente usar las mismas props de animación que ya tenga. No agregar `queryClient.invalidateQueries` ni nuevas queries: la firma solo reacciona a los datos que ya recibe la prop.
 
-- [ ] **Step 3: Verificar lint/build**
+- [x] **Step 3: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 4: QA manual**
+- [x] **Step 4: QA manual**
 
 - Abrir «Avance por año» y «Análisis» en Dashboard: cada gráfico anima al montar; cerrar y reabrir el acordeón: anima de nuevo aunque no haya datos nuevos.
 - Cambiar de carrera y volver: anima; navegar fuera y volver a Dashboard: anima.
 - Dejar Dashboard abierto y esperar: no hay re-animación ni refetch en Network sin una acción que cambie datos. Tras una mutación que invalide datos (por ejemplo marcar una materia), el gráfico anima cuando cambian sus datos.
 - Con reduced motion los gráficos se muestran sin animación.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/hooks/useChartAnimation.ts frontend/src/components/dashboard/Charts.tsx
@@ -518,7 +518,7 @@ git commit -m "feat(frontend): replay chart animations on mount and data change"
 - Consumes: `motion`, `MOTION_DURATION`, `MOTION_EASE` (Task 1).
 - Produces: `Notification` interna con `exiting?: boolean`; `removeNotification(id)` marca `exiting` y elimina tras `NOTIFICATION_EXIT_MS = 160` ms; `addNotification` usa el mismo camino para el auto-cierre.
 
-- [ ] **Step 1: Ciclo de salida en `notification.store.ts`**
+- [x] **Step 1: Ciclo de salida en `notification.store.ts`**
 
 - Agregar `exiting?: boolean` al tipo interno `Notification`.
 - En `create`, usar también `get`:
@@ -526,7 +526,7 @@ git commit -m "feat(frontend): replay chart animations on mount and data change"
   - `addNotification`: al vencer `duration`, llamar a `get().removeNotification(id)` en lugar de filtrar de inmediato.
 - Mantener las firmas públicas (`addNotification`, `removeNotification`, `NotificationOptions`) y los tiempos de auto-cierre actuales (3000/5000/6000 ms).
 
-- [ ] **Step 2: Animar entrada/salida en `Snackbar.tsx`**
+- [x] **Step 2: Animar entrada/salida en `Snackbar.tsx`**
 
 - Mantener `aria-live="polite"`, `aria-atomic="false"`, roles `alert`/`status`, botones y clases de color.
 - Convertir cada notificación en `motion.div` con `layout` y:
@@ -542,16 +542,16 @@ transition={{ duration: n.exiting ? MOTION_DURATION.exit : MOTION_DURATION.base,
 - Mientras `n.exiting`, aplicar `pointer-events-none` al ítem y deshabilitar visualmente sus botones (el clic ya no debe disparar acciones durante la salida). El contenedor mantiene `pointer-events-none` y cada ítem `pointer-events-auto`.
 - No cambiar la posición `aboveStickyBar` (`bottom-24` vs `bottom-4 sm:bottom-6`).
 
-- [ ] **Step 3: Verificar lint/build**
+- [x] **Step 3: Verificar lint/build**
 
 Run: `cd frontend && npm run lint && npm run build`
 Expected: sin errores.
 
-- [ ] **Step 4: QA manual**
+- [x] **Step 4: QA manual**
 
 Disparar snackbars de éxito/error/info (por ejemplo guardar/eliminar en admin o planificación): entrada animada y salida animada al vencer el tiempo o al pulsar cerrar/acción. Con varias notificaciones, el reacomodo es suave; el contenedor no bloquea clics; `aria-live` sigue anunciando. Verificar que «Deshacer» ejecuta la acción antes de la salida.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add frontend/src/store/notification.store.ts frontend/src/components/ui/Snackbar.tsx
