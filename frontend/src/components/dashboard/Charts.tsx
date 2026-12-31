@@ -148,7 +148,8 @@ export function MateriasPorEstadoChart({
     data: Array<{ estado: EstadoMateria; cantidad: number }>;
 } & ChartProps) {
     const { containerRef, hovered, onMouseMove, onMouseLeave } = usePieTooltip(data, 44, 72);
-    const animar = useChartAnimation(`estado-${animacionKey}`);
+    const datosKey = JSON.stringify(data);
+    const animar = useChartAnimation(`estado-${animacionKey}-${datosKey}`);
 
     if (!data || data.length === 0) {
         return (
@@ -240,7 +241,8 @@ export function NotasDistribucionChart({
     data: NotasDistribucion | undefined;
 } & ChartProps) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
-    const animar = useChartAnimation(`notas-${animacionKey}`);
+    const datosKey = JSON.stringify(data);
+    const animar = useChartAnimation(`notas-${animacionKey}-${datosKey}`);
 
     return (
         <Card title="Distribución de notas" subtitle="Notas de materias aprobadas">
@@ -313,7 +315,8 @@ export function ProgresoPorAnioChart({
     embedded?: boolean;
 } & ChartProps) {
     const { pos, onMouseMove, onMouseLeave } = useTooltipPosition();
-    const animar = useChartAnimation(`anio-${animacionKey}`);
+    const datosKey = JSON.stringify(data);
+    const animar = useChartAnimation(`anio-${animacionKey}-${datosKey}`);
 
     const anioTick = ({ x, y, payload }: any) => {
         const totalDelAnio = data.find((d) => d.anio === payload.value);
