@@ -443,7 +443,7 @@ export function ProgresoPorAnioChart({
     );
 }
 
-const SKELETON_BLOCK = 'bg-bg-surface-secondary rounded motion-safe:animate-pulse';
+const SKELETON_BLOCK = 'bg-bg-surface-secondary rounded animate-pulse';
 
 export function EstadisticasSkeleton() {
     return (

@@ -28,24 +28,26 @@ También se animan `Modal` (apertura/cierre), la transición de ruta al montar c
 | D2 | Centralizar tokens y primitivas para aplicar las animaciones en todas las páginas sin duplicar lógica por pantalla. |
 | D3 | Estilo expresivo pero sobrio: fade + desplazamientos cortos (4–10 px), duraciones 240–500 ms con easing suave, springs suaves sin rebotes bruscos, stagger de 60 ms. |
 | D4 | La animación de carga se reproduce en cada montaje/navegación aunque los datos vengan de caché; skeleton → contenido se anima al resolver la carga. |
-| D5 | En filtros solo hay animación de entrada con fade/rise (~140 ms); no se animan ítems salientes ni reacomodos de layout. |
+| D5 | En filtros solo hay animación de entrada con fade/rise (~240 ms); no se animan ítems salientes ni reacomodos de layout. |
 | D6 | Tabs y `SegmentedControl` animan el indicador/píldora activa y la transición del panel. |
 | D7 | `DropdownMenu`, `Select`, `CarreraSelector` y `Modal` tienen apertura y cierre animados. |
 | D8 | Todos los checkboxes animan la marca al marcar/desmarcar; los deshabilitados no animan. |
 | D9 | Los gráficos animan en cada montaje y cuando cambian los datos; se elimina la restricción de una sola animación por sesión (`sessionStorage`). No se agregan refetchs ni queries nuevas. |
 | D10 | El Snackbar anima entrada y salida conservando `aria-live`, roles y acciones. |
 | D11 | Todos los plegables usan `Accordion` o heredan su animación; el sidebar de escritorio y el drawer móvil se animan con etiquetas que no saltan. |
-| D12 | Los errores de formulario animan mensaje, borde rojo y un sacudón horizontal corto (~4 px, ~180 ms) solo cuando el error aparece por envío o blur, no mientras se escribe. |
+| D12 | Los errores de formulario animan mensaje, borde rojo y un sacudón horizontal corto (~4 px, ~220 ms) solo cuando el error aparece por envío o blur, no mientras se escribe. |
 | D13 | La transición de ruta es un fade/rise corto al montar el contenido; no hay animación de salida que demore la navegación. |
-| D14 | Se respeta `prefers-reduced-motion`: sin desplazamientos, sacudones ni animación de gráficos; el contenido sigue visible y funcional. |
+| D14 | Por decisión explícita del usuario (2026-12-30), la app no sigue `prefers-reduced-motion`: usa `MotionConfig reducedMotion="never"`, sin chequeos de reduced motion en componentes ni regla CSS global que anule transiciones. Las animaciones se ven aunque Windows tenga desactivados los «Efectos de animación» (`ClientAreaAnimation = False`). |
 | D15 | No se agrega infraestructura de tests (Vitest/Testing Library). La verificación es `npm run lint`, `npm run build` y QA manual guiada. |
 
 ## 3. Arquitectura
 
 ### 3.1 Configuración global
 
-- `frontend/src/App.tsx`: envolver el contenido de la aplicación con `<MotionConfig reducedMotion="user">` para que `motion` respete la preferencia del sistema.
-- `frontend/src/index.css`: se conserva la regla global de `prefers-reduced-motion` existente.
+- `frontend/src/App.tsx`: envolver el contenido de la aplicación con `<MotionConfig reducedMotion="never">` para que las animaciones de `motion` se reproduzcan siempre, sin depender de `prefers-reduced-motion` del sistema.
+- `frontend/src/index.css`: se eliminó la regla global `@media (prefers-reduced-motion: reduce)` para que también se vean las transiciones CSS.
+- `frontend/src/hooks/usePrefersReducedMotion.ts`: eliminado (ya no se usa).
+- `Skeleton` y los skeletons de `Charts` usan `animate-pulse` (sin prefijo `motion-safe:`).
 - Dependencia nueva: `motion@^15.0.4` en `frontend/package.json`.
 
 ### 3.2 Tokens
@@ -69,7 +71,7 @@ En `frontend/src/components/motion/`:
 |---|---|
 | `PageReveal` | Envuelve el retorno no-skeleton de cada página; dispara el fade/rise y el stagger de sus `RevealSection`. Se remonta al pasar de skeleton a contenido, por lo que anima también con datos en caché. |
 | `RevealSection` | Bloque de primer nivel dentro de `PageReveal`; hereda la animación y el stagger por variantes. No debe quedar dentro de un `motion` con `animate` explícito (`FilterReveal`/`ViewTransition`) porque pierde la propagación. |
-| `FilterReveal` | Re-anima resultados ante cambios de `triggerKey` con `useAnimationControls` y `useReducedMotion`, sin remontar children (preserva foco, estado de árboles y acordeones). |
+| `FilterReveal` | Re-anima resultados ante cambios de `triggerKey` con `useAnimationControls`, sin remontar children (preserva foco, estado de árboles y acordeones). |
 | `ViewTransition` | Transición direccional entre vistas/tabs con `AnimatePresence mode="wait"` e `initial={false}`; recibe `viewKey` y un `order` opcional para decidir la dirección. |
 
 ### 3.4 Patrón de carga por página
@@ -108,7 +110,7 @@ En `frontend/src/components/motion/`:
 
 ### 4.5 Gráficos del Dashboard
 
-- `useChartAnimation(key)` ya no usa `sessionStorage`: devuelve `true` en cada montaje y al cambiar la firma de datos, y pasa a `false` tras `CHART_ANIMATION_DURATION + 100` ms. Con reduced motion siempre es `false`.
+- `useChartAnimation(key)` ya no usa `sessionStorage`: devuelve `true` en cada montaje y al cambiar la firma de datos, y pasa a `false` tras `CHART_ANIMATION_DURATION + 100` ms.
 - `CHART_ANIMATION_DURATION` = 600 ms, `animationEasing="ease-out"`.
 - `Charts.tsx` calcula una firma estable de datos (`JSON.stringify(data)`) y la incorpora al `key` del hook, de modo que la animación se repite al cambiar de carrera, al reabrir el acordeón o tras una mutación que renueve datos, sin agregar refetchs.
 
@@ -127,7 +129,7 @@ En `frontend/src/components/motion/`:
 ### 4.8 Errores de formulario
 
 - `FieldError`: `AnimatePresence initial={false}` con `motion.p` (`opacity`, `y`, `height`) y `role="alert"`; acepta `className` y mantiene el `id` usado por `aria-describedby`.
-- `useFieldErrorShake(error, controlRef)`: dispara `{ x: [0, -4, 4, -4, 2, 0] }` durante 220 ms solo cuando el error pasa de ausente a presente y el control no está enfocado; con reduced motion no sacude. El borde rojo se transiciona por las clases de error existentes.
+- `useFieldErrorShake(error, controlRef)`: dispara `{ x: [0, -4, 4, -4, 2, 0] }` durante 220 ms solo cuando el error pasa de ausente a presente y el control no está enfocado. El borde rojo se transiciona por las clases de error existentes.
 - Se integra en `Input`, `PasswordInput`, `Select` y en el campo nota de `EditarProgresoModal`. Los errores que aparecen por envío o blur sacuden; los que cambian mientras se escribe con el campo enfocado solo muestran el mensaje.
 
 ## 5. Archivos principales
@@ -157,7 +159,7 @@ No hay tests automatizados nuevos (decisión D15).
 7. **Snackbar**: entrada animada al aparecer y salida animada por auto-cierre, cierre o acción; «Deshacer» ejecuta la acción antes de salir y no bloquea clics.
 8. **Árboles/sidebar**: acordeones, `PlanEstudiosTree`, `ProgresoTree`, «Expandir todo»/«Contraer todo» y sidebar escritorio/móvil animan; etiquetas no saltan; `TrayectoriaPage` queda igual.
 9. **Errores de formulario**: en Login/Registro y formularios de Admin, Carreras, Materias, Usuarios, Créditos, `InscribirCarreraModal` y `EditarProgresoModal`, el mensaje aparece con fade/slide y el campo sacude al aparecer por envío/blur; al corregir mientras se escribe no sacude; `aria-invalid`/`aria-describedby` correctos.
-10. **Reduced motion**: con `prefers-reduced-motion: reduce` (DevTools → Rendering) no hay desplazamientos, sacudones ni animación de gráficos, y todo el contenido sigue visible y operativo.
+10. **Reduced motion del sistema**: con `prefers-reduced-motion: reduce` (DevTools → Rendering o Windows sin «Efectos de animación») las animaciones igual se reproducen: shake y despliegue del error, gráficos, pulses y transiciones CSS; la app no depende de esa preferencia.
 
 ## 7. Tareas de implementación (12)
 
@@ -167,7 +169,7 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
   - Instalar `motion@^15.0.4` en `frontend/package.json` y lockfile.
   - Crear `frontend/src/lib/motion.ts` (duraciones, easings, spring, variantes).
   - Crear `frontend/src/components/motion/{PageReveal,RevealSection,FilterReveal,ViewTransition}.tsx`.
-  - Envolver la app con `<MotionConfig reducedMotion="user">` en `App.tsx`.
+  - Envolver la app con `<MotionConfig reducedMotion="never">` en `App.tsx` (decisión D14 actualizada: animaciones siempre visibles).
 
 - [x] **Task 2 — Transición de ruta y carga del Dashboard**
   - `MainLayout`: fade del `<Outlet />` keyed por `location.pathname` (sin `AnimatePresence` de salida).
@@ -195,7 +197,7 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
   - Reemplazar checkboxes en `ActividadCreditoRow`, `CreditosEditor` (2) y `CreditosCatalogoCategoriasTab`; conservar 44 px y estados deshabilitados sin animación.
 
 - [x] **Task 8 — Gráficos del Dashboard siempre animados**
-  - `useChartAnimation`: quitar `sessionStorage`, duración 500 ms, animar en cada montaje/cambio de `key` y respetar reduced motion.
+  - `useChartAnimation`: quitar `sessionStorage`, duración 600 ms y animar en cada montaje/cambio de `key` (sin condicionar por reduced motion).
   - `Charts.tsx`: `key` del hook con firma `JSON.stringify(data)` para los tres gráficos; sin refetch adicional.
 
 - [x] **Task 9 — Snackbar con entrada y salida animadas**
@@ -209,7 +211,7 @@ Cada tarea cierra con `cd frontend && npm run lint && npm run build` (más QA ma
 
 - [x] **Task 11 — Errores de formulario animados**
   - Crear `FieldError.tsx` y `useFieldErrorShake.ts`.
-  - Integrar en `Input`, `PasswordInput`, `Select` y campo nota de `EditarProgresoModal`: fade/slide del mensaje, borde rojo y sacudón de ~4 px/180 ms solo al aparecer por envío/blur (nunca escribiendo con foco).
+  - Integrar en `Input`, `PasswordInput`, `Select` y campo nota de `EditarProgresoModal`: fade/slide del mensaje, borde rojo y sacudón de ~4 px/220 ms solo al aparecer por envío/blur (nunca escribiendo con foco).
 
 - [x] **Task 12 — Documentación y QA final**
   - Crear `docs/implementaciones/animaciones-ui-motion.md` (este documento).

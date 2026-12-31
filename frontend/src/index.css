@@ -32,14 +32,6 @@
         outline: 2px solid rgb(165, 180, 252);
         outline-offset: 2px;
     }
-    @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
-            animation-duration: 0.01ms !important;
-            animation-iteration-count: 1 !important;
-            transition-duration: 0.01ms !important;
-            scroll-behavior: auto !important;
-        }
-    }
     ::selection {
         background: rgba(79, 70, 229, 0.35);
         color: #ECE9E2;

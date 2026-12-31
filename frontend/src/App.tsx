@@ -18,7 +18,7 @@ const queryClient = new QueryClient({
 function App() {
     return (
         <QueryClientProvider client={queryClient}>
-            <MotionConfig reducedMotion="user">
+            <MotionConfig reducedMotion="never">
                 <ErrorBoundary>
                     <AuthProvider>
                         <RouterProvider router={router} />

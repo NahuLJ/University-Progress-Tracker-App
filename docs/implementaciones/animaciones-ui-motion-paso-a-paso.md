@@ -4,7 +4,7 @@
 
 **Goal:** Agregar animaciones de retroalimentación con `motion` en todas las páginas y componentes compartidos: carga de datos, filtros, tabs, menús, checkboxes, gráficos, snackbar, acordeones/árboles, sidebar y errores de formulario.
 
-**Architecture:** `motion` (React) centraliza tokens y primitivas de animación (`PageReveal`, `RevealSection`, `FilterReveal`, `ViewTransition`). Los componentes compartidos (`Tabs`, `SegmentedControl`, `DropdownMenu`, `Select`, `Modal`, `Checkbox`, `Accordion`, `Snackbar`, `Input`, etc.) concentran las animaciones para cubrir todas las pantallas sin duplicar lógica. Se respeta `prefers-reduced-motion` y no se agregan refetchs ni tests automatizados.
+**Architecture:** `motion` (React) centraliza tokens y primitivas de animación (`PageReveal`, `RevealSection`, `FilterReveal`, `ViewTransition`). Los componentes compartidos (`Tabs`, `SegmentedControl`, `DropdownMenu`, `Select`, `Modal`, `Checkbox`, `Accordion`, `Snackbar`, `Input`, etc.) concentran las animaciones para cubrir todas las pantallas sin duplicar lógica. No se respeta `prefers-reduced-motion` (decisión D14 actualizada 2026-12-30: animaciones siempre visibles) y no se agregan refetchs ni tests automatizados.
 
 **Tech Stack:** React 19, Vite 8, TypeScript 6, Tailwind CSS 3.4, `motion@^15.0.4`, Zustand 5, React Query 5, Recharts 3, oxlint.
 
@@ -25,7 +25,7 @@
 - **D11:** Árboles y sidebar: todos los plegables (`Accordion`, `PlanEstudiosTree`, `ProgresoTree`, años/cuatrimestres y «Expandir todo»/«Contraer todo») más sidebar de escritorio y drawer móvil. `TrayectoriaPage`/`ArbolTrayectoria` no cambian (no tienen colapso; su lienzo pan/zoom queda igual).
 - **D12:** Errores de formulario: mensaje con fade/slide, borde rojo animado y sacudón horizontal corto al aparecer por envío/blur; no sacudir mientras se escribe. Aplicar a `Input`, `PasswordInput`, `Select` y al campo nota de `EditarProgresoModal`.
 - **D13:** Transición de ruta: fade/rise corto al montar el contenido de cada página al navegar, sin animación de salida que demore la navegación.
-- **D14:** Respetar `prefers-reduced-motion` (sin desplazamientos/sacudones ni animación de gráficos; contenido siempre visible y funcional).
+- **D14:** Ignorar `prefers-reduced-motion`: la app usa `<MotionConfig reducedMotion="never">`, sin chequeos en hooks ni regla CSS global, para que las animaciones se vean siempre aunque Windows tenga desactivados los efectos de animación (decisión actualizada 2026-12-30).
 - **D15:** No agregar tests automatizados ni framework de tests. Verificación: `npm run lint`, `npm run build` y checklist manual por tarea.
 
 ## Global Constraints
@@ -41,7 +41,7 @@
 ## Review Focus
 
 1. **Foco y scroll durante salidas animadas** (`Modal`, `DropdownMenu`, `Snackbar`, drawer): el foco vuelve al disparador, no queda contenido interactivo fantasma durante el exit y el scroll se restaura una sola vez.
-2. **Reduced motion**: con `prefers-reduced-motion: reduce` no hay transforms/sacudones/animación de gráficos; contenido, modales y listas siguen operativos.
+2. **Reduced motion del sistema**: la app ignora `prefers-reduced-motion`; incluso con la preferencia activada las animaciones (transforms, sacudones, gráficos) se reproducen y el contenido, modales y listas siguen operativos.
 3. **Filtros que remontan listas**: la animación de resultados no debe remontar árboles/inputs ni perder foco del buscador o el estado de acordeones abiertos (`ProgresoTree`, `PlanEstudiosTree`, tablas).
 4. **Layout/overflow**: sidebar animado, acordeones con altura automática, paneles de tabs y `MapaCorrelativas` con bleed no deben generar scroll horizontal ni saltos de layout en 360/425/1440 px.
 5. **Sin refetch extra y replay correcto**: los gráficos animan al montar o cuando cambian sus datos, no por un refetch silencioso ni por abrir/cerrar un acordeón que no remonta datos; las páginas con caché sí animan en cada montaje.
@@ -96,10 +96,10 @@ export function RevealSection({ children, className }: { children: ReactNode; cl
 
 // FilterReveal.tsx
 export function FilterReveal({ children, className, triggerKey }: { children: ReactNode; className?: string; triggerKey: Key }): ReactElement;
-// Usa useAnimationControls + useReducedMotion. En cada cambio de triggerKey inicia
+// Usa useAnimationControls. En cada cambio de triggerKey inicia
 // { opacity: [0, 1], y: [5, 0] } con MOTION_DURATION.fast y MOTION_EASE.
 // NO cambia la key de React ni remonta children (preserva foco/estado).
-// Con reduced motion no inicia animación.
+// No consulta reduced motion: siempre anima.
 
 // ViewTransition.tsx
 export function ViewTransition({ children, viewKey, order, className }: { children: ReactNode; viewKey: string; order?: readonly string[]; className?: string }): ReactElement;
@@ -112,7 +112,7 @@ export function ViewTransition({ children, viewKey, order, className }: { childr
 
 - [x] **Step 4: Envolver la app con `MotionConfig`**
 
-En `App.tsx`, importar `MotionConfig` de `motion/react` y envolver el contenido de `QueryClientProvider` (dentro de `ErrorBoundary`/`AuthProvider`) con `<MotionConfig reducedMotion="user">...</MotionConfig>`.
+En `App.tsx`, importar `MotionConfig` de `motion/react` y envolver el contenido de `QueryClientProvider` (dentro de `ErrorBoundary`/`AuthProvider`) con `<MotionConfig reducedMotion="never">...</MotionConfig>`.
 
 - [x] **Step 5: Verificar**
 
@@ -169,7 +169,7 @@ Expected: sin errores.
 
 - [x] **Step 4: QA manual**
 
-Con backend/frontend dev: navegar entre Dashboard y otra página; el contenido entra con fade/rise y las secciones del Dashboard lo hacen escalonadas. Recargar Dashboard y comprobar que con caché/datos instantáneos la animación igual se reproduce. Con `prefers-reduced-motion: reduce` (DevTools → Rendering) no hay desplazamiento y el contenido aparece visible.
+Con backend/frontend dev: navegar entre Dashboard y otra página; el contenido entra con fade/rise y las secciones del Dashboard lo hacen escalonadas. Recargar Dashboard y comprobar que con caché/datos instantáneos la animación igual se reproduce. Con `prefers-reduced-motion: reduce` (DevTools → Rendering) la animación igual se reproduce y el contenido aparece visible.
 
 - [x] **Step 5: Commit**
 
@@ -458,22 +458,21 @@ git commit -m "feat(frontend): add animated checkbox component"
 - Modify: `frontend/src/components/dashboard/Charts.tsx`
 
 **Interfaces:**
-- Consumes: `usePrefersReducedMotion` existente, `CHART_ANIMATION_DURATION`.
-- Produces: `useChartAnimation(key: string): boolean` que devuelve `true` en cada montaje y al cambiar `key`, y `false` tras `CHART_ANIMATION_DURATION + 100` ms o con reduced motion.
+- Consumes: `CHART_ANIMATION_DURATION`.
+- Produces: `useChartAnimation(key: string): boolean` que devuelve `true` en cada montaje y al cambiar `key`, y `false` tras `CHART_ANIMATION_DURATION + 100` ms.
 
 - [x] **Step 1: Quitar `sessionStorage` de `useChartAnimation`**
 
-Eliminar `PREFIX` y todo uso de `window.sessionStorage`. Ajustar `CHART_ANIMATION_DURATION` a `500` (rango acordado 450–600 ms). Implementación:
+Eliminar `PREFIX` y todo uso de `window.sessionStorage`. Ajustar `CHART_ANIMATION_DURATION` a `600` (rango acordado 450–600 ms). Implementación:
 ```ts
 export function useChartAnimation(key: string): boolean {
-    const reduceMotion = usePrefersReducedMotion();
     const [animar, setAnimar] = useState(true);
     useEffect(() => {
         setAnimar(true);
         const timer = window.setTimeout(() => setAnimar(false), CHART_ANIMATION_DURATION + 100);
         return () => window.clearTimeout(timer);
     }, [key]);
-    return animar && !reduceMotion;
+    return animar;
 }
 ```
 No tocar el resto de la lógica de Recharts.
@@ -497,7 +496,7 @@ Expected: sin errores.
 - Abrir «Avance por año» y «Análisis» en Dashboard: cada gráfico anima al montar; cerrar y reabrir el acordeón: anima de nuevo aunque no haya datos nuevos.
 - Cambiar de carrera y volver: anima; navegar fuera y volver a Dashboard: anima.
 - Dejar Dashboard abierto y esperar: no hay re-animación ni refetch en Network sin una acción que cambie datos. Tras una mutación que invalide datos (por ejemplo marcar una materia), el gráfico anima cuando cambian sus datos.
-- Con reduced motion los gráficos se muestran sin animación.
+- Con `prefers-reduced-motion: reduce` los gráficos igual se animan.
 
 - [x] **Step 5: Commit**
 
@@ -628,7 +627,7 @@ git commit -m "feat(frontend): animate accordions, trees and sidebar collapse"
 - Modify: `frontend/src/components/progreso/EditarProgresoModal.tsx`
 
 **Interfaces:**
-- Consumes: `AnimatePresence`, `motion`, `useAnimationControls`, `useReducedMotion`, `MOTION_DURATION`, `MOTION_EASE` (Task 1).
+- Consumes: `AnimatePresence`, `motion`, `useAnimationControls`, `MOTION_DURATION`, `MOTION_EASE` (Task 1).
 - Produces:
 ```tsx
 import type { ReactElement, RefObject } from 'react';
@@ -648,16 +647,15 @@ export function useFieldErrorShake<T extends HTMLElement>(
     error: string | undefined,
     controlRef: RefObject<T | null>,
 ) {
-    const reduceMotion = useReducedMotion();
     const controls = useAnimationControls();
     const hadError = useRef(Boolean(error));
     useEffect(() => {
         const hasError = Boolean(error);
-        if (hasError && !hadError.current && document.activeElement !== controlRef.current && !reduceMotion) {
-            controls.start({ x: [0, -4, 4, -4, 2, 0] }, { duration: 0.18, ease: 'easeInOut' });
+        if (hasError && !hadError.current && document.activeElement !== controlRef.current) {
+            controls.start({ x: [0, -4, 4, -4, 2, 0] }, { duration: 0.22, ease: 'easeInOut' });
         }
         hadError.current = hasError;
-    }, [error, controls, controlRef, reduceMotion]);
+    }, [error, controls, controlRef]);
     return controls;
 }
 ```
@@ -682,7 +680,7 @@ Expected: sin errores.
 - [x] **Step 6: QA manual**
 
 - En Login/Registro (email/password), formularios de Admin (crear/editar carrera, materia, usuario, créditos), `InscribirCarreraModal` y `EditarProgresoModal`: enviar vacío/ inválido → mensaje aparece con fade/slide y el campo hace un sacudón corto; corregir mientras se escribe → sin sacudón; blur con error → sacudón; error desaparece suavemente al corregir.
-- Verificar borde rojo, `aria-invalid` y `aria-describedby`; con reduced motion no hay sacudón ni desplazamiento y el mensaje aparece visible.
+- Verificar borde rojo, `aria-invalid` y `aria-describedby`; con `prefers-reduced-motion: reduce` el sacudón y el despliegue igual se ven.
 
 - [x] **Step 7: Commit**
 
@@ -705,7 +703,7 @@ git commit -m "feat(frontend): animate form field errors"
 
 - [x] **Step 1: Documentar implementación**
 
-Crear `docs/implementaciones/animaciones-ui-motion.md` con: motivo, dependencia `motion@^15.0.4`, tokens de `frontend/src/lib/motion.ts`, primitivas `frontend/src/components/motion/`, componentes tocados, decisiones por situación (1–10), comportamiento con `prefers-reduced-motion`, que no hay tests automatizados y checklist manual. Agregar una fila en la tabla de documentación de `AGENTS.md`.
+Crear `docs/implementaciones/animaciones-ui-motion.md` con: motivo, dependencia `motion@^15.0.4`, tokens de `frontend/src/lib/motion.ts`, primitivas `frontend/src/components/motion/`, componentes tocados, decisiones por situación (1–10), decisión sobre `prefers-reduced-motion` (la app lo ignora), que no hay tests automatizados y checklist manual. Agregar una fila en la tabla de documentación de `AGENTS.md`.
 
 - [x] **Step 2: Verificación final**
 
@@ -724,7 +722,7 @@ Checklist manual final (todas las situaciones):
 9. Acordeones/árboles y sidebar escritorio/móvil animan; `TrayectoriaPage` sin cambios.
 10. Errores de formulario: mensaje/borde/sacudón al aparecer por envío/blur; sin sacudón al escribir.
 
-Además: reduced motion activado, móvil 360/425 px y escritorio 1440 px, teclado (Tab/Escape/flechas), foco visible y sin scroll horizontal.
+Además: móvil 360/425 px y escritorio 1440 px, teclado (Tab/Escape/flechas), foco visible y sin scroll horizontal; probar también con `prefers-reduced-motion: reduce` activado (las animaciones deben verse igual).
 
 - [x] **Step 3: Commit**
 

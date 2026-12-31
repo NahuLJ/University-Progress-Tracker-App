@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 /** Duración de la animación inicial de los gráficos (≤ 1200 ms). */
 export const CHART_ANIMATION_DURATION = 600;
@@ -9,7 +8,6 @@ export const CHART_ANIMATION_DURATION = 600;
  * mientras dura la animación inicial. Después queda en false hasta la próxima clave.
  */
 export function useChartAnimation(key: string): boolean {
-    const reduceMotion = usePrefersReducedMotion();
     const [animar, setAnimar] = useState(true);
     useEffect(() => {
         setAnimar(true);
@@ -19,5 +17,5 @@ export function useChartAnimation(key: string): boolean {
         );
         return () => window.clearTimeout(timer);
     }, [key]);
-    return animar && !reduceMotion;
+    return animar;
 }
