@@ -1,8 +1,16 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/auth.store';
 
+const envApiUrl = import.meta.env.VITE_API_URL;
+const baseURL =
+    !envApiUrl || envApiUrl === '/api'
+        ? window.location.protocol === 'app:'
+            ? 'http://localhost:3000/api'
+            : '/api'
+        : envApiUrl;
+
 const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || '/api',
+    baseURL,
     headers: { 'Content-Type': 'application/json' },
 });
 
