@@ -356,8 +356,10 @@ export function ProgresoPorAnioChart({
                 <ChartEmpty message="Sin datos de progreso por año" />
             ) : (
                 <div onMouseMove={onMouseMove} onMouseLeave={onMouseLeave} aria-hidden="true">
-                    <ResponsiveContainer width="100%" height={240}>
-                        <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <div className="overflow-x-auto">
+                        <div style={{ minWidth: Math.max(data.length * 96 + 40, 300) }}>
+                            <ResponsiveContainer width="100%" height={240}>
+                                <BarChart data={data} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                             <CartesianGrid stroke="rgba(180,190,204,0.10)" vertical={false} />
                             <XAxis
                                 dataKey="anio"
@@ -407,7 +409,9 @@ export function ProgresoPorAnioChart({
                                 animationEasing="ease-out"
                             />
                         </BarChart>
-                    </ResponsiveContainer>
+                            </ResponsiveContainer>
+                        </div>
+                    </div>
                     <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
                         <span className="flex items-center gap-1.5">
                             <span className="h-2.5 w-2.5 rounded-full bg-status-success" aria-hidden="true" />
