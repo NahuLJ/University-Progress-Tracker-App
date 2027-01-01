@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { MOTION_DURATION, MOTION_EASE } from '../lib/motion';
 import { AuthPreviewPanel } from '../components/auth/AuthPreviewPanel';
+import logoMark from '../assets/logo-mark.png';
 
 export function AuthLayout() {
     const location = useLocation();
@@ -10,15 +11,18 @@ export function AuthLayout() {
             <div className="flex w-full flex-col lg:h-full lg:w-[46%] lg:min-h-0">
                 <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8 lg:overflow-y-auto lg:px-12 lg:py-6">
                     <div className="w-full max-w-[420px]">
-                        <div className="mb-8 flex items-center gap-2">
-                            <span
+                        <div className="mb-8 flex items-center gap-2.5">
+                            <img
+                                src={logoMark}
+                                alt=""
                                 aria-hidden="true"
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-accent-primary font-serif text-sm font-semibold text-accent-foreground"
-                            >
-                                SU
-                            </span>
-                            <span className="text-sm font-semibold leading-tight text-text-default">
-                                Seguimiento Universitario
+                                className="h-10 w-10 shrink-0 rounded-control object-contain"
+                            />
+                            <span className="flex flex-col leading-tight">
+                                <span className="text-base font-semibold text-text-default">UniTrack</span>
+                                <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">
+                                    Seguimiento Universitario
+                                </span>
                             </span>
                         </div>
                         <motion.div

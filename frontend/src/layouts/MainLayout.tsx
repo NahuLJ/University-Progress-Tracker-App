@@ -11,6 +11,7 @@ import { useAuthStore } from '../store/auth.store';
 import { useSidebarStore } from '../store/sidebar.store';
 import { cn } from '../utils/cn';
 import { Button } from '../components/ui/Button';
+import logoMark from '../assets/logo-mark.png';
 
 interface NavItem {
     to: string;
@@ -154,12 +155,12 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
     };
 
     const monograma = (
-        <span
+        <img
+            src={logoMark}
+            alt=""
             aria-hidden="true"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control bg-accent-primary font-serif text-sm font-semibold text-accent-foreground"
-        >
-            SU
-        </span>
+            className="h-8 w-8 shrink-0 rounded-control object-contain"
+        />
     );
 
     const sidebarContent = (
@@ -172,8 +173,8 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
             >
                 <Link
                     to="/dashboard"
-                    aria-label={collapsed ? 'Seguimiento Universitario — Ir al inicio' : undefined}
-                    title={collapsed ? 'Seguimiento Universitario' : undefined}
+                    aria-label={collapsed ? 'UniTrack - Ir al inicio' : undefined}
+                    title={collapsed ? 'UniTrack - Seguimiento Universitario' : undefined}
                     onClick={() => setMobileOpen(false)}
                     className="flex min-w-0 items-center gap-2 rounded-control focus-visible:ring-2 focus-visible:ring-accent-text focus-visible:ring-offset-2 focus-visible:ring-offset-bg-page"
                 >
@@ -184,9 +185,12 @@ export function MainLayout({ bleed = false }: MainLayoutProps) {
                                 initial={{ opacity: 0, width: 0 }}
                                 animate={{ opacity: 1, width: 'auto' }}
                                 exit={{ opacity: 0, width: 0 }}
-                                className="overflow-hidden whitespace-nowrap text-sm font-semibold leading-tight text-text-default"
+                                className="overflow-hidden whitespace-nowrap leading-tight"
                             >
-                                Seguimiento Universitario
+                                <span className="block text-sm font-semibold text-text-default">UniTrack</span>
+                                <span className="block text-[10px] font-medium uppercase tracking-[0.12em] text-text-muted">
+                                    Seguimiento Universitario
+                                </span>
                             </motion.span>
                         )}
                     </AnimatePresence>

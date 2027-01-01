@@ -61,7 +61,7 @@ desktop/                      ← nuevo proyecto Electron
 
 Se agrega como un tercer paquete (junto a `backend/` y `frontend/`).
 
-> **Ícono:** se genera a partir del logo del frontend `frontend/src/assets/Gemini_Generated_Image_w44jfhw44jfhw44j.jpeg` (2048x2048). Ya quedó generado en `desktop/build/icon.ico` (con tamaños 16, 32, 48, 64, 128 y 256) y `desktop/build/icon.png` (1024x1024). Si querés regenerarlo tras cambiar el logo, ver el paso 4.3-bis.
+> **Ícono:** se genera a partir del logo del frontend `frontend/src/assets/unifrontend-logo.jpg` (2000x2000). Ya quedó generado en `desktop/build/icon.ico` (con tamaños 16, 32, 48, 64, 128 y 256) y `desktop/build/icon.png` (1024x1024). Si querés regenerarlo tras cambiar el logo, ver el paso 4.3-bis.
 
 ---
 
@@ -179,14 +179,18 @@ Se agrega como un tercer paquete (junto a `backend/` y `frontend/`).
 
 #### 4.3-bis Regenerar el ícono desde el logo del frontend
 
-El ícono sale de `frontend/src/assets/Gemini_Generated_Image_w44jfhw44jfhw44j.jpeg`. Si cambiás el logo, regenerá `desktop/build/icon.ico` y `desktop/build/icon.png` con este script de PowerShell (usa `System.Drawing`, sin dependencias externas):
+El ícono sale de `frontend/src/assets/unifrontend-logo.jpg`. Si cambiás el logo, regenerá `desktop/build/icon.ico` y `desktop/build/icon.png` recortando el isotipo (648,480)-(1368,1200) para excluir el wordmark, con este script de PowerShell (usa `System.Drawing`, sin dependencias externas):
 
 ```powershell
 Add-Type -AssemblyName System.Drawing
-$source = "frontend/src/assets/Gemini_Generated_Image_w44jfhw44jfhw44j.jpeg"
+$source = "frontend/src/assets/unifrontend-logo.jpg"
 $outDir = "desktop/build"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-$src = [System.Drawing.Image]::FromFile((Resolve-Path $source))
+$full = [System.Drawing.Image]::FromFile((Resolve-Path $source))
+$src = New-Object System.Drawing.Bitmap(720, 720)
+$gCrop = [System.Drawing.Graphics]::FromImage($src)
+$gCrop.DrawImage($full, (New-Object System.Drawing.Rectangle(0, 0, 720, 720)), (New-Object System.Drawing.Rectangle(648, 480, 720, 720)), [System.Drawing.GraphicsUnit]::Pixel)
+$gCrop.Dispose(); $full.Dispose()
 
 function Resize-ToPngBytes([System.Drawing.Image]$img, [int]$size) {
   $bmp = New-Object System.Drawing.Bitmap($size, $size)
@@ -226,7 +230,7 @@ $bw.Dispose(); $ms.Dispose(); $src.Dispose()
 ```
 
 > Alternativa rápida con ImageMagick (si está instalado):
-> `magick frontend/src/assets/Gemini_Generated_Image_w44jfhw44jfhw44j.jpeg -define icon:auto-resize=256,128,64,48,32,16 desktop/build/icon.ico`
+> `magick frontend/src/assets/unifrontend-logo.jpg -crop 720x720+648+480 +repage -define icon:auto-resize=256,128,64,48,32,16 desktop/build/icon.ico`
 
 ---
 
