@@ -23,7 +23,9 @@
     },
     "files": [
       "main.js",
-      "preload.js"
+      "preload.js",
+      "splash.html",
+      "splash.jpg"
     ],
     "extraResources": [
       { "from": "../frontend/dist", "to": "frontend" },

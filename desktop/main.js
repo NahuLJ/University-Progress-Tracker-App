@@ -5,6 +5,7 @@ const fs = require('fs');
 
 let backendProc = null;
 let mainWindow = null;
+let splashWindow = null;
 
 // Parseo manual de .env (evita depender de dotenv en el paquete)
 function parseEnv(file) {
@@ -98,6 +99,40 @@ async function waitForBackend(url, attempts = 80, delayMs = 250) {
   return false;
 }
 
+function createSplashWindow() {
+  const win = new BrowserWindow({
+    width: 720,
+    height: 405,
+    frame: false,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    show: false,
+    center: true,
+    skipTaskbar: true,
+    backgroundColor: '#0B0E14',
+    icon: path.join(__dirname, 'build', 'icon.ico'),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+
+  win.once('ready-to-show', () => {
+    if (!win.isDestroyed()) win.show();
+  });
+  win.on('closed', () => {
+    if (splashWindow === win) splashWindow = null;
+  });
+  win.loadFile(path.join(__dirname, 'splash.html'));
+  return win;
+}
+
+function closeSplash() {
+  if (splashWindow && !splashWindow.isDestroyed()) splashWindow.close();
+  splashWindow = null;
+}
+
 async function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -111,7 +146,10 @@ async function createWindow() {
     },
   });
 
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.once('ready-to-show', () => {
+    closeSplash();
+    mainWindow.show();
+  });
   await waitForBackend('http://localhost:3000/api/docs');
   mainWindow.loadURL('app://bundle/');
 }
@@ -128,6 +166,7 @@ if (!gotLock) {
   });
 
   app.whenReady().then(async () => {
+    splashWindow = createSplashWindow();
     startBackend();
     registerAppProtocol();
     await createWindow();
@@ -150,5 +189,8 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
-app.on('before-quit', killBackend);
+app.on('before-quit', () => {
+  closeSplash();
+  killBackend();
+});
 process.on('exit', killBackend);

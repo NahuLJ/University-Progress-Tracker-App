@@ -61,6 +61,8 @@ desktop/                      ← nuevo proyecto Electron
 
 Se agrega como un tercer paquete (junto a `backend/` y `frontend/`).
 
+> **Splash:** `desktop/splash.html` + `desktop/splash.jpg` se incluyen en `build.files`. Electron abre una ventana sin marco 720x405 mientras arranca el backend y la cierra cuando la ventana principal está lista (`ready-to-show`).
+
 > **Ícono:** se genera a partir del logo del frontend `frontend/src/assets/unifrontend-logo.jpg` (2000x2000). Ya quedó generado en `desktop/build/icon.ico` (con tamaños 16, 32, 48, 64, 128 y 256) y `desktop/build/icon.png` (1024x1024). Si querés regenerarlo tras cambiar el logo, ver el paso 4.3-bis.
 
 ---
