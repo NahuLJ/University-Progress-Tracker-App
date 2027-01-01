@@ -8,7 +8,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win"
+    "dist": "node scripts/dist.cjs"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -37,7 +37,8 @@
       "icon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "AppUniversitaria-${version}.exe"
+      "artifactName": "AppUniversitaria-${version}.exe",
+      "splashImage": "build/splash.bmp"
     }
   }
 }

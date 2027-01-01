@@ -54,14 +54,18 @@ desktop/                      ← nuevo proyecto Electron
 ├── package.json
 ├── main.js                   ← proceso principal: arranca backend + abre ventana
 ├── preload.js
+├── scripts/
+│   └── dist.cjs              ← build portable con plantilla NSIS propia
 └── build/
     ├── icon.ico              ← ícono del .exe (multi-tamaño 16..256)
-    └── icon.png              ← fuente 1024x1024 del ícono
+    ├── icon.png              ← fuente 1024x1024 del ícono
+    ├── splash.bmp            ← splash nativo 720x405 (24 bits) para NSIS
+    └── portable.nsi          ← plantilla portable: splash nativo hasta splash HTML listo
 ```
 
 Se agrega como un tercer paquete (junto a `backend/` y `frontend/`).
 
-> **Splash:** `desktop/splash.html` + `desktop/splash.jpg` se incluyen en `build.files`. Electron abre una ventana sin marco 720x405 mientras arranca el backend y la cierra cuando la ventana principal está lista (`ready-to-show`).
+> **Splash:** `desktop/splash.html` + `desktop/splash.jpg` se incluyen en `build.files`. Electron abre una ventana sin marco 720x405 mientras arranca el backend y la cierra cuando la ventana principal está lista (`ready-to-show`). Antes, al ejecutar el `.exe` portable, el wrapper NSIS muestra `desktop/build/splash.bmp` (splash nativo con `BgImage`, visible durante extracción y arranque de Electron). Electron escribe el archivo indicado por `APP_SPLASH_READY_FILE` cuando su splash HTML está visible; NSIS recién ahí destruye el splash nativo. `desktop/scripts/dist.cjs` reemplaza temporalmente `portable.nsi` de electron-builder por `desktop/build/portable.nsi` durante `npm run dist` y restaura el original al terminar.
 
 > **Ícono:** se genera a partir del logo del frontend `frontend/src/assets/unifrontend-logo.jpg` (2000x2000). Ya quedó generado en `desktop/build/icon.ico` (con tamaños 16, 32, 48, 64, 128 y 256) y `desktop/build/icon.png` (1024x1024). Si querés regenerarlo tras cambiar el logo, ver el paso 4.3-bis.
 

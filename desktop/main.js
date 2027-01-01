@@ -7,6 +7,18 @@ let backendProc = null;
 let mainWindow = null;
 let splashWindow = null;
 
+// Avisa al wrapper portable (NSIS) que el splash HTML ya está visible,
+// para que destruya el splash nativo que mostró al iniciar el .exe.
+function notifySplashReady() {
+  const marker = process.env.APP_SPLASH_READY_FILE;
+  if (!marker) return;
+  try {
+    fs.writeFileSync(marker, '1');
+  } catch {
+    /* el splash nativo se cierra igual por timeout */
+  }
+}
+
 // Parseo manual de .env (evita depender de dotenv en el paquete)
 function parseEnv(file) {
   const out = {};
@@ -120,6 +132,7 @@ function createSplashWindow() {
 
   win.once('ready-to-show', () => {
     if (!win.isDestroyed()) win.show();
+    notifySplashReady();
   });
   win.on('closed', () => {
     if (splashWindow === win) splashWindow = null;
@@ -147,6 +160,7 @@ async function createWindow() {
   });
 
   mainWindow.once('ready-to-show', () => {
+    notifySplashReady();
     closeSplash();
     mainWindow.show();
   });
@@ -156,6 +170,7 @@ async function createWindow() {
 
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
+  notifySplashReady();
   app.quit();
 } else {
   app.on('second-instance', () => {
@@ -167,6 +182,8 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     splashWindow = createSplashWindow();
+    const splashFallback = setTimeout(notifySplashReady, 10000);
+    splashFallback.unref();
     startBackend();
     registerAppProtocol();
     await createWindow();
