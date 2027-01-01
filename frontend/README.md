@@ -1,385 +1,300 @@
-# Frontend - University Progress Tracker
+# Frontend — University Progress Tracker App
 
-## Overview
-This is the React frontend for the University Progress Tracker application. It provides a comprehensive interface for students to track their academic progress, plan their schedules, and manage their university careers.
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?style=flat&logo=tailwindcss&logoColor=white)
+![React Router](https://img.shields.io/badge/React%20Router-7-CA4245?style=flat&logo=reactrouter&logoColor=white)
 
-## Features
+Interfaz web de la aplicación de seguimiento académico universitario. Construida con **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS 3** y **React Router 7**. Consume la API REST del backend NestJS.
 
-### Core Features
-- **Authentication & User Management** - Login, registration, and secure session management
-- **Career Management** - Browse, search, and enroll in university careers
-- **Academic Progress Tracking** - Inline editing of course states, grades, and approval types
-- **Study Planning** - Visual calendar for scheduling classes across semesters
-- **Academic Statistics** - Real-time analytics and visualizations of progress
-- **Course Management** - View detailed course information and prerequisites
+## Funcionalidades
 
-### User Interface
-- **Modern, responsive design** - Works seamlessly on desktop and mobile
-- **Clean, intuitive UI** - Following Google Material Design principles
-- **Real-time updates** - Live data synchronization
-- **Accessible** - Full keyboard navigation and screen reader support
+- Registro e inicio de sesión con validación de formularios y sesión persistida.
+- Catálogo de carreras, inscripción, baja lógica y visualización del plan de estudios.
+- Vistas de plan de estudios: árbol por año/cuatrimestre, tabla y grafo horizontal de correlativas.
+- Seguimiento de progreso por materia con edición de estado, nota y tipo de aprobación.
+- Dashboard con próximas materias habilitadas, estadísticas y gráficos.
+- Créditos por actividades con categorías y requisitos de materias.
+- Planificación de períodos en calendario semanal con drag & drop.
+- Trayectorias con árbol de planificaciones, bifurcaciones y progreso simulado.
+- Excepción de correlativas por período.
+- Módulo de administración de carreras, materias, plan, correlativas, créditos y usuarios.
 
-## Technology Stack
+## Stack
 
-### Frontend Stack
-- **React 19** - Component-based architecture with hooks
-- **TypeScript** - Full type safety throughout the codebase (`tsc -b` en build)
-- **Vite 8** - Fast development server and bundling (`npm run dev` on port 5173)
-- **Tailwind CSS 3** - Utility-first CSS framework (config in `tailwind.config.ts`)
-- **React Router DOM 7** - Client-side routing (`createBrowserRouter`)
-- **Zustand 5** - Lightweight global state (auth + planificación)
-- **React Hook Form 7 + Zod 4** - Form handling and validation
-- **Axios** - HTTP client for API communication
-- **React Query 5** - Server state management and caching
-- **oxlint** - Linting (`npm run lint`)
-- **clsx / tailwind-merge** - CSS class utility functions
+| Área | Tecnología |
+|---|---|
+| Librería UI | ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black) |
+| Bundler | ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite&logoColor=white) (`npm run dev` en puerto 5173) |
+| Lenguaje | ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat&logo=typescript&logoColor=white) (`tsc -b` en build) |
+| Estilos | ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?style=flat&logo=tailwindcss&logoColor=white) ![PostCSS](https://img.shields.io/badge/PostCSS-pipeline-DD3A0A?style=flat&logo=postcss&logoColor=white) |
+| Ruteo | ![React Router](https://img.shields.io/badge/React%20Router%20DOM-7-CA4245?style=flat&logo=reactrouter&logoColor=white) |
+| Estado global | ![zustand](https://img.shields.io/badge/zustand-5-2C2C2C?style=flat) |
+| Estado servidor | ![React Query](https://img.shields.io/badge/React%20Query-5-FF4154?style=flat&logo=reactquery&logoColor=white) |
+| HTTP | ![Axios](https://img.shields.io/badge/Axios-HTTP-5A29E4?style=flat&logo=axios&logoColor=white) |
+| Formularios | ![React Hook Form](https://img.shields.io/badge/React%20Hook%20Form-7-EC5990?style=flat) ![Zod](https://img.shields.io/badge/Zod-4-3E67B1?style=flat&logo=zod&logoColor=white) |
+| Gráficos | ![recharts](https://img.shields.io/badge/recharts-3-22B5BF?style=flat) |
+| Animaciones | ![motion](https://img.shields.io/badge/motion-15-0055FF?style=flat) |
+| Iconos | ![lucide-react](https://img.shields.io/badge/lucide--react-icons-F56565?style=flat) |
+| Tipografía | ![IBM Plex](https://img.shields.io/badge/IBM%20Plex-Sans%20%C2%B7%20Serif%20%C2%B7%20Mono-054ADA?style=flat) |
+| Lint | ![oxlint](https://img.shields.io/badge/oxlint-lint-3E8EED?style=flat) |
+| Utilidades CSS | ![clsx](https://img.shields.io/badge/clsx-css-000000?style=flat) ![tailwind-merge](https://img.shields.io/badge/tailwind--merge-css-38B2AC?style=flat) |
 
-### Backend Integration
-- **REST API** - All functionality exposed through a REST API
-- **JWT Authentication** - Secure token-based authentication
-- **CORS Enabled** - Cross-origin resource sharing configured
-- **API Documentation** - Complete OpenAPI-like documentation
+## Estructura del proyecto
 
-## Project Structure
-
-```
+```text
 frontend/
-├── .env                    # Environment variables
-├── index.html             # Public HTML template
-├── package.json          # Project dependencies and scripts
-├── tsconfig.json         # TypeScript configuration
-├── tsconfig.app.json      # App-specific TypeScript config
-├── vite.config.ts        # Vite build configuration
-├── tailwind.config.ts     # Tailwind CSS configuration
-├── postcss.config.js      # PostCSS configuration
+├── .env                     # VITE_API_URL (por defecto /api)
+├── index.html
+├── postcss.config.js
+├── tailwind.config.ts
+├── vite.config.ts           # Alias @ -> src, proxy /api -> localhost:3000
+├── tsconfig*.json
 └── src/
-    ├── main.tsx          # Application entry point
-    ├── App.tsx           # Root component and router
-    ├── routes/           # Application routes
-    │   ├── index.tsx     # Router configuration
-    │   └── PrivateRoute.tsx # Authentication guard
-    ├── layouts/          # Page layouts
-    │   ├── AuthLayout.tsx     # Login/registration layout
-    │   └── MainLayout.tsx     # Main application layout
-    ├── pages/            # Main application pages
-    │   ├── LoginPage.tsx          # Login page
-    │   ├── RegisterPage.tsx       # Registration page
-    │   ├── DashboardPage.tsx      # Statistics dashboard
-    │   ├── CarrerasPage.tsx       # Careers listing page
-    │   ├── CarreraDetailPage.tsx  # Career details and study plan
-    │   ├── ProgresoPage.tsx       # Academic progress tracking
-    │   └── PlanificacionPage.tsx  # Class scheduling calendar
-    ├── components/       # Reusable UI components
-    │   ├── ui/          # Atomic UI components
-    │   │   ├── Button.tsx           # Interactive buttons
-    │   │   ├── Card.tsx            # Content containers
-    │   │   ├── Modal.tsx           # Dialog windows
-    │   │   ├── Input.tsx           # Form inputs
-    │   │   ├── Select.tsx          # Dropdown selectors
-    │   │   ├── Badge.tsx           # Status indicators
-    │   │   ├── Alert.tsx           # Notification messages
-    │   │   ├── Skeleton.tsx        # Loading placeholders
-    │   │   └── ProgressBar.tsx      # Progress indicators
-    │   ├── auth/         # Authentication components
-    │   │   ├── LoginForm.tsx        # Login form
-    │   │   ├── RegisterForm.tsx     # Registration form
-    │   │   └── AuthCard.tsx        # Authentication layout
-    │   ├── dashboard/    # Dashboard components
-    │   ├── carrera/      # Career-related components
-    │   ├── progreso/     # Progress tracking components
-    │   └── planificacion/ # Scheduling components
-    ├── hooks/           # Custom React hooks
-    │   ├── useAuth.ts           # Authentication hook
-    │   ├── useCarreras.ts       # Career management hook
-    │   ├── useProgreso.ts       # Progress tracking hook
-    │   ├── useDashboard.ts      # Dashboard data hook
-    │   └── usePlanificacion.ts  # Scheduling hook
-    ├── services/        # API service layer
-    │   ├── api.ts              # Axios instance
-    │   ├── auth.service.ts      # Authentication services
-    │   ├── carreras.service.ts  # Career services
-    │   ├── materias.service.ts  # Course services
-    │   ├── progreso.service.ts  # Progress services
-    │   ├── estadisticas.service.ts # Statistics services
-    │   └── planificacion.service.ts # Scheduling services
-    ├── store/           # Global state management
-    │   ├── auth.store.ts        # User authentication store
-    │   └── planificacion.store.ts # Scheduling store
-    ├── types/           # TypeScript interfaces
-    │   ├── api.types.ts         # API response types
-    │   ├── auth.types.ts        # Authentication types
-    │   ├── carrera.types.ts     # Career types
-    │   ├── materia.types.ts     # Course types
-    │   ├── progreso.types.ts    # Progress types
-    │   ├── estadisticas.types.ts # Statistics types
-    │   └── planificacion.types.ts # Scheduling types
-    └── utils/            # Utility functions and constants
-        ├── constants.ts        # Application constants
-        ├── formato.ts          # String formatting utilities
-        ├── cn.ts              # CSS class helpers
-        └── fortaleza.ts        # Password strength calculation
+    ├── main.tsx             # Entrypoint: fuentes, estilos, locale Zod, App
+    ├── App.tsx              # QueryClient, MotionConfig, ErrorBoundary, AuthProvider, Router
+    ├── routes/
+    │   ├── index.tsx        # Definición de rutas
+    │   ├── lazy-pages.tsx   # Carga diferida y SuspenseWrapper
+    │   └── PrivateRoute.tsx # Guard de autenticación
+    ├── layouts/
+    │   ├── AuthLayout.tsx   # Layout de login/registro
+    │   ├── MainLayout.tsx   # Layout principal con sidebar y selector de carrera
+    │   └── LayoutBleedContext.tsx
+    ├── pages/               # Páginas por ruta
+    ├── components/
+    │   ├── ui/              # Componentes base reutilizables
+    │   ├── common/          # EmptyState, ErrorBoundary, QueryError, LoadingSpinner
+    │   ├── admin/           # Tabs, tablas, editores y modales de administración
+    │   ├── auth/            # LoginForm, RegisterForm, AuthPreviewPanel
+    │   ├── carrera/         # Cards, plan de estudios, correlativas, inscripción
+    │   ├── correlativas/    # Mapa horizontal de correlativas
+    │   ├── creditos/        # Cards y filas del sistema de créditos
+    │   ├── dashboard/       # Charts, ChartTooltip, CarrerasResumenList
+    │   ├── layout/          # PageContainer, PageHeader, CarreraSelector
+    │   ├── motion/          # Primitivas de animación
+    │   ├── planificacion/   # Calendario, trayectorias, periodos, chips
+    │   └── progreso/        # Tablas, árbol, filtros y modales de progreso
+    ├── context/             # AuthContext y hooks de contexto
+    ├── hooks/               # Hooks de datos y utilidades
+    ├── services/            # Cliente Axios y servicios por dominio
+    ├── store/               # Stores zustand
+    ├── types/               # Interfaces TypeScript por dominio
+    ├── lib/                 # Configuración de motion y locale Zod
+    ├── styles/              # Estilos y tokens
+    ├── utils/               # Formato, constantes, grafo de correlativas, fortaleza
+    └── assets/              # Recursos estáticos (logo, etc.)
 ```
 
-## Getting Started
+## Arquitectura y funcionamiento
 
-### Prerequisites
-- Node.js 20 LTS or higher
-- Python 3.8+ (for the backend)
+### Arranque de la aplicación
 
-### Installation
+`src/main.tsx`:
 
-1. **Backend Setup**
-   ```bash
-   cd backend
-   npm install (or npm ci)
-   npm run db:init    # Initialize database
-   npm run start      # Start the backend server (port 3000)
-   ```
+1. Importa las fuentes locales IBM Plex (`@fontsource`), sin pedir fuentes a Google.
+2. Importa estilos globales y `lib/zodLocale` (mensajes de validación en español).
+3. Monta `App` en modo `StrictMode`.
 
-2. **Frontend Setup**
-   ```bash
-   cd frontend
-   npm install (or npm ci)
-   ```
+`src/App.tsx` envuelve la aplicación con:
 
-### Running the Application
+1. `QueryClientProvider`: `staleTime` de 5 minutos y `retry: 1`.
+2. `MotionConfig reducedMotion="never"`: las animaciones se muestran siempre, incluso si el sistema operativo tiene reducción de movimiento activada (decisión explícita del proyecto).
+3. `ErrorBoundary`.
+4. `AuthProvider`: al montar, si hay token vigente, consulta `GET /auth/perfil` y actualiza el usuario; si falla, cierra sesión.
+5. `RouterProvider` con el router de `createBrowserRouter`.
 
-1. **Start the Backend**
-   ```bash
-   cd backend
-   npm run start
-   ```
+### Ruteo
 
-2. **Start the Frontend**
-   ```bash
-   cd frontend
-   npm run dev
-   ```
+Las páginas se cargan de forma diferida con `React.lazy` y `SuspenseWrapper` (`routes/lazy-pages.tsx`).
 
-3. **Open your browser** and navigate to `http://localhost:5173`
+| Ruta | Página | Acceso |
+|---|---|---|
+| `/login` | `LoginPage` | Público (layout auth) |
+| `/registro` | `RegisterPage` | Público (layout auth) |
+| `/`, `/index.html` | Redirección a `/dashboard` | Privado |
+| `/dashboard` | `DashboardPage` | Privado |
+| `/carreras` | `CarrerasPage` | Privado |
+| `/carreras/:id` | `CarreraDetailPage` | Privado |
+| `/progreso` | `ProgresoPage` | Privado |
+| `/creditos` | `CreditosPage` | Privado |
+| `/planificaciones` | `PlanificacionesPage` (hub; `?modo=trayectorias`) | Privado |
+| `/planificacion/:id` | `PlanificacionPage` | Privado |
+| `/planificacion/:id/progreso` | `ProgresoPlanificacionPage` | Privado |
+| `/trayectorias` | Redirección a `/planificaciones?modo=trayectorias` | Privado |
+| `/trayectoria/:id` | `TrayectoriaPage` | Privado |
+| `/admin` | `AdminPage` | Privado |
+| `/admin/carreras/:id/editar` | `CarreraEditPage` | Privado |
+| `/admin/materias/:id` | `MateriaDetailPage` | Privado |
+| `/admin/materias/:id/editar` | `MateriaEditPage` | Privado |
+| `/admin/usuarios/:id` | `UsuarioDetailPage` | Privado |
+| `*` | `NotFoundPage` | Privado |
 
-### Configuration
+`PrivateRoute` verifica que exista token y que su `exp` no haya vencido (decodificando el payload del JWT). Si no es válido, redirige a `/login` guardando el origen en el state de la ruta.
 
-#### Environment Variables
+> El módulo `/admin` no tiene control de roles en el backend ni en el frontend: cualquier usuario autenticado puede acceder a las pantallas y endpoints de administración.
 
-Frontend (`frontend/.env`):
+### Estado y datos
+
+| Tipo de estado | Herramienta | Ubicación |
+|---|---|---|
+| Sesión (`token`, `usuario`) | zustand + `persist` | `store/auth.store.ts` (localStorage `auth-storage`) |
+| Carrera activa (`usuarioCarreraId`) | zustand + `persist` | `store/carrera.store.ts` (localStorage `carrera-activa-storage`) |
+| Planificación en edición | zustand + `persist` + devtools | `store/planificacion.store.ts` |
+| Trayectoria activa | zustand | `store/trayectoria.store.ts` |
+| Sidebar | zustand | `store/sidebar.store.ts` |
+| Notificaciones / snackbar | zustand | `store/notification.store.ts` |
+| Contexto de auth | React Context | `context/AuthContext.tsx` |
+| Datos del servidor | React Query | `hooks/use*.ts` |
+
+Reglas de manejo de datos:
+
+- Todas las llamadas HTTP pasan por `services/api.ts`.
+- El interceptor de request inyecta `Authorization: Bearer <token>` desde `useAuthStore`.
+- El interceptor de response detecta `401` con mensajes de token inválido/expirado y ejecuta `logout()` redirigiendo a `/login`.
+- Cada dominio tiene su servicio (`auth`, `carreras`, `progreso`, `planificacion`, `estadisticas`, `creditos`, `usuarios`, `materiasAdmin`) y sus hooks de React Query con invalidaciones por clave.
+- El `usuarioCarreraId` activo se persiste para que Dashboard, Progreso, Créditos y Planificación trabajen sobre la misma carrera; `CarreraCard` lo actualiza al pulsar «Continuar progreso».
+- Los formularios de autenticación usan React Hook Form + Zod con `useAuthForm`; los errores de servidor se muestran como error raíz del formulario y los campos inválidos aplican animación de sacudida (`useFieldErrorShake`).
+
+### Cliente HTTP y configuración
+
+`frontend/.env`:
+
 ```env
-VITE_API_URL=http://localhost:3000/api
+VITE_API_URL=/api
 ```
 
-Backend (`backend/.env`):
-```env
-DATABASE_URL=sqlite:./data/database.sqlite
-JWT_SECRET=your-super-secret-jwt-key-here
-JWT_EXPIRES_IN=7d
-NODE_ENV=development
+- En desarrollo, Vite expone el puerto `5173` con host `0.0.0.0` y proxy de `/api` hacia `http://localhost:3000`.
+- En el ejecutable Electron el frontend se sirve bajo `app://`; por eso el cliente Axios usa `http://localhost:3000/api` cuando `VITE_API_URL` es `/api` (o no está definido) y el protocolo de la ventana es `app:`. En navegador usa `/api` y aprovecha el proxy de Vite.
+- `VITE_API_URL` se inyecta en tiempo de build; se puede definir una URL absoluta distinta si el backend corre en otro host/puerto.
+- Todas las respuestas de error del backend siguen el formato `{ message, statusCode }`.
+
+### Sistema de diseño y UI
+
+- Identidad visual «expediente académico vivo»: tokens de tinta y papel, superficies claras/oscuras y bordes finos (`hairline`).
+- Fuentes locales IBM Plex Sans (texto), Serif (títulos) y Mono (códigos/datos).
+- Componentes base en `components/ui/`: `Button`, `ButtonLink`, `Card` (con subcomponentes), `Modal`, `Input`, `PasswordInput`, `Select`, `Checkbox`, `Badge`, `StatusBadge`, `Alert`, `Skeleton`, `ProgressBar`, `Accordion`, `Tabs`, `SegmentedControl`, `Toolbar`, `DataTable`, `Paginador`, `DropdownMenu`, `ConfirmDialog`, `Snackbar`, `Breadcrumb`, `BackButton`, `Metric`, `SubjectRow`, `FieldError`.
+- Layout compartido: `PageContainer` (ancho máximo 1320 px o `bleed` para árboles/mapas/calendario), `PageHeader` con acciones y metadatos, `LayoutBleedContext`.
+- Animaciones con `motion/react`: primitivas `PageReveal`, `RevealSection`, `FilterReveal` y `ViewTransition`; tokens en `lib/motion.ts`; gráficos con `useChartAnimation`.
+- Accesibilidad: foco visible global de 2 px con offset de 2 px, controles táctiles de 44 px en móvil, `Modal` con focus trap/Escape/restauración de foco/bloqueo de scroll, `Accordion` con `aria-controls` e `inert`, `SegmentedControl` y `Tabs` navegables por teclado, etiquetas `aria-label` en acciones icon-only, `EmptyState` y `QueryError` con reintento.
+- Responsive: sidebar colapsable en móvil, tablas convertidas en fichas apiladas, calendario y mapa de correlativas con scroll propio en pantallas chicas.
+
+## Instalación y desarrollo
+
+### Requisitos
+
+- ![Node.js](https://img.shields.io/badge/Node.js-20%20LTS-339933?style=flat&logo=nodedotjs&logoColor=white)
+- ![Backend](https://img.shields.io/badge/Backend-NestJS%2011-E0234E?style=flat&logo=nestjs&logoColor=white) corriendo en `http://localhost:3000` (ver `../backend/README.md`).
+
+### Pasos
+
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-#### API Documentation
+Abrir `http://localhost:5173`.
 
-For complete API reference, see [docs/api-endpoints.md](../docs/api-endpoints.md)
+Variables de entorno (`.env`):
 
-## Development
+| Variable | Default | Uso |
+|---|---|---|
+| `VITE_API_URL` | `/api` | Base URL de la API. En desarrollo `/api` usa el proxy de Vite |
 
 ### Scripts
 
-#### Frontend Scripts
-- `npm run dev` - Start development server (port 5173)
-- `npm run build` - Build for production
-- `npm run lint` - Run ESLint linting
-- `npm run typecheck` - Run TypeScript type checking
-- `npm test` - Run tests
+| Script | Descripción |
+|---|---|
+| `npm run dev` | Servidor de desarrollo Vite en puerto 5173 |
+| `npm run build` | `tsc -b && vite build`; genera `dist/` |
+| `npm run lint` | oxlint |
+| `npm run preview` | Sirve el build de `dist/` localmente |
 
-#### Backend Scripts
-- `npm run start` - Start development server (port 3000)
-- `npm run build` - Build for production
-- `npm run db:init` - Initialize database with sample data
+No hay suite de tests automatizados en el frontend actualmente. La verificación se realiza con `npm run lint` y `npm run build`.
 
-### Code Quality
+## Reglas de negocio reflejadas en la interfaz
 
-#### Linting & Formatting
-- **ESLint** - JavaScript/TypeScript linting
-- **Prettier** - Code formatting
-- **TypeScript strict mode** - Full type safety
+### Autenticación
 
-#### Development Conventions
+- Registro con nombre, email, contraseña y confirmación.
+- Contraseña de 8 a 50 caracteres con mayúscula, minúscula, dígito y carácter especial; barra de fortaleza calculada localmente.
+- La sesión vencida se limpia automáticamente (`PrivateRoute`, `AuthProvider`, interceptor 401).
+- Los usuarios desactivados no pueden iniciar sesión y sus tokens dejan de ser válidos en el backend.
 
-1. **Component Structure**
-   - Functional components with hooks
-   - PascalCase for component names
-   - camelCase for functions and variables
-   - TypeScript interfaces for all props
+### Carreras y plan de estudios
 
-2. **State Management**
-   - `zustand` for lightweight global state
-   - `React Query` for server state
-   - Minimizing React state to component level
+- `/carreras` muestra carreras activas, inscriptas y desinscriptas (bloque plegable «Desinscriptas»), y carreras disponibles para explorar.
+- «Continuar progreso» fija la carrera activa (`usuarioCarreraId`); «Inscribirse» y «Volver a inscribirse» abren modales con confirmación.
+- Las acciones destructivas (desinscribir, eliminar definitivamente) viven en `DropdownMenu` con modales de confirmación que explican el impacto. Las bajas lógicas no borran progreso; la eliminación definitiva de una inscripción sí borra planificaciones y trayectorias, pero conserva el progreso del usuario.
+- `CarreraDetailPage` usa `PlanViewer` con vistas Árbol, Tabla y Correlativas; el detalle de materia muestra correlativas, materias dependientes, créditos y carga horaria.
+- La vista Correlativas es un grafo horizontal agrupado por año/cuatrimestre con flechas ortogonales, foco por materia y modal de detalle; es editable desde Progreso y de solo lectura en el plan.
 
-3. **Routing**
-   - Lazy loading of route components
-   - Protected routes for authenticated content
-   - Suspense boundaries for loading states
+### Progreso
 
-4. **API Calls**
-   - All API calls through service layer
-   - Automatic token injection via axios interceptor
-   - Comprehensive error handling
+- `ProgresoPage` muestra resumen filtrable por estado y búsqueda, persistido en URL; vistas Árbol, Tabla y Correlativas; acciones para expandir/contraer.
+- Editar una materia permite `Pendiente`, `En Proceso` o `Completada`.
+- Al completar, el modal exige nota (4-10) y tipo de aprobación (`Final` o `Promocion`). El backend aplica además la nota mínima 7 para promoción y la validación de correlativas.
+- Las materias bloqueadas por correlativas no se pueden pasar a En Proceso o Completada; el backend rechaza el cambio con `400`.
+- En las vistas de progreso/plan se muestran estados, notas y colores por rango; la edición de estado también está disponible desde el grafo de correlativas.
 
-### Testing
+### Planificación y trayectorias
 
-#### Testing Strategy
-- **Unit Tests** - Component and utility function tests
-- **Integration Tests** - API service tests
-- **E2E Tests** - User workflow testing
+- `/planificaciones` es el hub único con `SegmentedControl`: «Período a período» y «Trayectoria a largo plazo». `/trayectorias` redirige al modo trayectorias.
+- El calendario semanal tiene 7 bloques de 2 horas (08-10 a 20-22) y días lunes a sábado.
+- Drag & drop de materias disponibles a celdas; una celda solo admite una materia y una materia no puede superar `ceil(cargaHoraria / 2)` bloques (2 horas por bloque). El store local valida conflictos y horas antes de guardar.
+- La barra sticky solo aparece con cambios sin guardar; guardar crea y elimina materias planificadas según el estado local. Hay snackbar con acción «Deshacer» para quitas sin impacto futuro.
+- Eliminar un período advierte que se elimina la cadena de planificaciones descendientes; eliminar una materia planificada admite modo simple o cascada con confirmación.
+- En una trayectoria se muestran caminos jerárquicos y bifurcaciones; «Continuar desde acá» crea un período hijo.
+- La excepción de correlativas se activa/desactiva desde el período; solo habilita materias con dos o más correlativas y una faltante, y al desactivarla informa el impacto en planes futuros.
+- `ProgresoPlanificacionPage` muestra el progreso simulado del plan al finalizar la planificación: completadas reales, completadas en período, en proceso, pendientes, créditos y camino de planificaciones ancestro. Es solo lectura y sin notas.
 
-#### Test Commands
-- `npm test` - Run all tests
-- `npm run test:frontend` - Run frontend tests
-- `npm run test:backend` - Run backend tests
+### Créditos
 
-### Deployment
+- `/creditos` muestra cifra grande de obtenidos, barra de progreso, créditos faltantes, progreso por categoría y actividades agrupadas en categorías desplegables.
+- Marcar/desmarcar actividades actualiza el progreso; si faltan materias requisito, la UI muestra los chips de requisitos y el motivo inline, y el backend rechaza la operación.
+- Las categorías y actividades inactivas no aparecen para el usuario y nunca se borra el progreso histórico.
+- En el dashboard, los créditos de materias y los de actividades se muestran separados; `SistemaCreditosCard` resume el sistema en el detalle de carrera.
 
-#### Production Build
-1. **Frontend**
-   ```bash
-   cd frontend
-   npm run build
-   ```
+### Administración
 
-2. **Backend**
-   ```bash
-   cd backend
-   npm run build
-   ```
+- `/admin` tiene tabs de Carreras, Materias, Usuarios, Créditos (Categorías/Actividades) y gestión del plan/correlativas por carrera.
+- Listados paginados con búsqueda, filtros de ordenamiento y acciones en `DropdownMenu`; se consultan con `incluirInactivos: true` para mostrar activos e inactivos con badge.
+- Bajas lógicas con confirmaciones que aclaran que el progreso no se borra; restauración de entidades inactivas.
+- `CarreraEditPage`/`MateriaEditPage` muestran barra sticky «Cancelar» + «Guardar cambios» y confirmación de cambios sin guardar con `ConfirmDialog`.
+- `UsuarioDetailPage` permite editar nombre, baja/restauración lógica y administrar inscripciones (inscribir, desactivar, reactivar, eliminar definitivamente).
+- Los editores `PlanEstudiosEditor`, `CorrelativasEditor` y `CreditosEditor` consumen los endpoints de catálogo y configuración; las validaciones de orden, período de correlativas y mínimos de créditos las aplica el backend y se muestran como errores de formulario.
 
-3. **Docker**
-   - Both frontend and backend are Docker-ready
-   - Environment variables configured for production
+## Build de producción y escritorio
 
-## Components Library
+```bash
+cd frontend
+npm run build
+```
 
-### Atomic UI Components
+Genera `frontend/dist/`, consumido por el paquete `desktop/` (Electron) mediante el protocolo `app://`. Para regenerar el ejecutable completo:
 
-| Component | Description |
-|-----------|-------------|
-| `Button` | Interactive button with variants and loading states |
-| `Card` | Content container with header and optional title/subtitle |
-| `Modal` | Dialog window with close functionality |
-| `Input` | Form input with label, error, and helper text |
-| `Select` | Dropdown selector with accessibility features |
-| `Badge` | Status indicator with variants |
-| `Alert` | Notification message with close button |
-| `Skeleton` | Loading placeholder animations |
-| `ProgressBar` | Visual progress indicator |
+```bash
+cd backend && npm run build && npm run package:exe
+cd ../frontend && npm run build
+cd ../desktop && npm run dist
+```
 
-### Domain-Specific Components
+Resultado en `desktop/dist/AppUniversitaria-<version>.exe`.
 
-#### Authentication
-- `LoginForm` - Login form with validation
-- `RegisterForm` - Registration form with password strength
-- `AuthCard` - Authentication layout wrapper
+## Documentación relacionada
 
-#### Dashboard
-- `PromedioCard` - Average grade display
-- `TiempoRestanteCard` - Remaining time estimation
-- `CreditosCard` - Credits obtained vs. total
-- `MateriasPorEstadoChart` - Donut chart for distribution
-- `EvolucionPromedioChart` - Line chart for historical data
-
-#### Career Management
-- `CarrerasPage` - List of enrolled careers
-- `CarreraDetailPage` - Study plan with tree/table view
-- `MateriaDetailModal` - Course details and prerequisites
-- `InscribirCarreraModal` - Career enrollment form
-
-#### Progress Tracking
-- `ProgresoPage` - Main progress tracking interface
-- `ProgresoGrid` - Editable grid of course states
-- `MateriaProgresoRow` - Individual course row with inline editing
-- `CompletarMateriaModal` - Grade and approval type entry
-
-#### Scheduling
-- `PlanificacionPage` - Main scheduling interface
-- `CalendarioSemanal` - 7x6 grid with drag & drop
-- `MateriaPlanificadaChip` - Draggable course chip
-- `MateriaDisponibleList` - List of available courses for dragging
-
-## Performance Optimization
-
-### Lazy Loading
-- Route components loaded on-demand
-- Route-level code splitting
-- Bundle size optimized for faster initial load
-
-### Caching
-- React Query handles server-side caching
-- Local storage for critical data (authentication token)
-- Aggressive cache invalidation for data mutations
-
-### Image Optimization
-- Modern image formats (WebP)
-- Responsive image sizes
-- Lazy loading for off-screen images
-
-## Accessibility
-
-### Standards Compliance
-- WCAG 2.1 Level AA compliant
-- ARIA attributes for screen readers
-- Keyboard navigation support
-- High contrast mode support
-
-### Component Accessibility
-- All interactive elements keyboard accessible
-- Proper focus management
-- Descriptive labels and announcements
-- Reduced motion support
-
-## Roadmap
-
-### Phase 1 (Current)
-- ✅ Authentication system (login/registro con RHF + Zod)
-- ✅ Routing and navigation (React Router 7, lazy)
-- ✅ Basic UI components (ui/, common/)
-- ✅ API integration (Axios + interceptor JWT)
-
-### Phase 2
-- ✅ Plan de Estudios (Carreras + Materias)
-- ✅ Progreso Académico (inline editing)
-- 🟡 Dashboard statistics (componentes listos, page usa placeholders)
-
-### Phase 3
-- ✅ Planificador de Horarios (calendar drag & drop)
-- 🟡 Advanced statistics and charts (componentes listos, pendiente cablear al page)
-- ⬜ Mobile responsive improvements
-
-## Known Limitations (estado actual del código)
-
-- `DashboardPage` renderiza **valores de ejemplo hardcodeados** y aún no usa `StatCards`/`Charts`/`CarrerasResumenList`.
-- `ProgresoPage` y `PlanificacionPage` usan `usuarioCarreraId = 1` fijo (TODO: tomar del auth store).
-- `InscribirCarreraModal` tiene carreras disponibles **mockeadas** y su submit solo hace `console.log`.
-- `CarrerasPage`: botón "Desinscribirse" es un `confirm()` con TODO (no llama a `desinscribirCarrera`).
-- `CompletarMateriaModal` y `Filtros` están implementados pero aún no se usan desde `ProgresoPage`.
-- No existe un selector de carrera multi-carrera funcional en Progreso/Dashboard más allá del estado local en `useDashboard`.
-
-Ver `../docs/frontend-guide.md` y las páginas en `../docs/frontend/` para el detalle actualizado.
-
-## Support and Documentation
-
-### Resources
-- [📚 Frontend Guide](../docs/frontend-guide.md) - Complete technical specification
-- [🔐 JWT Auth Specification](../docs/security/jwt-auth-specification.md) - Security patterns
-- [📊 Implementation Step-by-Step](../docs/frontend-implementation-step-by-step.md) - Detailed implementation guide
-
-### Support
-- **GitHub Issues** - Bug reports and feature requests
-- **Documentation** - Complete inline documentation
-- **Code Examples** - Implementation patterns and best practices
-
-## License
-
-This frontend is part of the University Progress Tracker project. See the repository root for licensing information.
-
----
-
-*Built with ❤️ using modern web technologies for a seamless academic tracking experience*
+- [`../README.md`](../README.md) — instalación general y ejecutable
+- [`../docs/frontend-guide.md`](../docs/frontend-guide.md) — guía de arquitectura frontend
+- [`../docs/api-endpoints.md`](../docs/api-endpoints.md) — endpoints consumidos
+- [`../docs/frontend/login-registro-page.md`](../docs/frontend/login-registro-page.md)
+- [`../docs/frontend/dashboard-page.md`](../docs/frontend/dashboard-page.md)
+- [`../docs/frontend/plan-estudios-page.md`](../docs/frontend/plan-estudios-page.md)
+- [`../docs/frontend/progreso-academico-page.md`](../docs/frontend/progreso-academico-page.md)
+- [`../docs/frontend/planificador-horarios-page.md`](../docs/frontend/planificador-horarios-page.md)
+- [`../docs/frontend/trayectorias-page.md`](../docs/frontend/trayectorias-page.md)
+- [`../docs/frontend/admin-page.md`](../docs/frontend/admin-page.md)
+- [`../docs/implementaciones/rediseno-ui-ux-por-pagina.md`](../docs/implementaciones/rediseno-ui-ux-por-pagina.md)
+- [`../docs/implementaciones/animaciones-ui-motion.md`](../docs/implementaciones/animaciones-ui-motion.md)
+- [`../docs/implementaciones/ejecutable-desktop-electron.md`](../docs/implementaciones/ejecutable-desktop-electron.md)
