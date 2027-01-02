@@ -3,6 +3,10 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
+// El portable corre Electron desde %TEMP%; usar la ruta del .exe original
+// como AUMID hace que la ventana se agrupe con el icono fijado en la taskbar.
+app.setAppUserModelId(process.env.PORTABLE_EXECUTABLE_FILE || 'com.lauty.appuniversitaria');
+
 let backendProc = null;
 let mainWindow = null;
 let splashWindow = null;

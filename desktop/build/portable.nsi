@@ -17,6 +17,10 @@ Function .onInit
     SetSilent silent
   !endif
 
+  # Mismo AUMID que Electron (ruta del .exe portable) para agrupar todo en
+  # un solo icono de taskbar, incluso al fijar directo el .exe.
+  System::Call 'shell32::SetCurrentProcessExplicitAppUserModelID(t "$EXEPATH")i .r0'
+
   !insertmacro check64BitAndSetRegView
 FunctionEnd
 
@@ -83,6 +87,13 @@ Section
   System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_FILE", "$EXEPATH").r0'
   System::Call 'Kernel32::SetEnvironmentVariable(t, t)i ("PORTABLE_EXECUTABLE_APP_FILENAME", "${APP_FILENAME}").r0'
   ${StdUtils.GetAllParameters} $R0 0
+
+  # Acceso en Inicio con el mismo AUMID que Electron (ruta del portable),
+  # para fijar desde ahí en cualquier usuario sin depender de la carpeta temporal.
+  CreateShortCut "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$EXEPATH" "" "$EXEPATH" 0 "" "" "${APP_DESCRIPTION}"
+  ClearErrors
+  WinShell::SetLnkAUMI "$SMPROGRAMS\${PRODUCT_NAME}.lnk" "$EXEPATH"
+  System::Call 'Shell32::SHChangeNotify(i 0x8000000, i 0, i 0, i 0)'
 
   # Aviso desde Electron: el splash HTML ya está visible.
   Delete "$PLUGINSDIR\splash-ready"
